@@ -543,10 +543,79 @@ main>h3.v68h::after{display:none}
 .pfside{text-align:right;min-width:78px;flex:none}
 .pfside .mu{display:block;margin-top:2px}
 @media(max-width:360px){.dstrip b{font-size:20px}.dstrip span{font-size:10.5px}.nxtime{min-width:68px;padding:9px 8px}.nxtime b{font-size:18px}.nxnm{font-size:17px}}
+
+/* ===== v74 — barra inferior Liquid Glass (só celular, barra embaixo) =====
+   Pílula de vidro flutuante + bola de vidro no item ativo + botão + em
+   círculo de vidro ao lado. Computador/tablet (sidebar) e barra em cima
+   ficam como estavam: tudo aqui só vale fora do breakpoint da sidebar. */
+.lgbola,.lgtrail{display:none}
+.fab:not(.fab-ag):not(.fab-cl){display:none} /* + nas outras telas só no celular (abaixo) */
+@media (max-width:767px),(max-width:1023px) and (max-height:599px){
+#app[data-np=bottom] main{padding-bottom:calc(118px + env(safe-area-inset-bottom,0px))}
+#app[data-np=bottom] nav.lg{left:calc(14px + env(safe-area-inset-left,0px));right:calc(94px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));height:70px;padding:6px;gap:2px;border-radius:36px;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.34) 46%,rgba(255,255,255,.46));
+  background:linear-gradient(180deg,color-mix(in srgb,var(--pr) 10%,rgba(255,255,255,.64)),rgba(255,255,255,.34) 46%,color-mix(in srgb,var(--pr) 8%,rgba(255,255,255,.48)));
+  -webkit-backdrop-filter:blur(20px) saturate(1.9) brightness(1.05);backdrop-filter:blur(20px) saturate(1.9) brightness(1.05);
+  border:1px solid rgba(255,255,255,.8);
+  box-shadow:0 18px 38px rgba(70,45,140,.26),0 4px 12px rgba(70,45,140,.15),inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.45),inset 1.5px 0 0 rgba(255,255,255,.35),inset -1.5px 0 0 rgba(255,255,255,.35)}
+#app[data-np=bottom] nav.lg::before{border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 52%)}
+/* refração: fio de luz nas bordas da pílula */
+#app[data-np=bottom] nav.lg::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;
+  background:linear-gradient(115deg,rgba(255,255,255,.95),color-mix(in srgb,var(--pr) 55%,rgba(255,255,255,.4)) 30%,rgba(255,255,255,.15) 52%,rgba(232,121,184,.5) 78%,rgba(255,255,255,.9));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+#app[data-np=bottom] nav.lg a{z-index:2;min-width:0;padding:6px 2px;border-radius:30px;font-weight:700;color:var(--mu);color:color-mix(in srgb,var(--tx) 70%,transparent)}
+#app[data-np=bottom] nav.lg a.on{background:transparent;box-shadow:none;color:var(--prt);color:color-mix(in srgb,var(--pr) 80%,var(--tx))}
+#app[data-np=bottom] nav.lg a.lgnear{color:var(--prt);color:color-mix(in srgb,var(--pr) 80%,var(--tx))}
+#app[data-np=bottom] nav.lg a.lgnear span{transform:scale(1.12)}
+#app[data-np=bottom] nav.lg.lgdrag a{transition:color .15s}
+#app[data-np=bottom] nav.lg .lgbola{display:block;position:absolute;z-index:1;top:6px;bottom:6px;left:6px;width:calc((100% - 12px - (var(--lgn,4) - 1)*2px)/var(--lgn,4));border-radius:30px;pointer-events:none;will-change:transform;
+  transform:translateX(calc(var(--lgi,0)*(100% + 2px)));
+  background:linear-gradient(180deg,rgba(255,255,255,.88),rgba(255,255,255,.5) 55%,color-mix(in srgb,var(--pr) 16%,rgba(255,255,255,.55)));
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:0 8px 20px rgba(90,60,180,.28),inset 0 2px 0 #fff,inset 0 -8px 14px color-mix(in srgb,var(--pr) 32%,transparent),inset 2px 0 6px rgba(255,255,255,.7),inset -2px 0 6px rgba(232,121,184,.22)}
+#app[data-np=bottom] nav.lg .lgbola::after{content:"";position:absolute;left:14%;right:14%;top:5px;height:16px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,255,255,.95),rgba(255,255,255,0) 70%)}
+#app[data-np=bottom] nav.lg .lgbola.lghide{opacity:0}
+#app[data-np=bottom] nav.lg .lgtrail{display:block;position:absolute;z-index:0;top:6px;bottom:6px;left:6px;width:0;border-radius:30px;pointer-events:none;opacity:0;filter:blur(3px);
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.45),rgba(255,255,255,0))}
+/* botão +: círculo de vidro ao lado da pílula, sempre visível no celular */
+#app[data-np=bottom] .fab{display:grid;z-index:11;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:70px;height:70px;border-radius:50%;font-size:34px;color:#fff;
+  background:linear-gradient(150deg,color-mix(in srgb,var(--pr) 72%,rgba(255,255,255,.55)),color-mix(in srgb,var(--pr) 88%,transparent) 55%,color-mix(in srgb,var(--pr) 62%,rgba(232,121,184,.75)));
+  -webkit-backdrop-filter:blur(14px) saturate(1.8);backdrop-filter:blur(14px) saturate(1.8);
+  border:1px solid rgba(255,255,255,.8);
+  box-shadow:0 16px 32px color-mix(in srgb,var(--pr) 45%,transparent),inset 0 2px 0 rgba(255,255,255,.9),inset 0 -10px 18px rgba(60,30,120,.3)}
+#app[data-np=bottom] .fab::after{content:"";position:absolute;left:18%;right:18%;top:7px;height:18px;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse at center,rgba(255,255,255,.9),rgba(255,255,255,0) 70%)}
+#app[data-np=bottom] #fabm{z-index:12}
+/* escuro: vidro escuro translúcido, ativo branco */
+:root[data-theme="dark"] #app[data-np=bottom] nav.lg{
+  background:linear-gradient(180deg,rgba(72,60,98,.58),rgba(42,34,62,.46) 46%,rgba(60,48,86,.54));
+  background:linear-gradient(180deg,color-mix(in srgb,var(--pr) 22%,rgba(52,44,74,.6)),rgba(36,30,54,.48) 46%,color-mix(in srgb,var(--pr) 18%,rgba(48,40,70,.56)));
+  border-color:rgba(255,255,255,.3);
+  box-shadow:0 18px 38px rgba(0,0,0,.52),inset 0 1.5px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(255,255,255,.14)}
+:root[data-theme="dark"] #app[data-np=bottom] nav.lg::before{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 52%)}
+:root[data-theme="dark"] #app[data-np=bottom] nav.lg a{color:#cfc3ec;color:color-mix(in srgb,var(--tx) 78%,transparent)}
+:root[data-theme="dark"] #app[data-np=bottom] nav.lg a.on,:root[data-theme="dark"] #app[data-np=bottom] nav.lg a.lgnear{color:#fff;background:transparent;box-shadow:none}
+:root[data-theme="dark"] #app[data-np=bottom] nav.lg .lgbola{
+  background:linear-gradient(180deg,rgba(255,255,255,.36),rgba(255,255,255,.18) 55%,color-mix(in srgb,var(--pr) 34%,rgba(255,255,255,.14)));
+  border-color:rgba(255,255,255,.52);
+  box-shadow:0 8px 20px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.65),inset 0 -8px 14px color-mix(in srgb,var(--pr) 42%,transparent)}
+/* sem backdrop-filter: vidro vira quase sólido (legível sobre qualquer fundo) */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+#app[data-np=bottom] nav.lg{background:rgba(255,255,255,.94)}
+:root[data-theme="dark"] #app[data-np=bottom] nav.lg{background:rgba(30,25,44,.96)}
+#app[data-np=bottom] .fab{background:var(--pr)}
+}
+@media (prefers-reduced-motion:reduce){#app[data-np=bottom] nav.lg .lgbola{transition:none!important}}
+}
+/* celular deitado: barra um pouco mais baixa para sobrar tela */
+@media (max-width:1023px) and (orientation:landscape) and (max-height:540px){
+#app[data-np=bottom] nav.lg{height:60px;bottom:calc(10px + env(safe-area-inset-bottom,0px));right:calc(84px + env(safe-area-inset-right,0px))}
+#app[data-np=bottom] .fab{width:60px!important;height:60px!important;font-size:30px!important;right:calc(14px + env(safe-area-inset-right,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important}
+#app[data-np=bottom] main{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+}
 </style></head><body><div id="app"></div><div id="m" onclick="if(event.target==this)updOut()"></div><div id="t"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=73;
+const APP_V=74;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const money=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -1511,6 +1580,7 @@ function lookInit(){let v=null;try{v=JSON.parse(localStorage.getItem(LOOK_KEY)||
   else lookSave(); /* migração v66→v67: o visual atual deste aparelho vira o local dele */}
 /* Novidades por versão (aviso de atualização, 1 vez por versão, por aparelho) */
 const NOVIDADES={
+74:['Barra de baixo nova, em vidro (Liquid Glass): no celular, a barra virou uma pílula de vidro flutuante, com uma bolinha de vidro sobre a tela em que você está, e o botão + virou um círculo de vidro ao lado dela — tocar nele cria um agendamento (em Clientes, um cliente novo) e segurar abre a lista de espera e o bloqueio, como antes. E dá para arrastar o dedo sobre a barra: a bolinha desliza deformando como uma gota e as telas vão passando conforme o dedo chega em cada item; soltar assenta na tela mais próxima. Tocar nos itens continua funcionando igual, no claro, no escuro e com o seu fundo. No computador e no tablet, o menu lateral continua o mesmo.'],
 73:['Reenviar o aviso ficou fácil: se o lembrete de um atendimento aberto já foi enviado (ou só aberto) no WhatsApp, o botão continua disponível como "enviar de novo" — na Agenda, nos Detalhes do atendimento e no próximo atendimento do Início. Ao tocar, o app mostra quando foi o último envio e você escolhe enviar de novo ou só marcar como enviado; nunca mais fica bloqueado. Atendimento "Em andamento" também ganhou o botão de aviso no cartão da Agenda, e se a cliente não tiver WhatsApp cadastrado o app explica o motivo e leva direto para o cadastro dela.'],
 72:['Horário especial por data: em Configurações › Horários, agora dá para mudar o horário de um dia só — por exemplo, uma segunda com horário reduzido, ou fechado naquele dia. Vale só para aquela data e no dia seguinte volta sozinho ao expediente normal. A Agenda, o seletor de horários e o relatório de horários livres respeitam o horário especial, e se já houver agendamento fora do novo horário o app avisa, sem apagar nada.'],
 71:['Agora você vê o que mudou mesmo quando o app atualiza sozinho ao reabrir: ao abrir já na versão nova, aparece uma vez a tela "O que tem de novo" com as novidades desta versão (e das que você pulou, se for o caso). Quem atualizou pelo botão Atualizar do aviso não vê a tela de novo, porque já leu as novidades no aviso.'],
@@ -1677,12 +1747,67 @@ function rst(){om(`<h3 style="margin-top:0">Zerar dados do app</h3><p class="mu"
 function rs(n){const lk={color:S.color,glass:S.glass,theme:S.theme};cloudOff();try{localStorage.removeItem(POS_KEY)}catch(e){};if(n==1){S.cl=[];S.ap=[];S.arq=[];S.pg=[];S.dp=[];S.bl=[];S.pr=[];S.sm=[];S.tab='in'}else{S=blank();S.color=lk.color;S.glass=lk.glass;S.theme=lk.theme;lookSave();rsv()}cm();R();toast('Dados zerados')}
 function _capF(){try{const a=document.activeElement,ap=document.getElementById('app');if(a&&(a.tagName=='INPUT'||a.tagName=='TEXTAREA')&&ap&&ap.contains(a)){let s=null,e=null;try{s=a.selectionStart;e=a.selectionEnd}catch(x){}return{id:a.id||'',ix:Array.prototype.indexOf.call(ap.querySelectorAll('input,textarea'),a),s:s,e:e}}}catch(x){}return null}
 function _rf(f){try{if(!f)return;let el=f.id?document.getElementById(f.id):null;if(!el){const l=document.querySelectorAll('#app input,#app textarea');el=l[f.ix]||null}if(!el)return;el.focus();try{if(f.s!=null&&el.setSelectionRange)el.setSelectionRange(f.s,f.e==null?f.s:f.e)}catch(x){}}catch(x){}}
+/* ===== v74 — barra Liquid Glass: bola de vidro + arrastar entre telas =====
+   O gesto só começa sobre a barra (touch-action:none nela; a rolagem da tela
+   e os toques nos cartões não são afetados). Os listeners ficam no document,
+   então a troca de tela no meio do arrasto (que redesenha a barra) não mata
+   o gesto: lgMount() repinta a bola sob o dedo na barra nova. */
+let LGD=null,LG_FROM=-1,LG_SUP=0;
+const LG_MQ='(max-width:767px),(max-width:1023px) and (max-height:599px)';
+function lgNav(){return document.querySelector('#app[data-np=bottom] nav.lg')}
+function lgItems(nav){return [...nav.querySelectorAll('a[data-tab]')]}
+function lgAi(nav){return lgItems(nav).findIndex(a=>a.classList.contains('on'))}
+function lgX(nav,i){const it=lgItems(nav)[i];return it?it.offsetLeft-6:0}
+function lgMount(){const nav=lgNav();if(!nav)return;const bola=nav.querySelector('.lgbola');if(!bola)return;const ai=lgAi(nav);
+  if(LGD&&LGD.drag){nav.classList.add('lgdrag');lgPaint(LGD.x,LGD.vx);return}
+  if(ai<0)return;
+  if(LG_FROM>=0&&LG_FROM!==ai){const from=LG_FROM;LG_FROM=-1;bola.style.transition='none';bola.style.transform='translateX('+lgX(nav,from)+'px)';void bola.offsetWidth;
+    bola.style.transition='transform .5s cubic-bezier(.3,1.45,.45,1)';bola.style.transform='translateX('+lgX(nav,ai)+'px)';return}
+  bola.style.transition='none';bola.style.transform='translateX('+lgX(nav,ai)+'px)'}
+function lgGo(id){if(Date.now()<LG_SUP)return;const nav=lgNav();if(nav&&matchMedia(LG_MQ).matches){const its=lgItems(nav),ai=lgAi(nav),to=its.findIndex(a=>a.dataset.tab===id);if(ai>=0&&to>=0&&ai!==to)LG_FROM=ai}go(id)}
+function lgNear(nav,clientX){const its=lgItems(nav);let bi=0,bd=1e9;its.forEach((a,i)=>{const r=a.getBoundingClientRect(),d=Math.abs(clientX-(r.left+r.width/2));if(d<bd){bd=d;bi=i}});return bi}
+function lgPaint(clientX,vx){const nav=lgNav();if(!nav)return;const bola=nav.querySelector('.lgbola'),trail=nav.querySelector('.lgtrail'),its=lgItems(nav);if(!bola||!its.length)return;
+  const r=nav.getBoundingClientRect(),w=its[0].offsetWidth,gap=2;
+  const c0=its[0].offsetLeft+w/2,cN=its[its.length-1].offsetLeft+w/2;
+  const cx=Math.max(c0,Math.min(cN,clientX-r.left));
+  const u=(cN>c0)?(cx-c0)/(w+gap):0,frac=u-Math.floor(u),between=Math.sin(Math.PI*Math.max(0,Math.min(1,frac)));
+  const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sx=rm?1:1+0.2*between+Math.min(0.18,Math.abs(vx||0)/3000),sy=rm?1:1-0.1*between-Math.min(0.08,Math.abs(vx||0)/6000);
+  bola.style.transition='none';bola.style.borderRadius=(!rm&&vx>60)?'40% 60% 60% 40% / 56% 56% 44% 44%':(!rm&&vx<-60)?'60% 40% 40% 60% / 56% 56% 44% 44%':'30px';
+  bola.style.transform='translateX('+(cx-w/2-6)+'px) scale('+sx.toFixed(3)+','+sy.toFixed(3)+')';
+  const ni=lgNear(nav,clientX);its.forEach((a,i)=>a.classList.toggle('lgnear',i===ni));
+  if(trail&&LGD){const sc=its[Math.max(0,LGD.ai0)]?its[Math.max(0,LGD.ai0)].offsetLeft+w/2:cx;const lo=Math.min(sc,cx),hi=Math.max(sc,cx);
+    trail.style.left=lo+'px';trail.style.width=Math.max(0,hi-lo)+'px';trail.style.opacity=hi-lo>14?'1':'0'}}
+function lgDown(e){if(!e.isPrimary||e.button>0)return;if(!matchMedia(LG_MQ).matches)return;const nav=e.currentTarget;if(!nav||!nav.classList.contains('lg'))return;
+  LGD={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,vx:0,t:performance.now(),drag:false,ai0:lgAi(nav)};
+  document.addEventListener('pointermove',lgMove,{passive:false});
+  document.addEventListener('pointerup',lgUp);document.addEventListener('pointercancel',lgCancel)}
+function lgMove(e){if(!LGD||e.pointerId!==LGD.id)return;
+  if(!LGD.drag){if(Math.hypot(e.clientX-LGD.x0,e.clientY-LGD.y0)<7)return;LGD.drag=true;const nav=lgNav();if(nav)nav.classList.add('lgdrag');fabHide()}
+  e.preventDefault();
+  const now=performance.now(),dt=Math.max(1,now-LGD.t);LGD.vx=LGD.vx*0.6+((e.clientX-LGD.x)/dt*1000)*0.4;LGD.x=e.clientX;LGD.t=now;
+  lgPaint(e.clientX,LGD.vx);
+  const nav=lgNav();if(!nav)return;const ni=lgNear(nav,e.clientX),its=lgItems(nav);
+  if(ni!==lgAi(nav)&&its[ni]){LG_FROM=-1;go(its[ni].dataset.tab);lgPaint(e.clientX,LGD.vx)}}
+function lgEnd(cancel){document.removeEventListener('pointermove',lgMove);document.removeEventListener('pointerup',lgUp);document.removeEventListener('pointercancel',lgCancel);
+  const d=LGD;LGD=null;const nav=lgNav();if(!nav||!d||!d.drag)return;
+  LG_SUP=Date.now()+400;nav.classList.remove('lgdrag');
+  const its=lgItems(nav),ni=cancel?lgAi(nav):lgNear(nav,d.x);
+  if(!cancel&&ni>=0&&ni!==lgAi(nav)&&its[ni]){LG_FROM=-1;go(its[ni].dataset.tab)}
+  const nav2=lgNav();if(!nav2)return;const bola=nav2.querySelector('.lgbola'),trail=nav2.querySelector('.lgtrail'),ai=lgAi(nav2);
+  lgItems(nav2).forEach(a=>a.classList.remove('lgnear'));if(trail)trail.style.opacity='0';
+  if(bola&&ai>=0){bola.style.transition='transform .52s cubic-bezier(.3,1.55,.45,1),border-radius .3s ease';bola.style.borderRadius='30px';bola.style.transform='translateX('+lgX(nav2,ai)+'px)'}}
+function lgUp(e){if(!LGD||e.pointerId!==LGD.id)return;lgEnd(false)}
+function lgCancel(e){if(!LGD||e.pointerId!==LGD.id)return;lgEnd(true)}
+addEventListener('resize',()=>{if(!LGD)lgMount()});
+function fabPlus(){if(FABL){FABL=0;return}if(FABM){fabHide();return}if(S.tab=='cl')ncl();else nap()}
+
 function R(){fabHide();TD=ds(new Date());ntPrune();_ldCache=new Map();const _m0=$('main');if(_m0&&RT)SCROLL[RT]=_m0.scrollTop||0;const _fc=_capF();AT();CL();sv();
 const A=$('#app');if(S.lock&&LK&&S.ob>=5){A.innerHTML=LOCK();if(S.lock.t=='pat')PAT('pt',lkp);return}if(CLOUD.role=='waiting'&&!CLOUD.waitLocal){A.innerHTML=WAIT()+'<div class="appver">Meu Estúdio · Versão '+APP_V+'</div>';return}if(S.ob<5){A.innerHTML=ONB()+'<div class="appver">Meu Estúdio · Versão '+APP_V+'</div>';return}
 let _bootY=null;if(!_posDone){_posDone=true;try{const p=JSON.parse(localStorage.getItem(POS_KEY)||'null');if(p&&p.tab&&POS_TABS.indexOf(p.tab)>=0){if(p.tab!=S.tab)S.tab=p.tab;_bootY=p.y||0}}catch(e){}}
 const sc={in:INI,cl:CLI,ag:AGE,ge:GES,cf:CFG,fi:FIN,es:ES,eq:EQ,rl:RL,cp:CP}[S.tab]();
 const IC=p=>`<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`,nv=[['in',IC('<path d="M3.5 11 12 3.5l8.5 7.5v8.5a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/>'),'Início'],['cl',IC('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3.2-5.5 6.5-5.5s6 2 6.5 5.5"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.8c2 .6 3.3 2.3 3.5 5.2"/>'),'Clientes'],['ag',IC('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),'Agenda'],['ge',IC('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>'),'Gestão']];
-A.dataset.np=S.nav.pos;if(S.glass)A.dataset.glass='1';else delete A.dataset.glass;A.innerHTML='<main>'+sc+'<div class="appver">Meu Estúdio · Versão '+APP_V+'</div></main>'+(S.tab=='cl'?'<button class="btn fab" aria-label="Novo cliente" onclick="ncl()">+</button>':S.tab=='ag'?'<button class="btn fab" aria-label="Novo agendamento" onclick="fabTap()" onpointerdown="fabDown(event)" onpointerup="fabUp()" onpointerleave="fabUp()" onpointercancel="fabUp()" oncontextmenu="return false">+</button>':'')+('<nav>'+NVL(nv).map(n=>`<a class="${(S.tab==n[0]||(/^(cf|fi|es|eq|rl|cp)$/.test(S.tab)&&n[0]=='ge'))?'on':''}" onclick="go('${n[0]}')"><span>${n[1]}</span>${S.nav.lb?n[2]:''}</a>`).join('')+'</nav>');const mm=$('main');if(mm){if(RT==S.tab)mm.scrollTop=SCROLL[S.tab]||0;else if(_bootY!=null)mm.scrollTop=_bootY}RT=S.tab;posWatch(mm);PL();syncDot();_rf(_fc)}
+A.dataset.np=S.nav.pos;if(S.glass)A.dataset.glass='1';else delete A.dataset.glass;A.innerHTML='<main>'+sc+'<div class="appver">Meu Estúdio · Versão '+APP_V+'</div></main>'+('<button class="btn fab fab-'+S.tab+'" aria-label="'+(S.tab=='cl'?'Novo cliente':'Novo agendamento')+'" onclick="fabPlus()" onpointerdown="fabDown(event)" onpointerup="fabUp()" onpointerleave="fabUp()" onpointercancel="fabUp()" oncontextmenu="return false">+</button>')+(()=>{const _nv=NVL(nv),_on=n=>(S.tab==n[0]||(/^(cf|fi|es|eq|rl|cp)$/.test(S.tab)&&n[0]=='ge')),_ai=_nv.findIndex(_on);return '<nav class="lg" style="--lgn:'+_nv.length+';--lgi:'+Math.max(0,_ai)+'" onpointerdown="lgDown(event)" oncontextmenu="return false"><i class="lgtrail" aria-hidden="true"></i><i class="lgbola'+(_ai<0?' lghide':'')+'" aria-hidden="true"></i>'+_nv.map(n=>`<a data-tab="${n[0]}" class="${_on(n)?'on':''}"${_on(n)?' aria-current="page"':''} aria-label="${n[2]}" onclick="lgGo('${n[0]}')"><span>${n[1]}</span>${S.nav.lb?n[2]:''}</a>`).join('')+'</nav>'})();const mm=$('main');if(mm){if(RT==S.tab)mm.scrollTop=SCROLL[S.tab]||0;else if(_bootY!=null)mm.scrollTop=_bootY}RT=S.tab;posWatch(mm);PL();syncDot();_rf(_fc);lgMount()}
 const HD=t=>`<div class="top"><div><div class="mu">${E(S.name||'Meu Estúdio')}</div><h1 class="pt">${t}</h1></div><div class="row" style="gap:8px"><span class="sdot" onclick="syncInfo()" title="Sincronização"></span><div class="bell" onclick="nc()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i>${UN()}</i></div><div class="logo">${LG()}</div></div></div>${CLOUD.role=='waiting'?`<div class="waitbar" onclick="syncInfo()">⏳ Aguardando liberação — os dados estão só neste aparelho. Toque para ver detalhes.</div>`:''}${navigator.onLine===false?`<div class="waitbar" onclick="syncInfo()">📴 Sem internet — agenda funcionando com os dados deste aparelho. O que você fizer aqui sincroniza quando a internet voltar.</div>`:''}`;
 const today=()=>S.ap.filter(a=>a.d==TD).sort((a,b)=>a.t<b.t?-1:1);
 function ONB(){if(S.ob==-1)return LOGIN();const s=S.ob,D=`<div class="dots">${[0,1,2,3,4].map(i=>`<i class="${i==s?'on':''}"></i>`).join('')}</div>`,L=`<div class="row" style="justify-content:center;margin-top:16px;gap:12px"><div class="logo">🪷</div><div><b style="font-size:24px">Meu Estúdio</b><div class="mu">Perfil Studio e Serviços</div></div></div>`,B=s?`<a class="lk" onclick="S.ob--;R()">← Voltar</a>`:'';

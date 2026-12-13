@@ -632,121 +632,10 @@ nav.lg a:focus-visible{outline:3px solid var(--pr);outline-offset:2px}
 .pyv{font-size:30px!important;font-weight:800;text-align:center;padding:16px 12px!important;border:2px solid var(--pr)!important;background:color-mix(in srgb,var(--pr) 8%,var(--cd))!important;margin:6px 0 6px!important;letter-spacing:.5px}
 .pyv:focus{box-shadow:0 0 0 4px color-mix(in srgb,var(--pr) 22%,transparent)}
 .pyv::placeholder{font-weight:600}
-
-/* ===== v80 — barra de navegação estilo vídeo (só celular, barra embaixo) =====
-   Pílula de vidro compacta: inativos só ícone; ativo abre com ícone+nome
-   dentro da cápsula de vidro. Arrastando, a cápsula vira lente maior que a
-   barra seguindo o dedo (lgPaint) e a tela troca ao soltar. Sidebar e
-   barra em cima ficam como estavam. */
-@media (max-width:767px),(max-width:1023px) and (max-height:599px){
-#app[data-np=bottom] main{padding-bottom:calc(106px + env(safe-area-inset-bottom,0px))}
-#app[data-np=bottom] nav.lg{left:calc(14px + env(safe-area-inset-left,0px));right:calc(88px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));height:60px;padding:5px;gap:2px;border-radius:32px;justify-content:center;overflow:visible}
-#app[data-np=bottom] nav.lg a{flex:0 0 44px;flex-direction:row;height:50px;min-width:0;padding:0 2px;gap:6px;border-radius:27px;font-size:13.5px;font-weight:700;transition:flex-basis .48s cubic-bezier(.3,1.3,.45,1),color .2s ease}
-#app[data-np=bottom] nav.lg a.on{flex-basis:112px}
-#app[data-np=bottom] nav.lg.lg-nolb a.on{flex-basis:58px}
-#app[data-np=bottom] nav.lg a .lglb{display:none;white-space:nowrap}
-#app[data-np=bottom] nav.lg a.on .lglb{display:block}
-#app[data-np=bottom] nav.lg a.on span:first-child{color:var(--prt);color:color-mix(in srgb,var(--pr) 82%,var(--tx))}
-#app[data-np=bottom] nav.lg.lgdrag a{transition:color .15s ease}
-#app[data-np=bottom] nav.lg .lgbola{left:0;top:5px;bottom:5px;width:112px;border-radius:27px;
-  background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.60) 58%,color-mix(in srgb,var(--pr) 14%,rgba(255,255,255,.62)));
-  border:1px solid rgba(255,255,255,.95);
-  box-shadow:0 6px 16px rgba(90,60,180,.20),inset 0 1.5px 0 #fff,inset 0 -6px 12px color-mix(in srgb,var(--pr) 22%,transparent)}
-#app[data-np=bottom] nav.lg.lgdrag .lgbola{top:-9px;bottom:-9px;z-index:3;
-  background:linear-gradient(180deg,rgba(255,255,255,.40),rgba(255,255,255,.15) 55%,color-mix(in srgb,var(--pr) 20%,rgba(255,255,255,.18)));
-  -webkit-backdrop-filter:blur(3px) saturate(1.5);backdrop-filter:blur(3px) saturate(1.5);
-  border:1.5px solid rgba(255,255,255,.92);
-  box-shadow:0 14px 30px rgba(70,45,140,.30),inset 2px 0 8px rgba(34,211,238,.45),inset -2px 0 8px rgba(232,121,184,.50),inset 0 2px 0 rgba(255,255,255,.95)}
-#app[data-np=bottom] .fab{width:60px;height:60px;bottom:calc(16px + env(safe-area-inset-bottom,0px));font-size:32px}
-:root[data-theme="dark"] #app[data-np=bottom] nav.lg{
-  background:linear-gradient(180deg,rgba(38,34,48,.74),rgba(18,16,26,.80));
-  border-color:rgba(255,255,255,.16);
-  box-shadow:0 18px 38px rgba(0,0,0,.55),inset 0 1.5px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.06)}
-:root[data-theme="dark"] #app[data-np=bottom] nav.lg .lgbola{
-  background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.11) 58%,color-mix(in srgb,var(--pr) 26%,rgba(255,255,255,.10)));
-  border-color:rgba(255,255,255,.32);
-  box-shadow:0 6px 16px rgba(0,0,0,.42),inset 0 1.5px 0 rgba(255,255,255,.48),inset 0 -6px 12px color-mix(in srgb,var(--pr) 34%,transparent)}
-:root[data-theme="dark"] #app[data-np=bottom] nav.lg.lgdrag .lgbola{
-  background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.10) 55%,color-mix(in srgb,var(--pr) 30%,rgba(255,255,255,.10)));
-  border-color:rgba(255,255,255,.55);
-  box-shadow:0 14px 30px rgba(0,0,0,.55),inset 2px 0 8px rgba(34,211,238,.40),inset -2px 0 8px rgba(232,121,184,.45),inset 0 2px 0 rgba(255,255,255,.7)}
-@media (prefers-reduced-motion:reduce){#app[data-np=bottom] nav.lg a{transition:none}}
-}
-@media (max-width:1023px) and (orientation:landscape) and (max-height:540px){
-#app[data-np=bottom] nav.lg{height:54px;bottom:calc(10px + env(safe-area-inset-bottom,0px));right:calc(82px + env(safe-area-inset-right,0px))}
-#app[data-np=bottom] nav.lg a{height:44px}
-#app[data-np=bottom] .fab{width:54px!important;height:54px!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important}
-#app[data-np=bottom] main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
-}
-
-/* ===== v81 — blur reforçado da barra inferior (vidro fosco de verdade) =====
-   Pedido do Bruno sobre a v80: "Ok mas deixa o Blur". A v80 já tinha
-   backdrop-filter, mas os fundos quase sólidos escondiam o desfoque (pílula
-   escura .74/.80, cápsula .92, botão + quase opaco e lente do arrasto com
-   blur de só 3px). Aqui o fundo fica translúcido e o blur sobe — pílula
-   28px, cápsula 18px, lente 20px, botão + 24px, sempre com saturação —
-   para o conteúdo atrás aparecer borrado e colorido (claro, escuro e
-   fundo personalizado), sem perder a legibilidade dos ícones/nome.
-   Desempenho: o blur cobre só a área pequena da barra/+/lente e o filtro
-   nunca é animado. Sem backdrop-filter (ou com transparência reduzida no
-   aparelho) o vidro vira quase sólido, legível sobre qualquer fundo. */
-@media (max-width:767px),(max-width:1023px) and (max-height:599px){
-#app[data-np=bottom] nav.lg{
-  background:linear-gradient(180deg,rgba(255,255,255,.40),rgba(255,255,255,.16) 46%,rgba(255,255,255,.27));
-  background:linear-gradient(180deg,color-mix(in srgb,var(--pr) 8%,rgba(255,255,255,.42)),rgba(255,255,255,.16) 46%,color-mix(in srgb,var(--pr) 6%,rgba(255,255,255,.29)));
-  -webkit-backdrop-filter:blur(28px) saturate(2) brightness(1.06);backdrop-filter:blur(28px) saturate(2) brightness(1.06);
-  border-color:rgba(255,255,255,.85)}
-#app[data-np=bottom] nav.lg a{color:color-mix(in srgb,var(--tx) 80%,transparent)}
-#app[data-np=bottom] nav.lg a span{filter:drop-shadow(0 1px 2px rgba(255,255,255,.5))}
-#app[data-np=bottom] nav.lg a.on{color:color-mix(in srgb,var(--pr) 85%,var(--tx))}
-#app[data-np=bottom] nav.lg .lgbola{
-  background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.30) 58%,color-mix(in srgb,var(--pr) 18%,rgba(255,255,255,.35)));
-  -webkit-backdrop-filter:blur(18px) saturate(1.9) brightness(1.05);backdrop-filter:blur(18px) saturate(1.9) brightness(1.05)}
-#app[data-np=bottom] nav.lg.lgdrag .lgbola{
-  background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,.12) 55%,color-mix(in srgb,var(--pr) 20%,rgba(255,255,255,.16)));
-  -webkit-backdrop-filter:blur(20px) saturate(2) brightness(1.06);backdrop-filter:blur(20px) saturate(2) brightness(1.06)}
-#app[data-np=bottom] .fab{color:#fff;text-shadow:0 1px 3px rgba(60,30,120,.45);
-  background:linear-gradient(150deg,color-mix(in srgb,var(--pr) 58%,rgba(255,255,255,.38)),color-mix(in srgb,var(--pr) 72%,transparent) 55%,color-mix(in srgb,var(--pr) 52%,rgba(232,121,184,.55)));
-  -webkit-backdrop-filter:blur(24px) saturate(2) brightness(1.05);backdrop-filter:blur(24px) saturate(2) brightness(1.05);
-  border-color:rgba(255,255,255,.85)}
-:root[data-theme="dark"] #app[data-np=bottom] nav.lg{
-  background:linear-gradient(180deg,rgba(52,44,74,.44),rgba(28,24,42,.34) 46%,rgba(44,36,64,.42));
-  background:linear-gradient(180deg,color-mix(in srgb,var(--pr) 20%,rgba(46,38,66,.46)),rgba(26,22,40,.34) 46%,color-mix(in srgb,var(--pr) 16%,rgba(40,32,58,.44)));
-  -webkit-backdrop-filter:blur(28px) saturate(1.9) brightness(1.12);backdrop-filter:blur(28px) saturate(1.9) brightness(1.12);
-  border-color:rgba(255,255,255,.30)}
-:root[data-theme="dark"] #app[data-np=bottom] nav.lg a{color:#e8e0fa;color:color-mix(in srgb,var(--tx) 90%,transparent)}
-:root[data-theme="dark"] #app[data-np=bottom] nav.lg a span{filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))}
-:root[data-theme="dark"] #app[data-np=bottom] nav.lg a.on,:root[data-theme="dark"] #app[data-np=bottom] nav.lg a.lgnear{color:#fff}
-:root[data-theme="dark"] #app[data-np=bottom] nav.lg .lgbola{
-  background:linear-gradient(180deg,rgba(255,255,255,.27),rgba(255,255,255,.12) 58%,color-mix(in srgb,var(--pr) 28%,rgba(255,255,255,.12)));
-  -webkit-backdrop-filter:blur(18px) saturate(1.9) brightness(1.1);backdrop-filter:blur(18px) saturate(1.9) brightness(1.1);
-  border-color:rgba(255,255,255,.38)}
-:root[data-theme="dark"] #app[data-np=bottom] nav.lg.lgdrag .lgbola{
-  background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.09) 55%,color-mix(in srgb,var(--pr) 30%,rgba(255,255,255,.10)));
-  -webkit-backdrop-filter:blur(20px) saturate(2) brightness(1.1);backdrop-filter:blur(20px) saturate(2) brightness(1.1);
-  border-color:rgba(255,255,255,.58)}
-:root[data-theme="dark"] #app[data-np=bottom] .fab{text-shadow:0 1px 3px rgba(0,0,0,.5)}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-#app[data-np=bottom] nav.lg{background:rgba(255,255,255,.95)}
-#app[data-np=bottom] nav.lg .lgbola{background:rgba(255,255,255,.97)}
-#app[data-np=bottom] nav.lg.lgdrag .lgbola{background:rgba(255,255,255,.92)}
-#app[data-np=bottom] .fab{background:var(--pr)}
-:root[data-theme="dark"] #app[data-np=bottom] nav.lg{background:rgba(30,25,44,.97)}
-:root[data-theme="dark"] #app[data-np=bottom] nav.lg .lgbola{background:rgba(255,255,255,.20)}
-:root[data-theme="dark"] #app[data-np=bottom] nav.lg.lgdrag .lgbola{background:rgba(52,44,74,.95)}}
-@media (prefers-reduced-transparency:reduce){
-#app[data-np=bottom] nav.lg{background:rgba(255,255,255,.96);-webkit-backdrop-filter:none;backdrop-filter:none}
-#app[data-np=bottom] nav.lg .lgbola{background:rgba(255,255,255,.97);-webkit-backdrop-filter:none;backdrop-filter:none}
-#app[data-np=bottom] nav.lg.lgdrag .lgbola{background:rgba(255,255,255,.93);-webkit-backdrop-filter:none;backdrop-filter:none}
-#app[data-np=bottom] .fab{background:var(--pr);-webkit-backdrop-filter:none;backdrop-filter:none}
-:root[data-theme="dark"] #app[data-np=bottom] nav.lg{background:rgba(30,25,44,.97)}
-:root[data-theme="dark"] #app[data-np=bottom] nav.lg .lgbola{background:rgba(255,255,255,.20)}
-:root[data-theme="dark"] #app[data-np=bottom] nav.lg.lgdrag .lgbola{background:rgba(52,44,74,.96)}}
-}
 </style></head><body><div id="app"></div><div id="m" onclick="if(event.target==this)updOut()"></div><div id="t"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=81;
+const APP_V=82;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const money=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -1769,6 +1658,7 @@ function lookInit(){let v=null;try{v=JSON.parse(localStorage.getItem(LOOK_KEY)||
   else lookSave(); /* migração v66→v67: o visual atual deste aparelho vira o local dele */}
 /* Novidades por versão (aviso de atualização, 1 vez por versão, por aparelho) */
 const NOVIDADES={
+82:['A barra de baixo voltou ao estilo anterior: no celular ela é de novo a pílula de vidro com os ícones e os nomes das telas (Início, Clientes, Agenda e Gestão), com a bolinha de vidro deslizando ao arrastar e o botão + em círculo de vidro ao lado. O estilo novo das últimas versões saiu. Todo o resto continua igual: tocar, arrastar e o botão + (toque para novo agendamento, toque longo para lista de espera e bloqueio) funcionam como antes.'],
 81:['Blur da barra de baixo reforçado: a pílula de vidro, a cápsula da tela em que você está, a lente que aparece ao arrastar e o botão + agora desfocam de verdade o que passa atrás deles — efeito de vidro fosco, com as cores de trás aparecendo borradas, no tema claro, no escuro e sobre o fundo personalizado. Os ícones e o nome da tela continuam bem legíveis, e nada mais mudou: tocar, arrastar e o botão + funcionam como antes.'],
 80:['Barra de navegação nova, no estilo do vídeo: no celular ela virou uma pílula de vidro compacta embaixo, só com os ícones — e a tela em que você está abre com ícone e nome dentro de uma cápsula de vidro (Início, Agenda, Clientes ou Gestão). O botão + continua do lado, com toque para novo agendamento e toque longo para lista de espera e bloqueio.','Arrastar continua funcionando, agora com uma lente de vidro: deslize o dedo sobre a barra e a lente — maior que a barra, como no vídeo — segue o dedo esticando entre os ícones; ao soltar, abre a tela mais perto e a cápsula se ajusta com o nome dela. Tocar num ícone também troca de tela, como sempre. No computador/tablet a barra lateral continua igual.'],
 79:['Valor restante editável de verdade: na tela "Receber restante" o valor agora é um campo grande e bem visível, escrito "Valor a receber (toque para editar)". Ele já vem preenchido com o restante, mas é só tocar nele (o valor fica selecionado), apagar e digitar outro com o teclado numérico. Vale em todos os lugares: Agenda, Detalhes, Gestão › Atenção, Financeiro e ao concluir o atendimento.','A divisão acompanha enquanto você digita: valor menor fica parcial (o resto continua a receber), igual quita o atendimento e maior vira acréscimo, como antes. Dá para digitar com vírgula, por exemplo 85,50. Se o campo ficar vazio ou zero, o app não confirma: ele avisa e mostra onde digitar. E se apagar sem querer, o atalho "Usar o restante" traz o valor de volta.'],
@@ -1991,28 +1881,16 @@ const LG_MQ='(max-width:767px),(max-width:1023px) and (max-height:599px)';
 function lgNav(){return document.querySelector('#app[data-np=bottom] nav.lg,#app[data-np=top] nav.lg')} /* v77: barra em cima com o mesmo arrasto */
 function lgItems(nav){return [...nav.querySelectorAll('a[data-tab]')]}
 function lgAi(nav){return lgItems(nav).findIndex(a=>a.classList.contains('on'))}
-function lgX(nav,i){const it=lgItems(nav)[i];if(!it)return 0;const ap=document.getElementById('app');return it.offsetLeft-((ap&&ap.dataset.np=='bottom')?0:6)} /* v80: embaixo a cápsula parte de left:0 */
+function lgX(nav,i){const it=lgItems(nav)[i];return it?it.offsetLeft-6:0}
 function lgMount(){const nav=lgNav();if(!nav)return;const bola=nav.querySelector('.lgbola');if(!bola)return;const ai=lgAi(nav);
   if(LGD&&LGD.drag){nav.classList.add('lgdrag');lgPaint(LGD.x,LGD.vx);return}
   if(ai<0)return;
-  const its=lgItems(nav);
-  if(LG_FROM>=0&&LG_FROM!==ai){const from=LG_FROM;LG_FROM=-1;bola.style.transition='none';bola.style.width=(its[from]?its[from].offsetWidth:0)+'px';bola.style.transform='translateX('+lgX(nav,from)+'px)';void bola.offsetWidth;
-    bola.style.transition='transform .52s cubic-bezier(.3,1.35,.45,1),width .52s cubic-bezier(.3,1.35,.45,1)';bola.style.width=(its[ai]?its[ai].offsetWidth:0)+'px';bola.style.transform='translateX('+lgX(nav,ai)+'px)';return}
-  bola.style.transition='none';bola.style.width=(its[ai]?its[ai].offsetWidth:0)+'px';bola.style.transform='translateX('+lgX(nav,ai)+'px)'}
+  if(LG_FROM>=0&&LG_FROM!==ai){const from=LG_FROM;LG_FROM=-1;bola.style.transition='none';bola.style.transform='translateX('+lgX(nav,from)+'px)';void bola.offsetWidth;
+    bola.style.transition='transform .5s cubic-bezier(.3,1.45,.45,1)';bola.style.transform='translateX('+lgX(nav,ai)+'px)';return}
+  bola.style.transition='none';bola.style.transform='translateX('+lgX(nav,ai)+'px)'}
 function lgGo(id){if(Date.now()<LG_SUP&&LG_DOWN_AT<LG_SUP-400)return; /* v77: toque novo (pointerdown depois do arrasto) nunca é ignorado */const nav=lgNav();if(nav&&matchMedia(LG_MQ).matches){const its=lgItems(nav),ai=lgAi(nav),to=its.findIndex(a=>a.dataset.tab===id);if(ai>=0&&to>=0&&ai!==to)LG_FROM=ai}go(id)}
 function lgNear(nav,clientX){const its=lgItems(nav);let bi=0,bd=1e9;its.forEach((a,i)=>{const r=a.getBoundingClientRect(),d=Math.abs(clientX-(r.left+r.width/2));if(d<bd){bd=d;bi=i}});return bi}
 function lgPaint(clientX,vx){const nav=lgNav();if(!nav)return;const bola=nav.querySelector('.lgbola'),trail=nav.querySelector('.lgtrail'),its=lgItems(nav);if(!bola||!its.length)return;
-  const ap=document.getElementById('app'),bot=!!(ap&&ap.dataset.np=='bottom');
-  if(bot){ /* v80: lente de vidro do vídeo — mais alta/larga que a barra, segue o dedo esticando; a tela só troca ao soltar */
-    const r=nav.getBoundingClientRect();
-    const cs=its.map(a=>a.offsetLeft+a.offsetWidth/2);
-    const cx=Math.max(cs[0],Math.min(cs[cs.length-1],clientX-r.left));
-    const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const lw=104,sx=rm?1:1+Math.min(0.16,Math.abs(vx||0)/4200),sy=rm?1:1-Math.min(0.05,Math.abs(vx||0)/9000);
-    bola.style.transition='none';bola.style.width=lw+'px';bola.style.borderRadius='40px';
-    bola.style.transform='translateX('+(cx-lw/2)+'px) scale('+sx.toFixed(3)+','+sy.toFixed(3)+')';
-    const ni=lgNear(nav,clientX);its.forEach((a,i)=>a.classList.toggle('lgnear',i===ni));
-    if(trail)trail.style.opacity='0';return}
   const r=nav.getBoundingClientRect(),w=its[0].offsetWidth,gap=2;
   const c0=its[0].offsetLeft+w/2,cN=its[its.length-1].offsetLeft+w/2;
   const cx=Math.max(c0,Math.min(cN,clientX-r.left));
@@ -2042,7 +1920,7 @@ function lgEnd(cancel){document.removeEventListener('pointermove',lgMove);docume
   if(!cancel&&ni>=0&&ni!==lgAi(nav)&&its[ni]){LG_FROM=-1;go(its[ni].dataset.tab)}
   const nav2=lgNav();if(!nav2)return;const bola=nav2.querySelector('.lgbola'),trail=nav2.querySelector('.lgtrail'),ai=lgAi(nav2);
   lgItems(nav2).forEach(a=>a.classList.remove('lgnear'));if(trail)trail.style.opacity='0';
-  if(bola&&ai>=0){const its2=lgItems(nav2);bola.style.transition='transform .52s cubic-bezier(.3,1.45,.45,1),width .52s cubic-bezier(.3,1.45,.45,1),border-radius .3s ease';bola.style.borderRadius='';bola.style.width=(its2[ai]?its2[ai].offsetWidth:0)+'px';bola.style.transform='translateX('+lgX(nav2,ai)+'px)'}}
+  if(bola&&ai>=0){bola.style.transition='transform .52s cubic-bezier(.3,1.55,.45,1),border-radius .3s ease';bola.style.borderRadius='30px';bola.style.transform='translateX('+lgX(nav2,ai)+'px)'}}
 function lgUp(e){if(!LGD||e.pointerId!==LGD.id)return;lgEnd(false)}
 function lgCancel(e){if(!LGD||e.pointerId!==LGD.id)return;lgEnd(true)}
 addEventListener('resize',()=>{if(!LGD)lgMount()});
@@ -2053,7 +1931,7 @@ const A=$('#app');if(S.lock&&LK&&S.ob>=5){A.innerHTML=LOCK();if(S.lock.t=='pat')
 let _bootY=null;if(!_posDone){_posDone=true;try{const p=JSON.parse(localStorage.getItem(POS_KEY)||'null');if(p&&p.tab&&POS_TABS.indexOf(p.tab)>=0){if(p.tab!=S.tab)S.tab=p.tab;_bootY=p.y||0}}catch(e){}}
 const sc={in:INI,cl:CLI,ag:AGE,ge:GES,cf:CFG,fi:FIN,es:ES,eq:EQ,rl:RL,cp:CP,at:ATEN}[S.tab]();
 const IC=p=>`<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`,nv=[['in',IC('<path d="M3.5 11 12 3.5l8.5 7.5v8.5a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/>'),'Início'],['cl',IC('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3.2-5.5 6.5-5.5s6 2 6.5 5.5"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.8c2 .6 3.3 2.3 3.5 5.2"/>'),'Clientes'],['ag',IC('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),'Agenda'],['ge',IC('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>'),'Gestão']];
-A.dataset.np=S.nav.pos;if(S.glass)A.dataset.glass='1';else delete A.dataset.glass;A.innerHTML='<main>'+sc+'<div class="appver">Meu Estúdio · Versão '+APP_V+'</div></main>'+('<button class="btn fab fab-'+S.tab+'" aria-label="'+(S.tab=='cl'?'Novo cliente':'Novo agendamento')+'" onclick="fabPlus()" onpointerdown="fabDown(event)" onpointerup="fabUp()" onpointerleave="fabUp()" onpointercancel="fabUp()" oncontextmenu="return false">+</button>')+(()=>{const _nv=NVL(nv),_on=n=>(S.tab==n[0]||(/^(cf|fi|es|eq|rl|cp|at)$/.test(S.tab)&&n[0]=='ge')),_ai=_nv.findIndex(_on);return '<nav class="lg'+(S.nav.lb?'':' lg-nolb')+'" style="--lgn:'+_nv.length+';--lgi:'+Math.max(0,_ai)+'" onpointerdown="lgDown(event)" oncontextmenu="return false"><i class="lgtrail" aria-hidden="true"></i><i class="lgbola'+(_ai<0?' lghide':'')+'" aria-hidden="true"></i>'+_nv.map(n=>`<a data-tab="${n[0]}" class="${_on(n)?'on':''}"${_on(n)?' aria-current="page"':''} aria-label="${n[2]}" role="button" tabindex="0" onclick="lgGo('${n[0]}')" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();lgGo('${n[0]}')}"><span>${n[1]}</span>${S.nav.lb?'<span class="lglb">'+n[2]+'</span>':''}</a>`).join('')+'</nav>'})();const mm=$('main');if(mm){if(RT==S.tab)mm.scrollTop=SCROLL[S.tab]||0;else if(_bootY!=null)mm.scrollTop=_bootY}RT=S.tab;posWatch(mm);PL();syncDot();_rf(_fc);lgMount()}
+A.dataset.np=S.nav.pos;if(S.glass)A.dataset.glass='1';else delete A.dataset.glass;A.innerHTML='<main>'+sc+'<div class="appver">Meu Estúdio · Versão '+APP_V+'</div></main>'+('<button class="btn fab fab-'+S.tab+'" aria-label="'+(S.tab=='cl'?'Novo cliente':'Novo agendamento')+'" onclick="fabPlus()" onpointerdown="fabDown(event)" onpointerup="fabUp()" onpointerleave="fabUp()" onpointercancel="fabUp()" oncontextmenu="return false">+</button>')+(()=>{const _nv=NVL(nv),_on=n=>(S.tab==n[0]||(/^(cf|fi|es|eq|rl|cp|at)$/.test(S.tab)&&n[0]=='ge')),_ai=_nv.findIndex(_on);return '<nav class="lg" style="--lgn:'+_nv.length+';--lgi:'+Math.max(0,_ai)+'" onpointerdown="lgDown(event)" oncontextmenu="return false"><i class="lgtrail" aria-hidden="true"></i><i class="lgbola'+(_ai<0?' lghide':'')+'" aria-hidden="true"></i>'+_nv.map(n=>`<a data-tab="${n[0]}" class="${_on(n)?'on':''}"${_on(n)?' aria-current="page"':''} aria-label="${n[2]}" role="button" tabindex="0" onclick="lgGo('${n[0]}')" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();lgGo('${n[0]}')}"><span>${n[1]}</span>${S.nav.lb?n[2]:''}</a>`).join('')+'</nav>'})();const mm=$('main');if(mm){if(RT==S.tab)mm.scrollTop=SCROLL[S.tab]||0;else if(_bootY!=null)mm.scrollTop=_bootY}RT=S.tab;posWatch(mm);PL();syncDot();_rf(_fc);lgMount()}
 const HD=t=>`<div class="top"><div><div class="mu">${E(S.name||'Meu Estúdio')}</div><h1 class="pt">${t}</h1></div><div class="row" style="gap:8px"><span class="sdot" onclick="syncInfo()" title="Sincronização"></span><div class="bell" onclick="nc()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i>${UN()}</i></div><div class="logo">${LG()}</div></div></div>${CLOUD.role=='waiting'?`<div class="waitbar" onclick="syncInfo()">⏳ Aguardando liberação — os dados estão só neste aparelho. Toque para ver detalhes.</div>`:''}${navigator.onLine===false?`<div class="waitbar" onclick="syncInfo()">📴 Sem internet — agenda funcionando com os dados deste aparelho. O que você fizer aqui sincroniza quando a internet voltar.</div>`:''}`;
 const today=()=>S.ap.filter(a=>a.d==TD).sort((a,b)=>a.t<b.t?-1:1);
 function ONB(){if(S.ob==-1)return LOGIN();const s=S.ob,D=`<div class="dots">${[0,1,2,3,4].map(i=>`<i class="${i==s?'on':''}"></i>`).join('')}</div>`,L=`<div class="row" style="justify-content:center;margin-top:16px;gap:12px"><div class="logo">🪷</div><div><b style="font-size:24px">Meu Estúdio</b><div class="mu">Perfil Studio e Serviços</div></div></div>`,B=s?`<a class="lk" onclick="S.ob--;R()">← Voltar</a>`:'';

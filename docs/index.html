@@ -717,44 +717,29 @@ html[data-natal="1"] #app nav.lg{border-color:rgba(212,160,23,.6)}
 html[data-natal="1"] #app .fab{background:radial-gradient(circle at 32% 26%,#fca5a5,#dc2626 55%,#991b1b);border:2px solid #d4a017;color:#fff;box-shadow:0 14px 30px rgba(185,28,28,.42),inset 0 -6px 12px rgba(0,0,0,.22)}
 html[data-natal="1"] #app .fab::before{content:"";position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:20px;height:9px;border-radius:3px;background:linear-gradient(180deg,#fde68a,#b45309);border:1px solid #92400e;z-index:2;pointer-events:none}
 .appver .ntholly{width:19px;height:14px;vertical-align:-2px}
-/* v87 — surpresinhas de Natal no topo, só de vez em quando (trenó do
-   Papai Noel voando / boneco de neve espiando do canto e acenando).
+/* v87–v89 — surpresinha de Natal no topo, só de vez em quando: o Papai
+   Noel voando no trenó com as renas (v89: desenho novo de perfil, bem
+   menor e discreto; o boneco de neve das v87/v88 saiu).
    Camada fixa sem toque (pointer-events:none), acima da faixa do topo
    e atrás de barra, modais, toast e aviso de atualização. */
 .ntshow{position:fixed;top:calc(env(safe-area-inset-top,0px));left:0;z-index:6;pointer-events:none;will-change:transform}
 .ntshow svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 4px 8px rgba(0,0,0,.22))}
-.ntshow.treno{top:calc(6px + env(safe-area-inset-top,0px));width:clamp(236px,74vw,348px);animation:ntFly 7.4s ease-in-out forwards}
+.ntshow.treno{top:calc(6px + env(safe-area-inset-top,0px));width:clamp(150px,44vw,196px);animation:ntFly 7.4s ease-in-out forwards}
 .ntshow.treno.rtl{animation-name:ntFlyR}
 .ntshow.treno.rtl svg{transform:scaleX(-1)}
 @keyframes ntFly{from{transform:translate3d(-112%,0,0)}to{transform:translate3d(100vw,0,0)}}
 @keyframes ntFlyR{from{transform:translate3d(100vw,0,0)}to{transform:translate3d(-112%,0,0)}}
 .ntbob{animation:ntBob 1.7s ease-in-out infinite}
 @keyframes ntBob{0%,100%{transform:translateY(0) rotate(-1.3deg)}50%{transform:translateY(-6px) rotate(1.5deg)}}
-.ntshow .rd-leg{transform-box:fill-box;transform-origin:50% 4%;animation:ntGallop .55s ease-in-out infinite alternate}
-.ntshow .rd-leg.b{animation-delay:-.28s}
-@keyframes ntGallop{from{transform:rotate(21deg)}to{transform:rotate(-23deg)}}
-.ntshow .st-arm{transform-box:fill-box;transform-origin:12% 92%;animation:ntWaveSt 1.15s ease-in-out infinite alternate}
-@keyframes ntWaveSt{from{transform:rotate(-14deg)}to{transform:rotate(17deg)}}
 .ntshow .nt-spark{transform-box:fill-box;transform-origin:center;animation:ntSpark 1.05s ease-in-out infinite alternate}
 @keyframes ntSpark{from{opacity:.25;transform:scale(.65) rotate(0deg)}to{opacity:1;transform:scale(1.12) rotate(24deg)}}
 .ntshow .rd-nose{animation:ntNose 1.05s ease-in-out infinite alternate}
 @keyframes ntNose{from{opacity:.35}to{opacity:.85}}
-.ntshow.boneco{width:108px;animation:ntPeek 6.8s ease-in-out forwards}
-.ntshow.boneco.esq{left:max(8px,calc(50vw - 504px))}
-.ntshow.boneco.dir{left:auto;right:max(8px,calc(50vw - 504px))}
-.ntshow.boneco.dir svg{transform:scaleX(-1)}
-@keyframes ntPeek{0%{transform:translateY(-114%)}15%{transform:translateY(0)}83%{transform:translateY(0)}100%{transform:translateY(-114%)}}
-.ntshow .sm-head{transform-box:fill-box;transform-origin:50% 90%;animation:ntTilt 6.8s ease-in-out forwards}
-@keyframes ntTilt{0%,16%{transform:rotate(0)}30%{transform:rotate(-5deg)}52%{transform:rotate(5deg)}70%,100%{transform:rotate(0)}}
-.ntshow .sm-eyes{animation:ntLook 6.8s ease-in-out forwards}
-@keyframes ntLook{0%,20%{transform:translate(0,0)}32%,44%{transform:translate(2.6px,.6px)}56%,68%{transform:translate(-2.4px,.6px)}80%,100%{transform:translate(0,0)}}
-.ntshow .sm-arm{transform-box:fill-box;transform-origin:6% 96%;animation:ntWaveSm 6.8s ease-in-out forwards}
-@keyframes ntWaveSm{0%,17%{transform:rotate(0)}26%{transform:rotate(-26deg)}35%{transform:rotate(13deg)}44%{transform:rotate(-26deg)}53%{transform:rotate(13deg)}62%{transform:rotate(-18deg)}72%,100%{transform:rotate(0)}}
 @media(prefers-reduced-motion:reduce){#ntsnow{display:none}.ntshow{display:none!important}.nthat,.nthat .nt-tip{animation:none}}
 </style></head><body><div id="app"></div><div id="m" onclick="if(event.target==this)updOut()"></div><div id="t"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=88;
+const APP_V=89;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const money=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -1826,189 +1811,180 @@ window.addEventListener('resize',()=>{clearTimeout(NT_RSZ);NT_RSZ=setTimeout(()=
 document.addEventListener('visibilitychange',()=>{document.documentElement.dataset.ntvis=document.hidden?'0':'1';if(document.hidden)ntSnowStop();else if(NT_STATE)ntSnowStart()});
 function setNatal(m){S.natal=m;lookSave();natalSync();R();toast(m=='on'?'Clima de Natal ligado 🎄':m=='off'?'Clima de Natal desligado':'Clima de Natal automático: de 1 a 26 de dezembro')}
 
-/* v87/v88 — surpresinhas de Natal no topo: alterna o trenó do Papai Noel
-   voando e o boneco de neve espiando do canto, olhando e acenando.
-   v88: artes redesenhadas bem mais detalhadas e a PRIMEIRA passagem logo
-   após abrir o app (8–15 s, trenó primeiro — o Bruno não tinha visto o
-   Noel passar); depois o ritmo ocasional de 45–90 s com o app visível
+/* v87–v89 — surpresinha de Natal no topo: o Papai Noel voando no trenó
+   com as renas (o boneco de neve das v87/v88 foi removido na v89, e o
+   Noel/trenó foram redesenhados de perfil, menores e mais caprichados).
+   A PRIMEIRA passagem é logo após abrir o app (8–15 s); depois o ritmo
+   ocasional de 45–90 s com o app visível
    (nunca em loop). Só com o Clima de Natal ativo, sem movimento reduzido,
    fora de modal/bloqueio/onboarding (adia para um momento seguro) e
    pausado em segundo plano. Só enfeite: pointer-events:none, atrás dos
    modais, nó removido ao terminar. */
-const NT_RD='<g class="rd-leg b"><path d="M-27 9 L-20 9 L-21 30 L-16.5 30 L-16.5 34.5 L-24.5 34.5 Z" fill="#6d3f1d"/><path d="M-24.5 34.5 L-16.5 34.5 L-16.5 30.8 L-24.5 30.8 Z" fill="#3f2412"/></g>'
- +'<g class="rd-leg"><path d="M18 10 L25 10 L27 31 L32 31 L32 35.5 L23.5 35.5 Z" fill="#6d3f1d"/><path d="M23.5 35.5 L32 35.5 L32 31.8 L23.5 31.8 Z" fill="#3f2412"/></g>'
- +'<path d="M-33 -6 Q-43 -13 -42 -4 Q-41 4 -33 4 Q-29 -1 -33 -6 Z" fill="#f3e2c7"/><path d="M-33 -6 Q-39 -10 -40 -5 Q-36 -6 -33 -2 Z" fill="#c68b59"/>'
- +'<ellipse cx="0" cy="0" rx="34" ry="16.5" fill="url(#rdFur)"/>'
- +'<path d="M-34 -2 Q-20 -16 8 -15.5 Q28 -14 34 -4 Q20 -9 -4 -8.5 Q-24 -8 -34 -2 Z" fill="#b57a45" opacity=".8"/>'
- +'<ellipse cx="-3" cy="7" rx="24" ry="8.5" fill="#e9cfab"/>'
- +'<path d="M-28 3 Q-12 10 8 9.5" fill="none" stroke="#8a5228" stroke-width="1.6" opacity=".5" stroke-linecap="round"/>'
- +'<g class="rd-leg"><path d="M-19 10 L-12 10 L-11 31 L-6.5 31 L-6.5 35.5 L-14.5 35.5 Z" fill="#8a5228"/><path d="M-14.5 35.5 L-6.5 35.5 L-6.5 31.8 L-14.5 31.8 Z" fill="#4a2a14"/></g>'
- +'<g class="rd-leg b"><path d="M26 9 L33 9 L35 30 L40 30 L40 34.5 L31.5 34.5 Z" fill="#8a5228"/><path d="M31.5 34.5 L40 34.5 L40 30.8 L31.5 30.8 Z" fill="#4a2a14"/></g>'
- +'<path d="M-16 -15 L15 -15 L12 4 Q7 9 2 4.6 Q-3 9.4 -8 4.6 Q-12 8 -13.5 3 Z" fill="#166534"/><path d="M-16 -15 L15 -15 L14.2 -9.4 L-15 -9.4 Z" fill="#dc2626"/>'
- +'<path d="M-13.5 3 Q-12 8 -8 4.6 Q-3 9.4 2 4.6 Q7 9 12 4 L11.4 .8 Q6 5.4 1.6 1.2 Q-3 6 -7.6 1.2 Q-11.4 4.8 -12.8 0 Z" fill="#d4a017"/>'
- +'<path d="M-1 -6.5 L.9 -2.4 L5.2 -2.2 L1.8 .4 L3 4.6 L-1 2.2 L-5 4.6 L-3.8 .4 L-7.2 -2.2 L-2.9 -2.4 Z" fill="#fde68a"/>'
- +'<circle cx="-10" cy="-12" r="1.7" fill="#fbbf24"/><circle cx="9" cy="-12" r="1.7" fill="#fbbf24"/>'
- +'<path d="M22 -10 Q32 -26 43 -27 L50 -13 Q40 -2 27 0 Z" fill="url(#rdFur)"/>'
- +'<path d="M30 -18 Q38 -25 44 -26 L47 -19 Q39 -15 33 -12 Z" fill="#b57a45" opacity=".75"/>'
- +'<path d="M31 -19 L42 -9 L37 -2 L26 -11 Z" fill="#b91c1c"/><path d="M31 -19 L42 -9 L40.4 -6.4 L29.6 -16.2 Z" fill="#dc2626"/>'
- +'<circle cx="36" cy="-6" r="3.6" fill="#fbbf24" stroke="#b45309" stroke-width=".9"/><path d="M33.4 -4.6 Q36 -3.4 38.6 -4.6" fill="none" stroke="#92400e" stroke-width="1"/><circle cx="36" cy="-3.2" r=".9" fill="#92400e"/>'
- +'<ellipse cx="35" cy="-29" rx="7" ry="3.4" transform="rotate(-38 35 -29)" fill="#7c4a21"/><ellipse cx="35.5" cy="-29.4" rx="4.4" ry="1.9" transform="rotate(-38 35.5 -29.4)" fill="#e7c9a9"/>'
- +'<path d="M42 -32 Q36 -48 24 -55 M33.5 -44 Q25 -46 18 -51 M37.5 -38 Q29 -37 22 -41 M28 -50 Q24 -56 18 -58" fill="none" stroke="#8a5a2b" stroke-width="3.1" stroke-linecap="round"/>'
- +'<path d="M49 -33 Q47 -48 37 -56 M45.5 -44 Q39 -45 33 -50 M41 -52 Q38 -58 33 -60" fill="none" stroke="#a06a33" stroke-width="2.7" stroke-linecap="round"/>'
- +'<path d="M40 -35 Q52 -38 59 -30 Q65 -23 62 -16 Q57 -9 47 -10 Q38 -11 36 -19 Q35 -29 40 -35 Z" fill="url(#rdFur)"/>'
- +'<path d="M52 -24 Q62 -25 65.5 -19.5 Q67 -14.5 61 -12 Q54 -10 50.5 -15 Q48.5 -20.5 52 -24 Z" fill="#f3e2c7"/>'
- +'<path d="M57 -13.5 Q60.5 -11.8 63.5 -13.6" fill="none" stroke="#7c4a21" stroke-width="1.5" stroke-linecap="round"/>'
- +'<ellipse cx="47" cy="-25" rx="3" ry="3.6" fill="#241407"/><circle cx="48" cy="-26.4" r="1.1" fill="#fff"/><path d="M43.6 -28.6 Q47 -30.4 50.4 -28.4" fill="none" stroke="#5b3a1a" stroke-width="1.7" stroke-linecap="round"/>'
- +'<circle cx="42" cy="-17" r="3.4" fill="#e8a87c" opacity=".55"/>';
+/* v89 — arte do trenó: Noel de perfil, renas em galope voador */
+const NT_RD=
+ // pernas de trás (lado distante, mais escuras) — galope
+ '<path d="M-28 6 C-38 14 -50 20 -64 23 L-63 30 C-48 28 -34 22 -22 14 Z" fill="#5d3a1e"/>'
+ +'<path d="M28 12 C40 18 54 21 68 21 L67 28 C52 28 38 24 26 18 Z" fill="#5d3a1e"/>'
+ // rabo
+ +'<path d="M-42 -8 Q-54 -12 -55 -2 Q-54 8 -43 8 Q-38 0 -42 -8 Z" fill="#e9d3ae"/>'
+ +'<path d="M-43 -7 Q-50 -9 -51 -3 Q-46 -4 -43 -1 Z" fill="#a9743f"/>'
+ // corpo
+ +'<path d="M-45 -4 C-42 -15 -28 -20 -8 -21 C14 -22 34 -18 42 -8 C48 0 44 12 30 17 C12 23 -18 22 -34 15 C-44 10 -48 3 -45 -4 Z" fill="url(#rdFur)"/>'
+ +'<path d="M-43 -7 C-32 -17 12 -21 34 -14 C16 -15 -20 -13 -37 -4 Z" fill="#c08a52" opacity=".75"/>'
+ +'<path d="M-30 13 C-10 20 20 19 34 9 C31 16 12 21 -10 20 C-22 19 -29 17 -30 13 Z" fill="#e9d3ae" opacity=".9"/>'
+ +'<path d="M28 -16 C38 -12 44 -4 43 5 C38 -3 32 -9 25 -12 Z" fill="#6f421e" opacity=".45"/>'
+ +'<path d="M-30 -2 Q-8 3 18 1 M-26 6 Q-4 10 20 8 M-34 -8 Q-16 -12 6 -12" fill="none" stroke="#7a4a22" stroke-width="1.3" opacity=".4" stroke-linecap="round"/>'
+ // pernas da frente (lado próximo)
+ +'<path d="M-24 10 C-34 20 -48 28 -64 32 L-62 40 C-45 37 -29 28 -16 17 Z" fill="#8a5a2e"/>'
+ +'<path d="M-64 32 L-62 40 L-53 38 L-55 30 Z" fill="#3a2410"/>'
+ +'<path d="M24 14 C36 22 52 27 68 28 L67 36 C50 36 34 30 22 21 Z" fill="#8a5a2e"/>'
+ +'<path d="M68 28 L67 36 L58 35 L59 27 Z" fill="#3a2410"/>'
+ +'<path d="M-20 13 C-28 21 -40 27 -52 30" fill="none" stroke="#6f421e" stroke-width="1.6" opacity=".6" stroke-linecap="round"/>'
+ +'<path d="M28 18 C40 24 52 27 62 28" fill="none" stroke="#6f421e" stroke-width="1.6" opacity=".6" stroke-linecap="round"/>'
+ // pescoço
+ +'<path d="M24 -14 C34 -30 44 -40 56 -45 L70 -32 C60 -20 50 -6 44 8 C36 14 24 10 22 0 C21 -5 22 -10 24 -14 Z" fill="url(#rdFur)"/>'
+ +'<path d="M30 -16 C40 -30 48 -38 57 -42 L62 -35 C52 -27 43 -16 37 -4 Z" fill="#c08a52" opacity=".7"/>'
+ +'<path d="M40 2 Q48 -12 58 -24" fill="none" stroke="#e9d3ae" stroke-width="3" opacity=".55" stroke-linecap="round"/>'
+ // galhadas (atrás da cabeça): feixe principal curvando p/ trás + pontas
+ +'<g fill="none" stroke="#7c5527" stroke-linecap="round">'
+ +'<path d="M60 -50 C50 -66 36 -76 18 -80" stroke-width="4"/>'
+ +'<path d="M48 -63 C42 -72 34 -77 25 -78" stroke-width="2.8"/>'
+ +'<path d="M38 -71 C34 -79 27 -84 19 -85" stroke-width="2.5"/>'
+ +'<path d="M55 -56 C52 -66 46 -73 38 -76" stroke-width="2.6"/>'
+ +'<path d="M43 -68 C39 -75 32 -79 26 -80 M30 -77 C27 -83 22 -87 16 -88 M50 -62 C49 -70 46 -77 41 -82" stroke-width="2.1"/>'
+ +'</g>'
+ +'<g fill="none" stroke="#96692f" stroke-linecap="round">'
+ +'<path d="M66 -50 C60 -68 50 -80 34 -86" stroke-width="3.6"/>'
+ +'<path d="M57 -66 C52 -75 45 -80 37 -81" stroke-width="2.5"/>'
+ +'<path d="M48 -75 C45 -83 39 -88 32 -89" stroke-width="2.2"/>'
+ +'<path d="M63 -57 C62 -67 57 -75 50 -79" stroke-width="2.3"/>'
+ +'<path d="M52 -71 C48 -78 42 -82 36 -83 M66 -51 C71 -57 77 -60 83 -60 M58 -64 C58 -72 55 -79 50 -84" stroke-width="2"/>'
+ +'</g>'
+ // orelha
+ +'<path d="M52 -44 Q40 -50 36 -42 Q40 -34 52 -36 Z" fill="#8a5a2e"/>'
+ +'<path d="M50 -42 Q43 -45 41 -41 Q44 -37 50 -38 Z" fill="#e7c9a9"/>'
+ // cabeça alongada de perfil
+ +'<path d="M54 -48 C64 -54 78 -52 87 -44 C94 -38 94 -30 87 -26 C78 -21 64 -22 57 -28 C50 -34 48 -43 54 -48 Z" fill="url(#rdFur)"/>'
+ +'<path d="M56 -47 C66 -52 78 -50 86 -43 C76 -45 64 -44 57 -40 Z" fill="#c08a52" opacity=".8"/>'
+ +'<path d="M74 -38 C82 -39 90 -36 92 -31 C93 -26 88 -23 81 -23 C74 -23 70 -28 71 -33 C71 -36 72 -38 74 -38 Z" fill="#ecd6b2"/>'
+ +'<path d="M76 -25 Q83 -22 89 -26" fill="none" stroke="#7a4a22" stroke-width="1.5" stroke-linecap="round"/>'
+ +'<ellipse cx="66" cy="-40" rx="3.1" ry="3.7" fill="#241407"/>'
+ +'<circle cx="67.1" cy="-41.4" r="1" fill="#fff"/>'
+ +'<path d="M61 -45 Q66 -47.4 71 -45" fill="none" stroke="#5d3a1e" stroke-width="1.8" stroke-linecap="round"/>'
+ +'<circle cx="58" cy="-31" r="3.6" fill="#d99a68" opacity=".5"/>'
+ // coleira com guizos
+ +'<path d="M39 -25 L50 -31 L59 -16 L48 -9 Z" fill="#a31621"/>'
+ +'<path d="M39 -25 L50 -31 L53 -26 L42 -20 Z" fill="#c81e2b"/>'
+ +'<g fill="#f2c14e" stroke="#9a6a12" stroke-width=".8"><circle cx="47" cy="-7" r="3"/><circle cx="55" cy="-13" r="2.7"/></g>'
+ +'<path d="M44.9 -5.9 Q47 -5 49.1 -5.9" fill="none" stroke="#9a6a12" stroke-width=".9"/>'
+ // arreio / cinta do peito
+ +'<path d="M18 -19 L27 -19 L30 19 L20 20 Z" fill="#7c2d12" opacity=".9"/>'
+ +'<circle cx="25" cy="2" r="3.6" fill="#f2c14e" stroke="#9a6a12" stroke-width=".9"/>';
 
-const NT_SLEIGH='<div class="ntbob"><svg viewBox="0 0 322 134" aria-hidden="true">'
+const NT_SLEIGH='<div class="ntbob"><svg viewBox="0 0 400 160" aria-hidden="true">'
  +'<defs>'
- +'<linearGradient id="rdFur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5673a"/><stop offset=".6" stop-color="#8a5228"/><stop offset="1" stop-color="#6d3f1d"/></linearGradient>'
- +'<linearGradient id="stCoat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ef4444"/><stop offset=".55" stop-color="#dc2626"/><stop offset="1" stop-color="#991b1b"/></linearGradient>'
- +'<radialGradient id="stSkin" cx=".42" cy=".36" r=".85"><stop offset="0" stop-color="#ffe3c2"/><stop offset=".7" stop-color="#fcd9b8"/><stop offset="1" stop-color="#f0b98a"/></radialGradient>'
- +'<linearGradient id="slBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0342f"/><stop offset=".55" stop-color="#b91c1c"/><stop offset="1" stop-color="#7f1d1d"/></linearGradient>'
- +'<linearGradient id="slPanel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient>'
- +'<radialGradient id="lampGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fef9c3" stop-opacity=".95"/><stop offset="1" stop-color="#fde68a" stop-opacity="0"/></radialGradient>'
+ +'<linearGradient id="rdFur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b07a45"/><stop offset=".55" stop-color="#8f5c2c"/><stop offset="1" stop-color="#6f421e"/></linearGradient>'
+ +'<linearGradient id="stCoat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d92b2b"/><stop offset=".55" stop-color="#b91c1c"/><stop offset="1" stop-color="#7f1d1d"/></linearGradient>'
+ +'<radialGradient id="stSkin" cx=".4" cy=".35" r=".9"><stop offset="0" stop-color="#ffe7c9"/><stop offset=".7" stop-color="#f8cf9f"/><stop offset="1" stop-color="#eda873"/></radialGradient>'
+ +'<linearGradient id="stBeard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d7e1ee"/></linearGradient>'
+ +'<linearGradient id="slBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c22626"/><stop offset=".5" stop-color="#991b1b"/><stop offset="1" stop-color="#641414"/></linearGradient>'
+ +'<linearGradient id="slGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d365"/><stop offset="1" stop-color="#b8860b"/></linearGradient>'
+ +'<radialGradient id="lampGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff7cc" stop-opacity=".95"/><stop offset="1" stop-color="#fde68a" stop-opacity="0"/></radialGradient>'
  +'</defs>'
- +'<path class="nt-spark" d="M16 10 L18.4 17.4 L26 19.8 L18.4 22.2 L16 29.6 L13.6 22.2 L6 19.8 L13.6 17.4 Z" fill="#fbbf24"/>'
- +'<path class="nt-spark" style="animation-delay:-.4s" d="M6 52 L8 57.6 L13.6 59.6 L8 61.6 L6 67.2 L4 61.6 L-1.6 59.6 L4 57.6 Z" fill="#c4b5fd"/>'
- +'<path class="nt-spark" style="animation-delay:-.75s" d="M34 92 L35.8 97.2 L41 99 L35.8 100.8 L34 106 L32.2 100.8 L27 99 L32.2 97.2 Z" fill="#fde68a"/>'
- +'<g fill="#fff" opacity=".85"><circle cx="120" cy="16" r="2"/><circle cx="150" cy="8" r="1.6"/><circle cx="96" cy="8" r="1.5"/><circle cx="205" cy="12" r="1.8"/></g>'
- /* renas (trás menor, frente maior) */
- +'<g transform="translate(196 44) scale(.8)" opacity=".92">'+NT_RD+'<ellipse cx="64" cy="-18" rx="4.6" ry="4" fill="#5b3a1a"/><circle cx="62.6" cy="-19.6" r="1.3" fill="#e7c9a9"/></g>'
- +'<g transform="translate(238 62)">'+NT_RD+'<circle class="rd-nose" cx="64" cy="-18" r="8.6" fill="#ef4444" opacity=".45"/><circle cx="64" cy="-18" r="5.2" fill="#dc2626"/><circle cx="62.2" cy="-20" r="1.7" fill="#fecaca"/></g>'
- /* saco de presentes atrás do Noel */
- +'<path d="M18 84 Q10 52 30 40 Q50 29 62 44 Q72 58 66 84 Q42 94 18 84 Z" fill="#166534"/>'
- +'<path d="M18 84 Q10 52 30 40 Q38 35 46 37 Q32 48 30 86 Q22 86 18 84 Z" fill="#15803d"/>'
- +'<path d="M28 42 Q42 32 58 42 L54 50 Q42 43 32 50 Z" fill="#14532d"/>'
- +'<g transform="rotate(-16 34 30)"><rect x="24" y="20" width="20" height="18" rx="2.5" fill="#dc2626"/><path d="M34 20 V38 M24 29 H44" stroke="#fde68a" stroke-width="3"/><circle cx="29" cy="17" r="4" fill="none" stroke="#fde68a" stroke-width="2.4"/><circle cx="39" cy="17" r="4" fill="none" stroke="#fde68a" stroke-width="2.4"/></g>'
- +'<g transform="rotate(14 56 32)"><rect x="47" y="23" width="18" height="16" rx="2.5" fill="#d4a017"/><path d="M56 23 V39 M47 31 H65" stroke="#b91c1c" stroke-width="2.8"/></g>'
- +'<circle cx="42" cy="34" r="8.5" fill="#b57a45"/><circle cx="35" cy="27" r="4" fill="#b57a45"/><circle cx="49" cy="27" r="4" fill="#b57a45"/><circle cx="35" cy="27" r="1.9" fill="#e7c9a9"/><circle cx="49" cy="27" r="1.9" fill="#e7c9a9"/>'
- +'<ellipse cx="42" cy="37.5" rx="4.4" ry="3.4" fill="#e7c9a9"/><circle cx="39" cy="33" r="1.4" fill="#241407"/><circle cx="45" cy="33" r="1.4" fill="#241407"/><ellipse cx="42" cy="36.4" rx="1.8" ry="1.3" fill="#5b3a1a"/>'
- /* corpo do Noel */
- +'<path d="M58 96 Q54 62 72 52 Q88 44 102 54 Q114 64 110 96 Q84 104 58 96 Z" fill="url(#stCoat)"/>'
- +'<path d="M58 96 Q54 62 72 52 Q78 48 84 47 Q70 62 70 98 Q62 98 58 96 Z" fill="#f87171" opacity=".5"/>'
- +'<path d="M80 52 Q84 74 83 99 L92 99 Q91 72 90 52 Q85 49 80 52 Z" fill="#fff"/>'
- +'<g fill="#fff"><circle cx="81" cy="60" r="3.4"/><circle cx="81.4" cy="72" r="3.5"/><circle cx="81.6" cy="84" r="3.5"/><circle cx="89" cy="60" r="3.4"/><circle cx="88.8" cy="72" r="3.5"/><circle cx="88.6" cy="84" r="3.5"/></g>'
- +'<rect x="57" y="80" width="54" height="10" rx="4" fill="#1f2937"/><rect x="79" y="81.4" width="11" height="7.2" rx="1.8" fill="none" stroke="#fbbf24" stroke-width="2.4"/>'
- +'<path d="M58 95 Q84 103 110 95 L110 100 Q84 108 58 100 Z" fill="#fff"/>'
- /* braço segurando as rédeas */
- +'<path d="M102 66 Q118 70 128 64" fill="none" stroke="#b91c1c" stroke-width="11" stroke-linecap="round"/>'
- +'<circle cx="128" cy="64" r="6" fill="#fff"/><path d="M131 60 Q138 58 139 64 Q138 70 131 69 Q128 64.5 131 60 Z" fill="#166534"/><path d="M136 60.5 Q139.5 62 139 66" fill="none" stroke="#14532d" stroke-width="1.6"/>'
- /* braço acenando */
- +'<g class="st-arm"><path d="M66 62 Q52 50 48 34" fill="none" stroke="#dc2626" stroke-width="11.5" stroke-linecap="round"/>'
- +'<circle cx="47.6" cy="33" r="6.4" fill="#fff"/>'
- +'<path d="M42 30 Q40 20 45 17.5 Q50 15.5 52.5 20 L54 13.5 Q56.5 12 57.5 15.5 L56 26 Q55 33 48.5 33.5 Q43.5 33.5 42 30 Z" fill="#166534"/>'
- +'<path d="M46 19 L46.5 27 M51 18.5 L50.5 27" stroke="#14532d" stroke-width="1.5" stroke-linecap="round"/></g>'
- /* cabeça: barba, rosto, gorro */
- +'<path d="M62 34 Q58 58 70 72 Q84 84 98 72 Q110 58 106 34 Q98 46 84 46 Q70 46 62 34 Z" fill="#fff"/>'
- +'<path d="M66 48 Q68 64 78 72 M76 50 Q77 66 84 74 M94 50 Q92 64 88 72 M102 46 Q100 60 94 68" fill="none" stroke="#dbe3ee" stroke-width="2.2" stroke-linecap="round"/>'
- +'<circle cx="63" cy="36" r="5" fill="url(#stSkin)"/><circle cx="105" cy="36" r="5" fill="url(#stSkin)"/>'
- +'<ellipse cx="84" cy="33" rx="17" ry="16" fill="url(#stSkin)"/>'
- +'<circle cx="72" cy="40" r="4.6" fill="#fda4af" opacity=".8"/><circle cx="96" cy="40" r="4.6" fill="#fda4af" opacity=".8"/>'
- +'<path d="M70 27 Q75 24.6 79.5 26.6 M88.5 26.6 Q93 24.6 98 27" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>'
- +'<ellipse cx="75" cy="32" rx="2.5" ry="3.1" fill="#241407"/><ellipse cx="93" cy="32" rx="2.5" ry="3.1" fill="#241407"/>'
- +'<circle cx="75.9" cy="30.8" r=".95" fill="#fff"/><circle cx="93.9" cy="30.8" r=".95" fill="#fff"/>'
- +'<ellipse cx="84" cy="38.5" rx="4.4" ry="3.8" fill="#f49b8a"/><circle cx="82.6" cy="37.2" r="1.4" fill="#ffd9d2"/>'
- +'<path d="M84 43 Q76 40 69 44 Q66 48 71 50.5 Q78 52 84 47.5 Q90 52 97 50.5 Q102 48 99 44 Q92 40 84 43 Z" fill="#fff"/>'
- +'<path d="M79 49.5 Q84 52.5 89 49.5" fill="none" stroke="#b45309" stroke-width="1.9" stroke-linecap="round"/>'
- +'<path d="M64 24 Q63 6 80 2.5 Q95 0 101 9 Q105 15 99 18 L102 24 Q84 15 64 24 Z" fill="url(#stCoat)"/>'
- +'<path d="M68 21 Q69 10 79 6 Q72 12 71 22 Z" fill="#f87171" opacity=".6"/>'
- +'<g fill="#fff"><circle cx="101" cy="15" r="6.4"/><circle cx="96.8" cy="11.6" r="4.2"/><circle cx="105.4" cy="11.8" r="4"/><circle cx="105.8" cy="18.6" r="3.9"/><circle cx="97.4" cy="19.4" r="3.8"/></g>'
- +'<path d="M62 25.5 Q84 17.5 106 25.5 Q108 30 103 31.5 Q84 25 65 31.5 Q60 30 62 25.5 Z" fill="#fff"/>'
- +'<g fill="#fff"><circle cx="68" cy="25" r="4"/><circle cx="77" cy="22.6" r="4.2"/><circle cx="86" cy="22.2" r="4.2"/><circle cx="95" cy="23.4" r="4.1"/><circle cx="102" cy="25.6" r="3.8"/></g>'
- /* trenó */
- +'<path d="M14 100 Q10 76 34 72 L118 72 Q136 72 134 88 Q132 106 106 108 L42 108 Q18 108 14 100 Z" fill="url(#slBody)"/>'
- +'<path d="M14 100 Q18 108 42 108 L106 108 Q132 106 134 88 Q112 99 72 99 Q34 99 14 100 Z" fill="#7f1d1d" opacity=".85"/>'
- +'<path d="M26 82 Q72 75 122 82 L120 95 Q72 101 28 95 Z" fill="url(#slPanel)"/>'
- +'<path d="M74 80.5 L76.6 86.8 L83.4 87.1 L78.1 91.2 L79.9 97.8 L74 94.1 L68.1 97.8 L69.9 91.2 L64.6 87.1 L71.4 86.8 Z" fill="#fde68a"/>'
- +'<g fill="#fbbf24"><circle cx="42" cy="88" r="3.2"/><circle cx="106" cy="88" r="3.2"/><circle cx="56" cy="90" r="2.2"/><circle cx="92" cy="90" r="2.2"/></g>'
- +'<path d="M16 78 Q72 68 132 78" fill="none" stroke="#d4a017" stroke-width="4" stroke-linecap="round"/>'
- +'<path d="M130 78 Q148 72 146 56 Q144 44 133 47 Q125 50 129 58 Q132 63 137 60" fill="none" stroke="#d4a017" stroke-width="5" stroke-linecap="round"/>'
- +'<circle cx="137" cy="59" r="3.6" fill="#fbbf24"/>'
- +'<path d="M24 84 Q30 92 40 94 M112 84 Q118 90 126 91" fill="none" stroke="#fde68a" stroke-width="2" opacity=".7" stroke-linecap="round"/>'
- /* guirlandinha na lateral */
- +'<path d="M30 104 Q72 112 118 103" fill="none" stroke="#166534" stroke-width="3.4" stroke-linecap="round"/>'
- +'<g><circle cx="44" cy="107" r="2.8" fill="#dc2626"/><circle cx="62" cy="109" r="2.8" fill="#fbbf24"/><circle cx="80" cy="109.4" r="2.8" fill="#dc2626"/><circle cx="98" cy="107.4" r="2.8" fill="#fbbf24"/></g>'
- /* lamparina na frente */
- +'<circle cx="150" cy="72" r="17" fill="url(#lampGlow)"/>'
- +'<path d="M146 58 L150 52 L154 58" fill="none" stroke="#92400e" stroke-width="2.4"/>'
- +'<rect x="143" y="58" width="14" height="17" rx="3" fill="#fef3c7" stroke="#92400e" stroke-width="2.2"/>'
- +'<path d="M150 62 Q154 67 150 72 Q146 67 150 62 Z" fill="#f59e0b"/><rect x="142" y="75" width="16" height="3.4" rx="1.6" fill="#92400e"/>'
- /* patins */
- +'<path d="M40 108 L34 120 M104 107 L110 118" stroke="#92400e" stroke-width="4.4" stroke-linecap="round"/>'
- +'<path d="M8 124 Q70 132 140 120 Q150 118 152 111" fill="none" stroke="#d4a017" stroke-width="5" stroke-linecap="round"/>'
- /* rédeas */
- +'<path d="M136 63 Q185 44 232 40 M136 67 Q195 58 268 52" fill="none" stroke="#7c4a21" stroke-width="2.2"/>'
+ // rastro de brilhos / neve atrás
+ +'<g fill="#fff"><circle cx="14" cy="52" r="2.2" opacity=".9"/><circle cx="30" cy="36" r="1.7" opacity=".8"/><circle cx="8" cy="84" r="1.8" opacity=".8"/><circle cx="44" cy="24" r="1.5" opacity=".75"/><circle cx="196" cy="18" r="1.7" opacity=".8"/><circle cx="238" cy="10" r="1.4" opacity=".7"/></g>'
+ +'<path class="nt-spark" d="M20 66 L22 72 L28 74 L22 76 L20 82 L18 76 L12 74 L18 72 Z" fill="#f6d365"/>'
+ +'<path class="nt-spark" style="animation-delay:-.45s" d="M38 104 L39.6 109 L44.6 110.6 L39.6 112.2 L38 117.2 L36.4 112.2 L31.4 110.6 L36.4 109 Z" fill="#e9d5ff"/>'
+ // renas: distante menor/atrás, próxima maior (nariz vermelho brilhando)
+ +'<g transform="translate(232 58) scale(.76)" opacity=".9">'+NT_RD+'<ellipse cx="92" cy="-31" rx="4.4" ry="3.8" fill="#4a2c12"/><circle cx="90.6" cy="-32.4" r="1.2" fill="#e7c9a9"/></g>'
+ +'<g transform="translate(288 84)">'+NT_RD+'<circle class="rd-nose" cx="92" cy="-31" r="9" fill="#ef4444" opacity=".4"/><circle cx="92" cy="-31" r="4.9" fill="#d81f26"/><circle cx="90.4" cy="-33" r="1.5" fill="#fecaca"/></g>'
+ // tirantes das renas até o trenó
+ +'<path d="M152 108 Q214 102 272 100" fill="none" stroke="#6b4420" stroke-width="2.6"/>'
+ // saco de presentes atrás do Noel
+ +'<path d="M36 104 C30 84 36 66 50 61 C64 56 76 66 76 82 C76 96 68 105 55 106 C45 107 38 108 36 104 Z" fill="#14532d"/>'
+ +'<path d="M40 100 C36 82 41 68 52 63 C45 74 44 90 47 105 C43 105 41 103 40 100 Z" fill="#1d7a43" opacity=".85"/>'
+ +'<path d="M43 64 Q56 57 69 64 L65 71 Q55 65 47 71 Z" fill="#0f3d22"/>'
+ +'<g transform="rotate(-14 46 54)"><rect x="37" y="45" width="18" height="15" rx="2.5" fill="#b91c1c"/><path d="M46 45 V60 M37 52.5 H55" stroke="#f6d365" stroke-width="2.8"/></g>'
+ +'<g transform="rotate(12 66 55)"><rect x="58" y="47" width="16" height="14" rx="2.5" fill="#d4a017"/><path d="M66 47 V61 M58 54 H74" stroke="#991b1b" stroke-width="2.6"/></g>'
+ // corpo do Noel (de perfil, barriga p/ frente)
+ +'<path d="M74 108 C66 84 70 62 86 53 C102 44 120 52 126 68 C131 82 128 98 122 108 Z" fill="url(#stCoat)"/>'
+ +'<path d="M76 104 C70 82 74 64 87 55 C80 70 79 90 83 107 Z" fill="#e8534a" opacity=".55"/>'
+ +'<path d="M112 58 C122 66 127 80 124 96 L116 96 C119 82 117 68 112 58 Z" fill="#7f1d1d" opacity=".55"/>'
+ // cinto + fivela
+ +'<path d="M72 90 Q98 97 125 90 L124 99 Q98 105 73 99 Z" fill="#26201c"/>'
+ +'<rect x="102" y="91" width="13" height="9" rx="2" fill="none" stroke="#f2c14e" stroke-width="2.6"/>'
+ // barra de pele do casaco
+ +'<path d="M72 103 Q98 110 124 103 L123 110 Q98 116 73 110 Z" fill="url(#stBeard)"/>'
+ // perna + bota apoiada na frente do trenó
+ +'<path d="M104 100 Q124 98 134 106 L132 116 Q116 114 104 110 Z" fill="#991b1b"/>'
+ +'<path d="M128 102 L140 104 L146 114 Q147 119 141 119 L128 118 Z" fill="#26201c"/>'
+ +'<path d="M126 100 L136 102 L135 109 L125 107 Z" fill="url(#stBeard)"/>'
+ // braço p/ frente segurando as rédeas
+ +'<path d="M102 60 C116 62 129 68 138 76 L132 87 C122 79 111 74 99 72 Z" fill="url(#stCoat)"/>'
+ +'<path d="M102 60 C111 61 120 65 128 70 L122 77 C114 72 106 69 99 68 Z" fill="#e8534a" opacity=".5"/>'
+ +'<circle cx="135" cy="81" r="6.2" fill="url(#stBeard)"/>'
+ +'<path d="M137 75 Q145 75 146 81 Q145 88 138 87 Q134 81 137 75 Z" fill="#14532d"/>'
+ +'<path d="M141 76 Q145 79 144 84" fill="none" stroke="#0f3d22" stroke-width="1.5"/>'
+ // barba fluindo (atrás do rosto, ponta ondulada sobre o peito)
+ +'<path d="M85 29 C76 40 75 56 80 68 C77 74 80 80 86 82 C85 88 91 92 96 89 C97 95 104 96 107 90 C112 88 112 81 108 78 C113 74 112 67 107 64 C112 59 111 52 106 49 C110 43 108 35 103 32 C97 27 89 25 85 29 Z" fill="url(#stBeard)"/>'
+ +'<path d="M87 40 Q84 56 89 70 M94 38 Q92 56 98 72 M101 44 Q100 58 104 68" fill="none" stroke="#c3d0e2" stroke-width="2" stroke-linecap="round"/>'
+ // rosto de perfil
+ +'<path d="M88 18 C98 15 108 20 111 29 L115 36 Q118 39.4 114 41 L111 41 C112 45 110 49 106 50 C98 53 89 49 86 41 C83 32 83 21 88 18 Z" fill="url(#stSkin)"/>'
+ +'<circle cx="103" cy="42" r="4.2" fill="#f59e8c" opacity=".75"/>'
+ +'<path d="M97 29 Q101 27.4 105 29" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'
+ +'<ellipse cx="101" cy="33.4" rx="1.9" ry="2.4" fill="#2a1a0c"/><circle cx="101.7" cy="32.4" r=".7" fill="#fff"/>'
+ +'<path d="M108 47 Q104 50 99 49" fill="none" stroke="#b45309" stroke-width="1.7" stroke-linecap="round"/>'
+ // bigode sobre a barba
+ +'<path d="M112 44 Q104 41 97 45 Q95 49 100 50.6 Q107 51 112 47.4 Z" fill="#fff"/>'
+ // gorro caindo p/ trás com o vento + pompom
+ +'<path d="M84 22 C82 8 94 1 105 5 C114 8 116 16 111 20 C102 15 92 16 84 22 Z" fill="url(#stCoat)"/>'
+ +'<path d="M86 20 C70 14 56 18 50 28 C46 35 50 41 57 40 C66 38 76 30 86 26 Z" fill="url(#stCoat)"/>'
+ +'<path d="M84 21 C72 16 60 19 54 27 C64 24 75 24 84 25 Z" fill="#e8534a" opacity=".55"/>'
+ +'<circle cx="50" cy="36" r="7" fill="url(#stBeard)"/>'
+ +'<circle cx="45.6" cy="32.6" r="4" fill="#fff"/><circle cx="54.6" cy="32.4" r="3.8" fill="#fff"/><circle cx="54.8" cy="40" r="3.7" fill="#eef3fa"/>'
+ // aba de pele do gorro
+ +'<path d="M82 24 Q97 16 112 22 Q114 27 109 28.6 Q96 23.4 85 29 Q80.6 28 82 24 Z" fill="url(#stBeard)"/>'
+ // trenó: casco elegante c/ voluta na frente
+ +'<path d="M36 94 C34 112 48 124 74 126 L118 126 C140 125 154 114 153 98 C152 88 144 82 136 86 C130 89 131 97 137 98" fill="none" stroke="url(#slGold)" stroke-width="5" stroke-linecap="round"/>'
+ +'<path d="M34 96 C40 88 58 84 84 84 L128 84 C144 84 152 92 150 104 C148 118 134 126 114 127 L66 127 C46 126 32 114 34 96 Z" fill="url(#slBody)"/>'
+ +'<path d="M34 96 C40 88 58 84 84 84 L128 84 C140 84 148 89 150 97 C120 90 62 90 36 100 Z" fill="#e8534a" opacity=".5"/>'
+ +'<path d="M46 102 Q92 95 140 102 L137 115 Q92 121 49 115 Z" fill="#14532d"/>'
+ +'<path d="M46 102 Q92 95 140 102" fill="none" stroke="url(#slGold)" stroke-width="2.6"/>'
+ +'<path d="M92 103.4 L94.4 109.2 L100.6 109.6 L95.8 113.4 L97.4 119.4 L92 116 L86.6 119.4 L88.2 113.4 L83.4 109.6 L89.6 109.2 Z" fill="#f6d365"/>'
+ +'<g fill="#f2c14e"><circle cx="62" cy="109" r="2.9"/><circle cx="122" cy="109" r="2.9"/><circle cx="75" cy="111.4" r="2"/><circle cx="109" cy="111.4" r="2"/></g>'
+ +'<path d="M36 92 Q92 82 148 92" fill="none" stroke="url(#slGold)" stroke-width="4.4" stroke-linecap="round"/>'
+ // guirlanda na lateral
+ +'<path d="M48 122 Q92 129 136 121" fill="none" stroke="#166534" stroke-width="3.2" stroke-linecap="round"/>'
+ +'<g><circle cx="64" cy="125" r="2.6" fill="#dc2626"/><circle cx="84" cy="126.8" r="2.6" fill="#f2c14e"/><circle cx="104" cy="126.4" r="2.6" fill="#dc2626"/><circle cx="122" cy="124" r="2.6" fill="#f2c14e"/></g>'
+ // lamparina na voluta da frente
+ +'<circle cx="160" cy="88" r="16" fill="url(#lampGlow)"/>'
+ +'<path d="M156 76 L160 70 L164 76" fill="none" stroke="#8a5a12" stroke-width="2.2"/>'
+ +'<rect x="153.5" y="76" width="13" height="16" rx="3" fill="#fff3c4" stroke="#8a5a12" stroke-width="2"/>'
+ +'<path d="M160 80 Q163.6 84.6 160 89 Q156.4 84.6 160 80 Z" fill="#f59e0b"/>'
+ +'<rect x="152.5" y="92" width="15" height="3.2" rx="1.6" fill="#8a5a12"/>'
+ // patins
+ +'<path d="M56 127 L50 139 M122 126 L128 137" stroke="#8a5a12" stroke-width="4.2" stroke-linecap="round"/>'
+ +'<path d="M24 143 Q84 151 146 140 Q160 137 163 128" fill="none" stroke="url(#slGold)" stroke-width="4.6" stroke-linecap="round"/>'
+ // rédeas da mão às coleiras
+ +'<path d="M144 80 Q202 56 262 48 M145 85 Q226 72 316 66" fill="none" stroke="#6b4420" stroke-width="1.9"/>'
  +'</svg></div>';
 
-const NT_SNOWMAN='<svg viewBox="0 0 124 150" aria-hidden="true">'
- +'<defs>'
- +'<radialGradient id="smSnow" cx=".38" cy=".3" r=".95"><stop offset="0" stop-color="#ffffff"/><stop offset=".62" stop-color="#f4f9ff"/><stop offset="1" stop-color="#c9def5"/></radialGradient>'
- +'<linearGradient id="smHat" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4b5563"/><stop offset=".45" stop-color="#1f2937"/><stop offset="1" stop-color="#111827"/></linearGradient>'
- +'<linearGradient id="smCarrot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fb923c"/><stop offset="1" stop-color="#ea580c"/></linearGradient>'
- +'<linearGradient id="smScarf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef4444"/><stop offset="1" stop-color="#b91c1c"/></linearGradient>'
- +'</defs>'
- /* braço esquerdo (galho) atrás do corpo */
- +'<path d="M34 110 Q17 108 9 96" fill="none" stroke="#6d3f1d" stroke-width="5" stroke-linecap="round"/>'
- +'<path d="M9 96 L2 88 M9 96 L7 84 M9 96 L16 88" fill="none" stroke="#6d3f1d" stroke-width="3.4" stroke-linecap="round"/>'
- /* corpo */
- +'<ellipse cx="62" cy="121" rx="40" ry="28" fill="url(#smSnow)"/>'
- +'<path d="M30 110 Q27 132 46 143 Q62 149 80 143 Q97 134 95 110 Q83 124 62 124 Q42 124 30 110 Z" fill="#dbeafe" opacity=".55"/>'
- +'<ellipse cx="46" cy="111" rx="13" ry="8" transform="rotate(-24 46 111)" fill="#fff" opacity=".9"/>'
- /* cabeça */
- +'<g class="sm-head"><circle cx="62" cy="64" r="35" fill="url(#smSnow)"/>'
- +'<path d="M34 82 Q44 98 62 99 Q82 98 91 80 Q78 90 62 90 Q45 90 34 82 Z" fill="#dbeafe" opacity=".6"/>'
- +'<ellipse cx="47" cy="48" rx="14" ry="9" transform="rotate(-26 47 48)" fill="#fff" opacity=".95"/>'
- /* cartola */
- +'<g transform="rotate(-9 62 36)"><path d="M42 38 L45 8 Q45.4 3 51 3 L73 3 Q78.6 3 79 8 L82 38 Q62 43 42 38 Z" fill="url(#smHat)"/>'
- +'<path d="M48 6 L50 36 L56 37 L54 6 Z" fill="#6b7280" opacity=".55"/>'
- +'<path d="M43.4 27 L80.6 27 L81.4 36.4 Q62 40.6 42.6 36.4 Z" fill="#b91c1c"/>'
- +'<rect x="57" y="28.2" width="10" height="7" rx="1.6" fill="none" stroke="#fbbf24" stroke-width="2"/>'
- +'<ellipse cx="62" cy="39" rx="31" ry="7" fill="#111827"/><ellipse cx="62" cy="37.6" rx="31" ry="6.6" fill="#374151"/>'
- +'<path d="M82 30 Q90 22 94 25 Q92 33 84 34 Z" fill="#16a34a"/><path d="M84 34 Q92 34 94 39 Q87 41 83 37 Z" fill="#15803d"/>'
- +'<circle cx="83" cy="34" r="3.2" fill="#dc2626"/><circle cx="88" cy="37" r="2.8" fill="#b91c1c"/><circle cx="82" cy="38.6" r="2.5" fill="#ef4444"/></g>'
- /* rosto */
- +'<path d="M40 54 Q46 50.6 52 53.4 M72 53.4 Q78 50.6 84 54" fill="none" stroke="#8a5a2b" stroke-width="2.6" stroke-linecap="round"/>'
- +'<g class="sm-eyes"><ellipse cx="48" cy="62" rx="3.7" ry="4.4" fill="#1f2937"/><ellipse cx="76" cy="62" rx="3.7" ry="4.4" fill="#1f2937"/>'
- +'<circle cx="49.3" cy="60.4" r="1.3" fill="#fff"/><circle cx="77.3" cy="60.4" r="1.3" fill="#fff"/></g>'
- +'<path d="M60 68 Q82 71 96 76 Q82 80 60 79 Q57 73.5 60 68 Z" fill="url(#smCarrot)"/>'
- +'<path d="M68 70.4 L67.6 77.6 M77 72 L76.8 78.4 M86 74 L86.2 78" stroke="#c2410c" stroke-width="1.8" stroke-linecap="round"/>'
- +'<g fill="#374151"><circle cx="45" cy="83" r="2.1"/><circle cx="53" cy="87.6" r="2.1"/><circle cx="62" cy="89.2" r="2.1"/><circle cx="71" cy="87.6" r="2.1"/><circle cx="79" cy="83" r="2.1"/></g>'
- +'<circle cx="39" cy="76" r="5.6" fill="#fda4af" opacity=".65"/><circle cx="85" cy="76" r="5.6" fill="#fda4af" opacity=".65"/></g>'
- /* cachecol */
- +'<path d="M76 100 L92 100 L90 130 L73 128 Z" fill="url(#smScarf)"/>'
- +'<path d="M75.4 110 L91.4 110.6 M74.6 120 L90.6 120.6" stroke="#fde68a" stroke-width="3.4"/>'
- +'<path d="M74 128 L74 135 M79 128.6 L79 135.6 M84 129.2 L84 136.2 M89 129.8 L89 136.6" stroke="#b91c1c" stroke-width="2.6" stroke-linecap="round"/>'
- +'<rect x="28" y="94" width="68" height="17" rx="8.5" fill="url(#smScarf)"/>'
- +'<path d="M40 95 V110 M54 95 V110 M68 95 V110 M82 95 V110" stroke="#fde68a" stroke-width="3.6" opacity=".9"/>'
- +'<path d="M30 97 Q62 103 94 97" fill="none" stroke="#f87171" stroke-width="2.4" opacity=".8"/>'
- /* botões */
- +'<circle cx="58" cy="122" r="3.6" fill="#1f2937"/><circle cx="56.8" cy="120.8" r="1.1" fill="#9ca3af"/>'
- +'<circle cx="58" cy="134" r="3.6" fill="#1f2937"/><circle cx="56.8" cy="132.8" r="1.1" fill="#9ca3af"/>'
- /* braço acenando */
- +'<g class="sm-arm"><path d="M94 106 Q110 92 114 68" fill="none" stroke="#6d3f1d" stroke-width="5.4" stroke-linecap="round"/>'
- +'<path d="M114 68 L122 56 M114 68 L116 53 M114 68 L105 57" fill="none" stroke="#6d3f1d" stroke-width="3.6" stroke-linecap="round"/></g>'
- +'<path class="nt-spark" d="M14 34 L15.6 38.8 L20.4 40.4 L15.6 42 L14 46.8 L12.4 42 L7.6 40.4 L12.4 38.8 Z" fill="#fde68a"/>'
- +'<path class="nt-spark" style="animation-delay:-.5s" d="M108 118 L109.4 122.2 L113.6 123.6 L109.4 125 L108 129.2 L106.6 125 L102.4 123.6 L106.6 122.2 Z" fill="#fff"/>'
- +'</svg>';
-let NT_SHOW_T=0,NT_SHOW_EL=null,NT_SHOW_LAST='',NT_SHOW_LEFT=0,NT_SHOW_AT=0,NT_GAP=[45000,90000],NT_SHOW_FIRST=1;
+let NT_SHOW_T=0,NT_SHOW_EL=null,NT_SHOW_LEFT=0,NT_SHOW_AT=0,NT_GAP=[45000,90000],NT_SHOW_FIRST=1;
 function ntReduced(){try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}}
 function ntShowSafe(){try{return !!NT_STATE&&ntOn()&&!document.hidden&&!ntReduced()&&S.ob>=5&&!(S.lock&&LK)&&!(CLOUD.role=='waiting'&&!CLOUD.waitLocal)&&!document.querySelector('#m.on,#m2.on,#nb.on')}catch(e){return false}}
 function ntShowArm(ms){clearTimeout(NT_SHOW_T);NT_SHOW_T=0;if(!NT_STATE||NT_SHOW_EL)return;const d=ms==null?(NT_SHOW_FIRST?8000+Math.random()*7000:NT_GAP[0]+Math.random()*(NT_GAP[1]-NT_GAP[0])):ms;NT_SHOW_AT=Date.now()+d;NT_SHOW_T=setTimeout(ntShowTick,d)}
 function ntShowTick(){NT_SHOW_T=0;if(document.hidden)return;if(!ntOn()){natalSync();return}if(!ntShowSafe()){ntShowArm(12000);return}ntShowNow()}
 function ntShowStop(){clearTimeout(NT_SHOW_T);NT_SHOW_T=0;NT_SHOW_LEFT=0;if(NT_SHOW_EL){NT_SHOW_EL.remove();NT_SHOW_EL=null}}
-function ntShowNow(kind){if(NT_SHOW_EL||!ntShowSafe())return false;
-  kind=kind=='treno'||kind=='boneco'?kind:(NT_SHOW_LAST=='treno'?'boneco':'treno'); /* sem forçar: 1ª vez trenó, depois alterna */
-  NT_SHOW_LAST=kind;NT_SHOW_FIRST=0;clearTimeout(NT_SHOW_T);NT_SHOW_T=0;
+function ntShowNow(){if(NT_SHOW_EL||!ntShowSafe())return false;
+  NT_SHOW_FIRST=0;clearTimeout(NT_SHOW_T);NT_SHOW_T=0;
   const d=document.createElement('div');
-  d.className='ntshow '+kind+(kind=='treno'?(Math.random()<.5?' rtl':''):(Math.random()<.5?' dir':' esq'));
-  d.dataset.kind=kind;d.setAttribute('aria-hidden','true');
-  d.innerHTML=kind=='treno'?NT_SLEIGH:NT_SNOWMAN;
+  d.className='ntshow treno'+(Math.random()<.5?' rtl':'');
+  d.dataset.kind='treno';d.setAttribute('aria-hidden','true');
+  d.innerHTML=NT_SLEIGH;
   document.body.appendChild(d);NT_SHOW_EL=d;
   let done=false;const fin=()=>{if(done)return;done=true;if(NT_SHOW_EL===d)NT_SHOW_EL=null;d.remove();ntShowArm()};
   d.addEventListener('animationend',e=>{if(e.target===d)fin()});
-  setTimeout(fin,kind=='treno'?7900:7300); /* rede de segurança se o animationend falhar */
+  setTimeout(fin,7900); /* rede de segurança se o animationend falhar */
   return true}
 document.addEventListener('visibilitychange',()=>{ /* pausa de verdade em segundo plano */
   if(document.hidden){if(NT_SHOW_T){NT_SHOW_LEFT=Math.max(6000,NT_SHOW_AT-Date.now());clearTimeout(NT_SHOW_T);NT_SHOW_T=0}
@@ -2020,6 +1996,7 @@ function lookInit(){let v=null;try{v=JSON.parse(localStorage.getItem(LOOK_KEY)||
   else lookSave(); /* migração v66→v67: o visual atual deste aparelho vira o local dele */}
 /* Novidades por versão (aviso de atualização, 1 vez por versão, por aparelho) */
 const NOVIDADES={
+89:['Papai Noel novo, menor e mais bonito 🎅: o boneco de neve saiu e o Noel do trenó foi redesenhado de perfil, bem menor e mais caprichado — barba, roupa, trenó enfeitado com lamparina e as renas voando com ele. Ele continua passando de vez em quando pelo topo da tela, logo depois de abrir o app e depois mais ou menos uma vez por minuto, sem bloquear o toque. Todo o resto do Clima de Natal continua igual: luzinhas, neve, guirlanda com gorrinho balançando e a contagem para o Natal.'],
 88:['Gorrinho arrumado 🎅: o gorrinho de Papai Noel do logo agora fica encaixado certinho no topo do logo, sem ficar torto nem flutuando — e balança bem de leve, só a pontinha com o pompom, sem distrair.','Papai Noel e boneco de neve novos: o Noel do trenó foi redesenhado bem mais detalhado (rosto, barba, roupa, trenó enfeitado e renas) e o boneco de neve também, mais bonito, olhando para você e acenando. E agora a primeira passagem acontece logo depois de abrir o app, em poucos segundos — depois continua de vez em quando, mais ou menos uma vez por minuto, alternando os dois e sem bloquear o toque.'],
 87:['Surpresinha de Natal 🎅: de vez em quando, com o Clima de Natal ligado, o Papai Noel passa voando no trenó com as renas pelo topo da tela — e, outra hora, um boneco de neve espia do canto, olha para você e acena. É só de vez em quando, mais ou menos uma vez por minuto alternando os dois, e não atrapalha nada: não cobre os botões nem bloqueia o toque, pode continuar usando o app normalmente.','Se não quiser as animações, é só desligar o Clima de Natal em Configurações › Aparência, na opção Desligado — os enfeites e as surpresinhas somem juntos. No Automático, elas aparecem de 1 a 26 de dezembro, igual aos enfeites.'],
 86:['Clima de Natal 🎄: o app ganhou enfeites de Natal — luzinhas no topo e na barra de baixo, neve suave caindo, guirlanda com gorrinho no logo, bolinhas de árvore no cartão do saldo com a contagem de dias para o Natal, saudação de Feliz Natal e o botão + como bola de árvore. É só enfeite: nenhum dado, botão ou valor muda, e continua tudo legível no tema claro, no escuro e com o seu fundo.','Você escolhe em Configurações › Aparência › Clima de Natal: Automático (aparece de 1 a 26 de dezembro e sai sozinho depois do Natal), Ligado (fica o ano todo) ou Desligado (nunca aparece). A escolha vale só para este aparelho, igual à cor e ao fundo — cada um decide no seu.'],
@@ -2244,7 +2221,7 @@ const phOk=x=>{const d=phKey(x);return d.length>=10&&d.length<=11};
 function PL(){swp();pull();if(window.__rsp&&!(S.lock&&LK)){const i=window.__rsp;window.__rsp=0;setTimeout(()=>{S.tab='ag';R();rm(i)},60)}}
 function AT(){const t=S.theme||'auto',d=t=='auto'?(SD()?'dark':'light'):t;document.documentElement.dataset.theme=d;try{document.querySelector('meta[name=theme-color]').content=d=='dark'?'#17101a':'#fdf6f3'}catch(e){}try{window.Android&&Android.bar&&Android.bar(d=='dark')}catch(e){}}
 const LG=()=>S.logo?`<img src="${E(S.logo)}">`:E(S.icon);
-const TH=c=>`<div class="cd"><b>Aparência</b><div class="pills">${[['auto','🌗 Automático'],['light','☀️ Claro'],['dark','🌙 Noturno']].map(x=>`<span class="pill ${(S.theme||'auto')==x[0]?'on':''}" onclick="setTheme('${x[0]}',event)">${x[1]}</span>`).join('')}</div>${c?`<b>Cor do app</b><div class="sw" style="align-items:center">${COL.map(k=>`<i style="background:${k}" class="${S.color==k?'on':''}" onclick="setCol('${k}')">${S.color==k?'✓':''}</i>`).join('')}<input type="color" value="${S.color}" onchange="setCol(this.value)" style="width:48px;height:40px;padding:2px;margin:0"></div><div class="ck"><input type="checkbox" ${S.glass?'checked':''} onchange="setGlass(this.checked)"><span>Menu em vidro (Glass)</span></div><b>🎄 Clima de Natal</b><div class="pills" style="margin-top:6px">${[['auto','Automático'],['on','Ligado'],['off','Desligado']].map(x=>`<span class="pill ${ntMode()==x[0]?'on':''}" onclick="setNatal('${x[0]}')">${x[1]}</span>`).join('')}</div><p class="mu" style="margin:0 0 14px">Enfeites de Natal no app inteiro: luzinhas, neve suave, guirlanda no logo, contagem para o Natal e, de vez em quando, o Papai Noel no trenó ou um boneco de neve acenando no topo. No Automático, aparece de 1 a 26 de dezembro e sai sozinho depois; Ligado fica o ano todo; Desligado nunca aparece. É só enfeite — nenhum dado muda.</p><b>Fundo / papel de parede</b><div style="margin-top:6px">${wpPrev()}</div><div class="row" style="gap:8px;margin-top:10px"><button class="btn o" style="flex:1" onclick="wpPick()">🖼️ Galeria</button><button class="btn o" style="flex:1" onclick="wpLink()">🔗 Link</button>${WP.get()?`<button class="btn o" style="flex:1;color:var(--rt)" onclick="wpRm()">Remover</button>`:''}</div><p class="mu" style="margin:8px 0 0">Cor, tema, menu em vidro, clima de Natal e fundo valem só para este aparelho: mudar aqui não muda no outro aparelho — cada um escolhe o visual que quiser no seu.</p>`:''}</div>`;
+const TH=c=>`<div class="cd"><b>Aparência</b><div class="pills">${[['auto','🌗 Automático'],['light','☀️ Claro'],['dark','🌙 Noturno']].map(x=>`<span class="pill ${(S.theme||'auto')==x[0]?'on':''}" onclick="setTheme('${x[0]}',event)">${x[1]}</span>`).join('')}</div>${c?`<b>Cor do app</b><div class="sw" style="align-items:center">${COL.map(k=>`<i style="background:${k}" class="${S.color==k?'on':''}" onclick="setCol('${k}')">${S.color==k?'✓':''}</i>`).join('')}<input type="color" value="${S.color}" onchange="setCol(this.value)" style="width:48px;height:40px;padding:2px;margin:0"></div><div class="ck"><input type="checkbox" ${S.glass?'checked':''} onchange="setGlass(this.checked)"><span>Menu em vidro (Glass)</span></div><b>🎄 Clima de Natal</b><div class="pills" style="margin-top:6px">${[['auto','Automático'],['on','Ligado'],['off','Desligado']].map(x=>`<span class="pill ${ntMode()==x[0]?'on':''}" onclick="setNatal('${x[0]}')">${x[1]}</span>`).join('')}</div><p class="mu" style="margin:0 0 14px">Enfeites de Natal no app inteiro: luzinhas, neve suave, guirlanda no logo, contagem para o Natal e, de vez em quando, o Papai Noel passando no trenó pelo topo da tela. No Automático, aparece de 1 a 26 de dezembro e sai sozinho depois; Ligado fica o ano todo; Desligado nunca aparece. É só enfeite — nenhum dado muda.</p><b>Fundo / papel de parede</b><div style="margin-top:6px">${wpPrev()}</div><div class="row" style="gap:8px;margin-top:10px"><button class="btn o" style="flex:1" onclick="wpPick()">🖼️ Galeria</button><button class="btn o" style="flex:1" onclick="wpLink()">🔗 Link</button>${WP.get()?`<button class="btn o" style="flex:1;color:var(--rt)" onclick="wpRm()">Remover</button>`:''}</div><p class="mu" style="margin:8px 0 0">Cor, tema, menu em vidro, clima de Natal e fundo valem só para este aparelho: mudar aqui não muda no outro aparelho — cada um escolhe o visual que quiser no seu.</p>`:''}</div>`;
 function pickLogo(){const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=()=>{const fl=f.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),z=256,s=Math.min(im.width,im.height);c.width=c.height=z;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,z,z);S.logo=c.toDataURL('image/png');R();toast('Logo atualizada')};im.onerror=()=>toast('Imagem inválida');im.src=r.result};r.readAsDataURL(fl)};f.click()}
 function rst(){om(`<h3 style="margin-top:0">Zerar dados do app</h3><p class="mu">Escolha o que apagar. Isso não pode ser desfeito.</p><button class="btn o" onclick="rsc(1)">Zerar clientes, agenda e financeiro</button><div style="height:8px"></div><button class="btn" style="background:var(--rt)" onclick="rsc(2)">Apagar tudo e recomeçar do zero</button><div style="height:8px"></div><button class="btn o" onclick="cm()">Cancelar</button>`)}
 function rs(n){const lk={color:S.color,glass:S.glass,theme:S.theme,natal:ntMode()};cloudOff();try{localStorage.removeItem(POS_KEY)}catch(e){};if(n==1){S.cl=[];S.ap=[];S.arq=[];S.pg=[];S.dp=[];S.bl=[];S.pr=[];S.sm=[];S.tab='in'}else{S=blank();S.color=lk.color;S.glass=lk.glass;S.theme=lk.theme;S.natal=lk.natal;lookSave();rsv()}cm();R();toast('Dados zerados')}

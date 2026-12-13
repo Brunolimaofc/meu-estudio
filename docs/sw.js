@@ -1,5 +1,8 @@
 /* Meu Estúdio — service worker.
-   v83: só a versão (cache meu-estudio-v83). A identificação da versão nova
+   v84: correções da verificação diária + Atenção agrupada/desfazer/contador,
+   encaixe da espera, fechar dia avisando afetadas, série, taxa de cartão e
+   Pix copia-e-cola (cache meu-estudio-v84). Navegação só grava o shell se o
+   caminho for a raiz ou index.html (outra página não polui o cache offline). A identificação da versão nova
    com o app aberto é na página: checagem leve ?check= (só rede, abaixo) a
    cada 45 s visível e na hora ao voltar/reconectar; o SW novo assume sem
    esperar navegação (skipWaiting + claim) e avisa a página.
@@ -12,7 +15,7 @@
    que falhe não derruba o cache inteiro); respostas de erro nunca entram no
    cache; as fontes do Google são guardadas em cache próprio para abrir igual
    offline. A página de apresentação continua com fallback próprio. */
-const APP_V = 83;
+const APP_V = 84;
 const CACHE = 'meu-estudio-v' + APP_V;
 const FONT_CACHE = 'meu-estudio-fontes-v1'; /* sobrevive às trocas de versão */
 const CORE = ['./', './index.html', './apresentacao.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
@@ -96,7 +99,8 @@ self.addEventListener('fetch', e => {
         if (r && r.ok) {
           const c = await caches.open(CACHE);
           c.put(e.request, r.clone()).catch(() => {});
-          if (!isPres) c.put('./index.html', r.clone()).catch(() => {});
+          const isShell = u.pathname.endsWith('/') || u.pathname.endsWith('/index.html');
+          if (isShell) c.put('./index.html', r.clone()).catch(() => {});
           return r;
         }
         throw new Error('http ' + (r && r.status));

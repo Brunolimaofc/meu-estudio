@@ -1,5 +1,6 @@
 /* Meu Estúdio — service worker.
-   v86: Clima de Natal — enfeites (luzinhas, neve, guirlanda) com automático de 1 a 26 de dezembro, por aparelho (cache meu-estudio-v86). Navegação só grava o shell se o
+   v87: surpresinhas de Natal no topo de vez em quando (trenó do Papai Noel / boneco de neve acenando, alternando a cada 45–90 s visível, só com o Clima de Natal ativo; cache meu-estudio-v87).
+   v86: Clima de Natal — enfeites (luzinhas, neve, guirlanda) com automático de 1 a 26 de dezembro, por aparelho. Navegação só grava o shell se o
    caminho for a raiz ou index.html (outra página não polui o cache offline). A identificação da versão nova
    com o app aberto é na página: checagem leve ?check= (só rede, abaixo) a
    cada 45 s visível e na hora ao voltar/reconectar; o SW novo assume sem
@@ -13,7 +14,7 @@
    que falhe não derruba o cache inteiro); respostas de erro nunca entram no
    cache; as fontes do Google são guardadas em cache próprio para abrir igual
    offline. A página de apresentação continua com fallback próprio. */
-const APP_V = 86;
+const APP_V = 87;
 const CACHE = 'meu-estudio-v' + APP_V;
 const FONT_CACHE = 'meu-estudio-fontes-v1'; /* sobrevive às trocas de versão */
 const CORE = ['./', './index.html', './apresentacao.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];

@@ -323,7 +323,7 @@ h1,h3{font-family:var(--df);letter-spacing:-.02em}
 .g2 h2{font-family:var(--df);font-size:clamp(26px,7vw,34px);color:var(--prt);letter-spacing:-.02em}
 /* Títulos de seção: maiúsculas com filete dourado */
 main h3{font-size:13px;letter-spacing:.12em}
-main>h3::after{content:"";display:block;width:30px;height:3px;border-radius:3px;background:var(--gd);margin-top:6px}
+main>h3::after,.mwrap>h3::after{content:"";display:block;width:30px;height:3px;border-radius:3px;background:var(--gd);margin-top:6px}
 /* Cartões: cantos maiores, sombra mais presente */
 .cd{border-radius:24px;box-shadow:0 2px 6px rgba(15,18,22,.05),0 16px 36px rgba(15,18,22,.07)}
 /* Navegação inferior: barra sólida em gradiente teal, item ativo em pílula branca (só quando o Glass está desligado; com Glass, vale o vidro fosco da base) */
@@ -479,8 +479,8 @@ main{overflow-x:clip}
 /* v68 — 3 telas: Início (faixa de números; cartão "Próximo atendimento"
    removido na v76), Agenda
    (livres agrupados, serviço inteiro, sinal no cartão), Financeiro (por dia) */
-main>h3.v68h{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);font-weight:700;margin:18px 2px 8px}
-main>h3.v68h::after{display:none}
+main>h3.v68h,.mwrap>h3.v68h{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);font-weight:700;margin:18px 2px 8px}
+main>h3.v68h::after,.mwrap>h3.v68h::after{display:none}
 .dstrip{display:grid;grid-template-columns:repeat(4,1fr);background:var(--cd);border:1px solid var(--bd);border-radius:24px;box-shadow:0 2px 6px rgba(15,18,22,.05),0 16px 36px rgba(15,18,22,.07);margin-bottom:4px;overflow:hidden}
 .dstrip>div{padding:12px 4px 10px;text-align:center;cursor:pointer;min-width:0}
 .dstrip>div+div{border-left:1px solid var(--bd)}
@@ -635,10 +635,34 @@ nav.lg a:focus-visible{outline:3px solid var(--pr);outline-offset:2px}
 .pyv{font-size:30px!important;font-weight:800;text-align:center;padding:16px 12px!important;border:2px solid var(--pr)!important;background:color-mix(in srgb,var(--pr) 8%,var(--cd))!important;margin:6px 0 6px!important;letter-spacing:.5px}
 .pyv:focus{box-shadow:0 0 0 4px color-mix(in srgb,var(--pr) 22%,transparent)}
 .pyv::placeholder{font-weight:600}
+/* v85 — versão sempre no final da tela: o conteúdo fica num bloco (.mwrap)
+   que estica até o fim da área rolável e o rodapé (.appver) vem logo
+   depois. Pouco conteúdo: a versão fica embaixo, sem subir. Muito
+   conteúdo: ela aparece ao rolar até o fim, sem cobrir nada. O respiro
+   inferior de cada modo de barra deixa a versão acima da barra inferior
+   Liquid Glass e do botão + (celular) e perto do fim na sidebar
+   (computador/tablet). Dentro do .mwrap nada muda: margens, cartões e o
+   topo fixo (.top sticky) se comportam como antes. */
+main{display:flex;flex-direction:column}
+.mwrap{flex:1 0 auto}
+main>.appver{flex:none}
+.appver{font-weight:600;text-shadow:0 1px 10px var(--bg),0 0 3px var(--bg)}
+#app>.appver{padding:12px 0}
+@media (max-width:767px),(max-width:1023px) and (max-height:599px){
+#app[data-np=bottom] main{padding-bottom:calc(94px + env(safe-area-inset-bottom,0px))}
+#app[data-np=top] main{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
+#app[data-np=left] main,#app[data-np=right] main{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:1023px) and (orientation:landscape) and (max-height:540px){
+#app[data-np=bottom] main{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+}
+@media(min-width:1024px),(min-width:768px) and (min-height:600px){
+#app[data-np] main{padding-bottom:18px}
+}
 </style></head><body><div id="app"></div><div id="m" onclick="if(event.target==this)updOut()"></div><div id="t"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=84;
+const APP_V=85;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const money=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -1669,6 +1693,7 @@ function lookInit(){let v=null;try{v=JSON.parse(localStorage.getItem(LOOK_KEY)||
   else lookSave(); /* migração v66→v67: o visual atual deste aparelho vira o local dele */}
 /* Novidades por versão (aviso de atualização, 1 vez por versão, por aparelho) */
 const NOVIDADES={
+85:['Versão sempre no final da tela: o rodapé com a versão do app (por exemplo, "Meu Estúdio · Versão 85") agora fica sempre embaixo, no final da tela — mesmo nas telas com pouco conteúdo, ele não sobe mais. Nas telas com muito conteúdo, é só rolar até o fim para ver a versão, sem ela cobrir botões ou cartões e sem ficar escondida atrás da barra de baixo ou do botão +. Vale para todas as telas, no celular e no computador.'],
 84:['Correções importantes: confirmar alguém da lista de espera não duplica mais o horário (o app avisa se já estiver ocupado); anamnese fora do formato vinda de backup ou sincronização não derruba mais a tela; com acréscimo recebido dá para editar o valor do atendimento; remarcar limpa o lembrete antigo para você avisar a nova data; e o estoque agora registra a dívida quando consome sem saldo, em vez de o consumo sumir. Também: aviso de atualização mais confiável, acréscimo fora do faturamento se o atendimento for cancelado ou virar cortesia, e relatórios explicando a diferença entre serviços mais vendidos e faturamento.','Atenção mais esperta: quem foi cobrado sai da fila por 7 dias (respiro) e as dívidas da mesma cliente viram uma cobrança só, numa mensagem única; as marcações Cobrado, Contatada e Confirmar ganharam botão Desfazer por alguns segundos; e o menu Gestão › Atenção mostra quantos itens estão esperando.','Abriu horário, o app ajuda: ao cancelar ou marcar falta, ele sugere quem da lista de espera cabe naquele horário, com botão para avisar no WhatsApp ou confirmar direto. E ao fechar um dia (horário especial) com agenda marcada, ele lista as clientes afetadas para você avisar e remarcar uma a uma — nunca cancela sozinho.','Repetir agendamento em série: no novo agendamento, ligue Repetir e escolha a cada quantas semanas e quantas vezes (ex.: manutenção a cada 2 semanas, 4 vezes). Se alguma data cair em horário ocupado ou dia fechado, ela é pulada e o app avisa quais foram.','Taxa de cartão e Pix com valor: em Configurações › Formas de pagamento dá para cadastrar a taxa do débito e do crédito — ao receber, o app mostra a taxa e o líquido, o Financeiro mostra as taxas do mês e a comissão passa a usar o líquido. E onde há chave Pix, o botão Copiar Pix com valor gera o código copia-e-cola já com o valor exato, para a cliente só colar no banco; a cobrança da Atenção também leva esse código na mensagem.'],
 83:['Versão nova sem fechar o app: com o app aberto, ele agora percebe sozinho quando sai uma versão nova e mostra o aviso de atualizar em até cerca de 45 segundos — e na hora ao voltar para o app ou quando a internet volta. Não precisa mais fechar e abrir de novo para saber.','Se você estiver no meio de um agendamento, com uma tela aberta ou digitando, o aviso espera você terminar e aparece logo depois, sem interromper nem perder nada. Tocar em Atualizar continua reiniciando direto na versão nova, com o resumo do que mudou.'],
 82:['A barra de baixo voltou ao estilo anterior: no celular ela é de novo a pílula de vidro com os ícones e os nomes das telas (Início, Clientes, Agenda e Gestão), com a bolinha de vidro deslizando ao arrastar e o botão + em círculo de vidro ao lado. O estilo novo das últimas versões saiu. Todo o resto continua igual: tocar, arrastar e o botão + (toque para novo agendamento, toque longo para lista de espera e bloqueio) funcionam como antes.'],
@@ -1955,7 +1980,7 @@ const A=$('#app');if(S.lock&&LK&&S.ob>=5){A.innerHTML=LOCK();if(S.lock.t=='pat')
 let _bootY=null;if(!_posDone){_posDone=true;try{const p=JSON.parse(localStorage.getItem(POS_KEY)||'null');if(p&&p.tab&&POS_TABS.indexOf(p.tab)>=0){if(p.tab!=S.tab)S.tab=p.tab;_bootY=p.y||0}}catch(e){}}
 const sc={in:INI,cl:CLI,ag:AGE,ge:GES,cf:CFG,fi:FIN,es:ES,eq:EQ,rl:RL,cp:CP,at:ATEN}[S.tab]();
 const IC=p=>`<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`,nv=[['in',IC('<path d="M3.5 11 12 3.5l8.5 7.5v8.5a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/>'),'Início'],['cl',IC('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3.2-5.5 6.5-5.5s6 2 6.5 5.5"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.8c2 .6 3.3 2.3 3.5 5.2"/>'),'Clientes'],['ag',IC('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),'Agenda'],['ge',IC('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>'),'Gestão']];
-A.dataset.np=S.nav.pos;if(S.glass)A.dataset.glass='1';else delete A.dataset.glass;A.innerHTML='<main>'+sc+'<div class="appver">Meu Estúdio · Versão '+APP_V+'</div></main>'+('<button class="btn fab fab-'+S.tab+'" aria-label="'+(S.tab=='cl'?'Novo cliente':'Novo agendamento')+'" onclick="fabPlus()" onpointerdown="fabDown(event)" onpointerup="fabUp()" onpointerleave="fabUp()" onpointercancel="fabUp()" oncontextmenu="return false">+</button>')+(()=>{const _nv=NVL(nv),_on=n=>(S.tab==n[0]||(/^(cf|fi|es|eq|rl|cp|at)$/.test(S.tab)&&n[0]=='ge')),_ai=_nv.findIndex(_on);return '<nav class="lg" style="--lgn:'+_nv.length+';--lgi:'+Math.max(0,_ai)+'" onpointerdown="lgDown(event)" oncontextmenu="return false"><i class="lgtrail" aria-hidden="true"></i><i class="lgbola'+(_ai<0?' lghide':'')+'" aria-hidden="true"></i>'+_nv.map(n=>`<a data-tab="${n[0]}" class="${_on(n)?'on':''}"${_on(n)?' aria-current="page"':''} aria-label="${n[2]}" role="button" tabindex="0" onclick="lgGo('${n[0]}')" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();lgGo('${n[0]}')}"><span>${n[1]}</span>${S.nav.lb?n[2]:''}</a>`).join('')+'</nav>'})();const mm=$('main');if(mm){if(RT==S.tab)mm.scrollTop=SCROLL[S.tab]||0;else if(_bootY!=null)mm.scrollTop=_bootY}RT=S.tab;posWatch(mm);PL();syncDot();_rf(_fc);lgMount()}
+A.dataset.np=S.nav.pos;if(S.glass)A.dataset.glass='1';else delete A.dataset.glass;A.innerHTML='<main><div class="mwrap">'+sc+'</div><div class="appver">Meu Estúdio · Versão '+APP_V+'</div></main>'+('<button class="btn fab fab-'+S.tab+'" aria-label="'+(S.tab=='cl'?'Novo cliente':'Novo agendamento')+'" onclick="fabPlus()" onpointerdown="fabDown(event)" onpointerup="fabUp()" onpointerleave="fabUp()" onpointercancel="fabUp()" oncontextmenu="return false">+</button>')+(()=>{const _nv=NVL(nv),_on=n=>(S.tab==n[0]||(/^(cf|fi|es|eq|rl|cp|at)$/.test(S.tab)&&n[0]=='ge')),_ai=_nv.findIndex(_on);return '<nav class="lg" style="--lgn:'+_nv.length+';--lgi:'+Math.max(0,_ai)+'" onpointerdown="lgDown(event)" oncontextmenu="return false"><i class="lgtrail" aria-hidden="true"></i><i class="lgbola'+(_ai<0?' lghide':'')+'" aria-hidden="true"></i>'+_nv.map(n=>`<a data-tab="${n[0]}" class="${_on(n)?'on':''}"${_on(n)?' aria-current="page"':''} aria-label="${n[2]}" role="button" tabindex="0" onclick="lgGo('${n[0]}')" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();lgGo('${n[0]}')}"><span>${n[1]}</span>${S.nav.lb?n[2]:''}</a>`).join('')+'</nav>'})();const mm=$('main');if(mm){if(RT==S.tab)mm.scrollTop=SCROLL[S.tab]||0;else if(_bootY!=null)mm.scrollTop=_bootY}RT=S.tab;posWatch(mm);PL();syncDot();_rf(_fc);lgMount()}
 const HD=t=>`<div class="top"><div><div class="mu">${E(S.name||'Meu Estúdio')}</div><h1 class="pt">${t}</h1></div><div class="row" style="gap:8px"><span class="sdot" onclick="syncInfo()" title="Sincronização"></span><div class="bell" onclick="nc()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i>${UN()}</i></div><div class="logo">${LG()}</div></div></div>${CLOUD.role=='waiting'?`<div class="waitbar" onclick="syncInfo()">⏳ Aguardando liberação — os dados estão só neste aparelho. Toque para ver detalhes.</div>`:''}${navigator.onLine===false?`<div class="waitbar" onclick="syncInfo()">📴 Sem internet — agenda funcionando com os dados deste aparelho. O que você fizer aqui sincroniza quando a internet voltar.</div>`:''}`;
 const today=()=>S.ap.filter(a=>a.d==TD).sort((a,b)=>a.t<b.t?-1:1);
 function ONB(){if(S.ob==-1)return LOGIN();const s=S.ob,D=`<div class="dots">${[0,1,2,3,4].map(i=>`<i class="${i==s?'on':''}"></i>`).join('')}</div>`,L=`<div class="row" style="justify-content:center;margin-top:16px;gap:12px"><div class="logo">🪷</div><div><b style="font-size:24px">Meu Estúdio</b><div class="mu">Perfil Studio e Serviços</div></div></div>`,B=s?`<a class="lk" onclick="S.ob--;R()">← Voltar</a>`:'';

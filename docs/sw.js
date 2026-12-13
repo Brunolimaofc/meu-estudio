@@ -1,4 +1,8 @@
 /* Meu Estúdio — service worker.
+   v83: só a versão (cache meu-estudio-v83). A identificação da versão nova
+   com o app aberto é na página: checagem leve ?check= (só rede, abaixo) a
+   cada 45 s visível e na hora ao voltar/reconectar; o SW novo assume sem
+   esperar navegação (skipWaiting + claim) e avisa a página.
    v69 (correção offline): o app ABRE sem internet. Antes a navegação era
    network-first SEM timeout: com Wi-Fi conectado mas sem internet (ou sinal
    fraco) o fetch ficava pendurado e o app "nem abria" — tela em branco
@@ -8,7 +12,7 @@
    que falhe não derruba o cache inteiro); respostas de erro nunca entram no
    cache; as fontes do Google são guardadas em cache próprio para abrir igual
    offline. A página de apresentação continua com fallback próprio. */
-const APP_V = 82;
+const APP_V = 83;
 const CACHE = 'meu-estudio-v' + APP_V;
 const FONT_CACHE = 'meu-estudio-fontes-v1'; /* sobrevive às trocas de versão */
 const CORE = ['./', './index.html', './apresentacao.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];

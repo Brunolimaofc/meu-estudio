@@ -678,10 +678,75 @@ nav.lg a:focus-visible{outline:3px solid var(--pr);outline-offset:2px}
 #app[data-np=bottom] .fab{width:54px!important;height:54px!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important}
 #app[data-np=bottom] main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 }
+
+/* ===== v81 — blur reforçado da barra inferior (vidro fosco de verdade) =====
+   Pedido do Bruno sobre a v80: "Ok mas deixa o Blur". A v80 já tinha
+   backdrop-filter, mas os fundos quase sólidos escondiam o desfoque (pílula
+   escura .74/.80, cápsula .92, botão + quase opaco e lente do arrasto com
+   blur de só 3px). Aqui o fundo fica translúcido e o blur sobe — pílula
+   28px, cápsula 18px, lente 20px, botão + 24px, sempre com saturação —
+   para o conteúdo atrás aparecer borrado e colorido (claro, escuro e
+   fundo personalizado), sem perder a legibilidade dos ícones/nome.
+   Desempenho: o blur cobre só a área pequena da barra/+/lente e o filtro
+   nunca é animado. Sem backdrop-filter (ou com transparência reduzida no
+   aparelho) o vidro vira quase sólido, legível sobre qualquer fundo. */
+@media (max-width:767px),(max-width:1023px) and (max-height:599px){
+#app[data-np=bottom] nav.lg{
+  background:linear-gradient(180deg,rgba(255,255,255,.40),rgba(255,255,255,.16) 46%,rgba(255,255,255,.27));
+  background:linear-gradient(180deg,color-mix(in srgb,var(--pr) 8%,rgba(255,255,255,.42)),rgba(255,255,255,.16) 46%,color-mix(in srgb,var(--pr) 6%,rgba(255,255,255,.29)));
+  -webkit-backdrop-filter:blur(28px) saturate(2) brightness(1.06);backdrop-filter:blur(28px) saturate(2) brightness(1.06);
+  border-color:rgba(255,255,255,.85)}
+#app[data-np=bottom] nav.lg a{color:color-mix(in srgb,var(--tx) 80%,transparent)}
+#app[data-np=bottom] nav.lg a span{filter:drop-shadow(0 1px 2px rgba(255,255,255,.5))}
+#app[data-np=bottom] nav.lg a.on{color:color-mix(in srgb,var(--pr) 85%,var(--tx))}
+#app[data-np=bottom] nav.lg .lgbola{
+  background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.30) 58%,color-mix(in srgb,var(--pr) 18%,rgba(255,255,255,.35)));
+  -webkit-backdrop-filter:blur(18px) saturate(1.9) brightness(1.05);backdrop-filter:blur(18px) saturate(1.9) brightness(1.05)}
+#app[data-np=bottom] nav.lg.lgdrag .lgbola{
+  background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,.12) 55%,color-mix(in srgb,var(--pr) 20%,rgba(255,255,255,.16)));
+  -webkit-backdrop-filter:blur(20px) saturate(2) brightness(1.06);backdrop-filter:blur(20px) saturate(2) brightness(1.06)}
+#app[data-np=bottom] .fab{color:#fff;text-shadow:0 1px 3px rgba(60,30,120,.45);
+  background:linear-gradient(150deg,color-mix(in srgb,var(--pr) 58%,rgba(255,255,255,.38)),color-mix(in srgb,var(--pr) 72%,transparent) 55%,color-mix(in srgb,var(--pr) 52%,rgba(232,121,184,.55)));
+  -webkit-backdrop-filter:blur(24px) saturate(2) brightness(1.05);backdrop-filter:blur(24px) saturate(2) brightness(1.05);
+  border-color:rgba(255,255,255,.85)}
+:root[data-theme="dark"] #app[data-np=bottom] nav.lg{
+  background:linear-gradient(180deg,rgba(52,44,74,.44),rgba(28,24,42,.34) 46%,rgba(44,36,64,.42));
+  background:linear-gradient(180deg,color-mix(in srgb,var(--pr) 20%,rgba(46,38,66,.46)),rgba(26,22,40,.34) 46%,color-mix(in srgb,var(--pr) 16%,rgba(40,32,58,.44)));
+  -webkit-backdrop-filter:blur(28px) saturate(1.9) brightness(1.12);backdrop-filter:blur(28px) saturate(1.9) brightness(1.12);
+  border-color:rgba(255,255,255,.30)}
+:root[data-theme="dark"] #app[data-np=bottom] nav.lg a{color:#e8e0fa;color:color-mix(in srgb,var(--tx) 90%,transparent)}
+:root[data-theme="dark"] #app[data-np=bottom] nav.lg a span{filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))}
+:root[data-theme="dark"] #app[data-np=bottom] nav.lg a.on,:root[data-theme="dark"] #app[data-np=bottom] nav.lg a.lgnear{color:#fff}
+:root[data-theme="dark"] #app[data-np=bottom] nav.lg .lgbola{
+  background:linear-gradient(180deg,rgba(255,255,255,.27),rgba(255,255,255,.12) 58%,color-mix(in srgb,var(--pr) 28%,rgba(255,255,255,.12)));
+  -webkit-backdrop-filter:blur(18px) saturate(1.9) brightness(1.1);backdrop-filter:blur(18px) saturate(1.9) brightness(1.1);
+  border-color:rgba(255,255,255,.38)}
+:root[data-theme="dark"] #app[data-np=bottom] nav.lg.lgdrag .lgbola{
+  background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.09) 55%,color-mix(in srgb,var(--pr) 30%,rgba(255,255,255,.10)));
+  -webkit-backdrop-filter:blur(20px) saturate(2) brightness(1.1);backdrop-filter:blur(20px) saturate(2) brightness(1.1);
+  border-color:rgba(255,255,255,.58)}
+:root[data-theme="dark"] #app[data-np=bottom] .fab{text-shadow:0 1px 3px rgba(0,0,0,.5)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+#app[data-np=bottom] nav.lg{background:rgba(255,255,255,.95)}
+#app[data-np=bottom] nav.lg .lgbola{background:rgba(255,255,255,.97)}
+#app[data-np=bottom] nav.lg.lgdrag .lgbola{background:rgba(255,255,255,.92)}
+#app[data-np=bottom] .fab{background:var(--pr)}
+:root[data-theme="dark"] #app[data-np=bottom] nav.lg{background:rgba(30,25,44,.97)}
+:root[data-theme="dark"] #app[data-np=bottom] nav.lg .lgbola{background:rgba(255,255,255,.20)}
+:root[data-theme="dark"] #app[data-np=bottom] nav.lg.lgdrag .lgbola{background:rgba(52,44,74,.95)}}
+@media (prefers-reduced-transparency:reduce){
+#app[data-np=bottom] nav.lg{background:rgba(255,255,255,.96);-webkit-backdrop-filter:none;backdrop-filter:none}
+#app[data-np=bottom] nav.lg .lgbola{background:rgba(255,255,255,.97);-webkit-backdrop-filter:none;backdrop-filter:none}
+#app[data-np=bottom] nav.lg.lgdrag .lgbola{background:rgba(255,255,255,.93);-webkit-backdrop-filter:none;backdrop-filter:none}
+#app[data-np=bottom] .fab{background:var(--pr);-webkit-backdrop-filter:none;backdrop-filter:none}
+:root[data-theme="dark"] #app[data-np=bottom] nav.lg{background:rgba(30,25,44,.97)}
+:root[data-theme="dark"] #app[data-np=bottom] nav.lg .lgbola{background:rgba(255,255,255,.20)}
+:root[data-theme="dark"] #app[data-np=bottom] nav.lg.lgdrag .lgbola{background:rgba(52,44,74,.96)}}
+}
 </style></head><body><div id="app"></div><div id="m" onclick="if(event.target==this)updOut()"></div><div id="t"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=80;
+const APP_V=81;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const money=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -1704,6 +1769,7 @@ function lookInit(){let v=null;try{v=JSON.parse(localStorage.getItem(LOOK_KEY)||
   else lookSave(); /* migração v66→v67: o visual atual deste aparelho vira o local dele */}
 /* Novidades por versão (aviso de atualização, 1 vez por versão, por aparelho) */
 const NOVIDADES={
+81:['Blur da barra de baixo reforçado: a pílula de vidro, a cápsula da tela em que você está, a lente que aparece ao arrastar e o botão + agora desfocam de verdade o que passa atrás deles — efeito de vidro fosco, com as cores de trás aparecendo borradas, no tema claro, no escuro e sobre o fundo personalizado. Os ícones e o nome da tela continuam bem legíveis, e nada mais mudou: tocar, arrastar e o botão + funcionam como antes.'],
 80:['Barra de navegação nova, no estilo do vídeo: no celular ela virou uma pílula de vidro compacta embaixo, só com os ícones — e a tela em que você está abre com ícone e nome dentro de uma cápsula de vidro (Início, Agenda, Clientes ou Gestão). O botão + continua do lado, com toque para novo agendamento e toque longo para lista de espera e bloqueio.','Arrastar continua funcionando, agora com uma lente de vidro: deslize o dedo sobre a barra e a lente — maior que a barra, como no vídeo — segue o dedo esticando entre os ícones; ao soltar, abre a tela mais perto e a cápsula se ajusta com o nome dela. Tocar num ícone também troca de tela, como sempre. No computador/tablet a barra lateral continua igual.'],
 79:['Valor restante editável de verdade: na tela "Receber restante" o valor agora é um campo grande e bem visível, escrito "Valor a receber (toque para editar)". Ele já vem preenchido com o restante, mas é só tocar nele (o valor fica selecionado), apagar e digitar outro com o teclado numérico. Vale em todos os lugares: Agenda, Detalhes, Gestão › Atenção, Financeiro e ao concluir o atendimento.','A divisão acompanha enquanto você digita: valor menor fica parcial (o resto continua a receber), igual quita o atendimento e maior vira acréscimo, como antes. Dá para digitar com vírgula, por exemplo 85,50. Se o campo ficar vazio ou zero, o app não confirma: ele avisa e mostra onde digitar. E se apagar sem querer, o atalho "Usar o restante" traz o valor de volta.'],
 78:['Receber o restante direto no agendamento: quando um atendimento concluído fica com valor a receber, agora tem o botão "Receber restante" no próprio cartão da Agenda, nos Detalhes e na fila "Quem deve" da Gestão › Atenção — sem precisar ir ao Financeiro. O valor já vem preenchido e dá para mudar a forma de pagamento e a data.','Recebeu a mais? Vira acréscimo: se o restante é R$ 70 e a cliente paga R$ 90, o app mostra a divisão antes de confirmar (Restante R$ 70 + acréscimo R$ 20 = R$ 90), quita o atendimento e os R$ 20 entram como acréscimo vinculado ao atendimento — aparecem nas Movimentações e no histórico e somam no saldo e no faturamento. Nada é cortado nem diminui. Receber menos continua parcial, faltando o resto.'],

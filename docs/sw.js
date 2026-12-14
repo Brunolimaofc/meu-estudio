@@ -1,4 +1,5 @@
 /* Meu Estúdio — service worker.
+   v99: deslizar o seletor de data para o lado troca o mês (Gestão/Relatórios, relatório de horários, Financeiro, Campanhas, agendamento e todo campo de data — mesmo seletor); grade de meses troca o ano, grade de anos troca a página; Agenda já deslizava (mês/semana) e segue igual; atalho "Horários livres" abaixo do calendário da Agenda abre o mesmo Relatório de horários da Gestão (rhOpen, fechar volta à Agenda); limiar >50px horizontal, curto volta, vertical rola, toque escolhe o dia, setas intactas; cache meu-estudio-v99.
    v98: Gestão opção C — menu com Atenção e Financeiro grandes (2 colunas) e Serviços/Relatórios/Estoque compactos numa linha de 3, sem buraco; contadores, navegação e resto da Gestão intactos; cache meu-estudio-v98.
    v97: volta à v95 a pedido do Bruno — sai o anel/selinho no sino da v96 e volta o pontinho de sincronização ao lado do sino, como antes (sem a linha de estado no painel do sino); conteúdo idêntico ao da v95 fora número de versão/cache/novidades; cache meu-estudio-v97.
    v95: correções da verificação de 14/12 — restaurar cópia sem fotos mantém fotos/logo/assinaturas (inclusive da nuvem); encaixe da lista de espera não confirma horário passado; cópia automática não finge sucesso sem espaço, tem teto de espaço com aviso e é refeita após sincronizar; validade de acesso corta na hora com o app aberto; "quem alterou" leve e agrupado; cache meu-estudio-v95.
@@ -24,7 +25,7 @@
    que falhe não derruba o cache inteiro); respostas de erro nunca entram no
    cache; as fontes do Google são guardadas em cache próprio para abrir igual
    offline. A página de apresentação continua com fallback próprio. */
-const APP_V = 98;
+const APP_V = 99;
 const CACHE = 'meu-estudio-v' + APP_V;
 const FONT_CACHE = 'meu-estudio-fontes-v1'; /* sobrevive às trocas de versão */
 const CORE = ['./', './index.html', './apresentacao.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];

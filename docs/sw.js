@@ -1,4 +1,5 @@
 /* Meu Estúdio — service worker.
+   v93: Papai Noel do trenó novo (imagem do Bruno, fundo transparente, sprite WebP embutido no index com galope das renas) e travessia bem mais lenta (14,5 s); cache meu-estudio-v93.
    v92: barra inferior no iPhone encostada embaixo (bottom = max(14px, safe-area - 14px): 20px no iPhone, 14px no Android como antes); respiro do conteúdo e toast acompanham; cache meu-estudio-v92.
    v91: limpeza das Configurações — sai o lembrete de verificação em duas etapas do Google e os textos longos de explicação (só texto/card; nenhuma função muda); cache meu-estudio-v91.
    v90: pacote de segurança — backup automático local com lembrete, quem alterou (auditoria), verificar backup, validade de acesso e lembrete de verificação em duas etapas; cache meu-estudio-v90.
@@ -19,7 +20,7 @@
    que falhe não derruba o cache inteiro); respostas de erro nunca entram no
    cache; as fontes do Google são guardadas em cache próprio para abrir igual
    offline. A página de apresentação continua com fallback próprio. */
-const APP_V = 92;
+const APP_V = 93;
 const CACHE = 'meu-estudio-v' + APP_V;
 const FONT_CACHE = 'meu-estudio-fontes-v1'; /* sobrevive às trocas de versão */
 const CORE = ['./', './index.html', './apresentacao.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];

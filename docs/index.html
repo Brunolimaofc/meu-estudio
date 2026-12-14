@@ -114,11 +114,15 @@ textarea{width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--
 main h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);font-weight:700}
 .cd{box-shadow:0 1px 2px rgba(15,18,22,.05),0 10px 30px rgba(15,18,22,.05)}
 .fab{width:56px;height:56px;padding:0;border-radius:50%;font-size:32px;font-weight:400;line-height:1;display:grid;place-items:center}
-.sdot{width:10px;height:10px;border-radius:50%;background:var(--mu);display:inline-block;flex:none;align-self:center;cursor:pointer}
-.sdot.on{background:#22c55e}
-.sdot.pend{background:#f5b301}
-.sdot.err{background:#ef4444}
-.sdot.wait{background:#a78bfa}
+/* v96 — anel de sincronização no sino (sai o pontinho): anel colorido com
+   brilho + selinho no canto inferior; o contador vermelho segue no superior.
+   Cores iguais às da prévia aprovada (opção 3). */
+.bell{--syc:#94a3b8;border:2.5px solid var(--syc);box-shadow:0 0 0 3px color-mix(in srgb,var(--syc) 20%,transparent),0 0 12px color-mix(in srgb,var(--syc) 40%,transparent)}
+.bell.sy-on{--syc:#22c55e}.bell.sy-pend{--syc:#f5b301}.bell.sy-err{--syc:#ef4444}.bell.sy-off{--syc:#64748b}.bell.sy-wait{--syc:#8b5cf6}
+.bell i{z-index:2}
+.bell .sybdg{position:absolute;bottom:-4px;right:-4px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;background:var(--syc);border:1.5px solid #fff;z-index:2;font-style:normal;pointer-events:none}
+.syline{display:flex;gap:10px;align-items:center;border:1px solid var(--bd);border-radius:14px;padding:10px 12px;margin:0 0 12px;background:var(--cd)}
+.syline .sybdg2{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none;border:1.5px solid #fff;box-shadow:0 0 0 2px color-mix(in srgb,var(--syc) 35%,transparent)}
 /* v42 — redesign da Agenda: nome completo + serviço no cartão fechado, hora só na lateral com duração, rótulo de período leve, linha AGORA */
 .ac-nm{flex:1;min-width:0;color:var(--prt);font-size:16px;line-height:1.25;overflow-wrap:anywhere}
 .ac-sv{flex:1;min-width:0;color:var(--mu);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -258,7 +262,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pr);box-
 .pill:active{transform:scale(.96)}
 nav a span{transition:transform .25s ease}
 nav a.on span{transform:scale(1.12)}
-.bell{transition:background .2s ease,transform .15s ease}
+.bell{transition:background .2s ease,transform .15s ease,border-color .25s ease,box-shadow .25s ease}
 .bell:active{transform:scale(.92)}
 @media(hover:hover){.bell:hover{background:color-mix(in srgb,var(--tx) 5%,var(--cd))}}
 .sh{box-shadow:0 24px 64px rgba(15,18,22,.28);animation:shUp .3s cubic-bezier(.2,.8,.2,1)}
@@ -304,9 +308,8 @@ h1,h3{font-family:var(--df);letter-spacing:-.02em}
 .top .mu{color:#fff;font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
 .pt{font-family:var(--df);font-size:clamp(30px,7.5vw,36px);color:#fff;letter-spacing:-.02em}
 .top .logo{background:rgba(255,255,255,.16);color:#fff;border:1.5px solid rgba(255,255,255,.4);box-shadow:none}
-.top .bell{background:transparent;border:1.5px solid rgba(255,255,255,.4);color:#fff}
-.top .bell i{background:#b71c1c}
-.top .sdot{box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.top .bell{background:rgba(255,255,255,.10);border:2.5px solid var(--syc);color:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--syc) 20%,transparent),0 0 12px color-mix(in srgb,var(--syc) 40%,transparent)}
+.top .bell i{background:#b71c1c;border:1.5px solid rgba(255,255,255,.65);line-height:14px}
 :root[data-theme="dark"] .top{box-shadow:0 14px 34px rgba(0,0,0,.5)}
 /* Hero: cartão saturado em gradiente teal, texto branco, selo dourado, brilho decorativo */
 .hero{position:relative;overflow:hidden;background:linear-gradient(140deg,var(--dk) 0%,var(--pr) 52%,color-mix(in srgb,var(--pr) 72%,#fff) 118%);color:rgba(255,255,255,.86);border:0;border-radius:28px;padding:26px 22px 26px;box-shadow:0 20px 44px color-mix(in srgb,var(--pr) 42%,transparent)}
@@ -772,7 +775,7 @@ html[data-natal="1"] #app .fab::before{content:"";position:absolute;top:-8px;lef
 </style></head><body><div id="app"></div><div id="m" onclick="if(event.target==this)updOut()"></div><div id="t"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=95;
+const APP_V=96;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const money=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -819,7 +822,7 @@ let _svT=null,_svLast='';try{_svLast=localStorage.getItem('zv3')||''}catch(e){}
 let _svFail=false,_svWarned=false;
 /* v70 (alto 1) — armazenamento cheio NUNCA perde em silêncio: svNow devolve
    false, mostra aviso grande e o toast de sucesso é trocado por alerta. */
-function svWarn(){const _m2=$('#m2');if(_svWarned&&_m2&&_m2.className=='on')return;_svWarned=true; /* v77: avisa em TODA falha, não só na primeira */try{om2('<h3 style="margin-top:0">⚠ Não foi possível salvar neste aparelho</h3><p>O armazenamento do aparelho está <b>cheio</b> e a última alteração <b>não foi gravada</b> aqui. Ela pode se perder ao fechar o app.</p><p class="mu">Libere espaço no aparelho (fotos e arquivos antigos ajudam), depois abra o app e salve de novo. Se a sincronização com a nuvem estiver ligada, confira também a bolinha de sincronização.</p><button class="btn" onclick="cm2()">Entendi</button>')}catch(e){try{alert('Não foi possível salvar neste aparelho: armazenamento cheio. Libere espaço e salve de novo.')}catch(z){}}}
+function svWarn(){const _m2=$('#m2');if(_svWarned&&_m2&&_m2.className=='on')return;_svWarned=true; /* v77: avisa em TODA falha, não só na primeira */try{om2('<h3 style="margin-top:0">⚠ Não foi possível salvar neste aparelho</h3><p>O armazenamento do aparelho está <b>cheio</b> e a última alteração <b>não foi gravada</b> aqui. Ela pode se perder ao fechar o app.</p><p class="mu">Libere espaço no aparelho (fotos e arquivos antigos ajudam), depois abra o app e salve de novo. Se a sincronização com a nuvem estiver ligada, confira também o anel do sino, que mostra a sincronização.</p><button class="btn" onclick="cm2()">Entendi</button>')}catch(e){try{alert('Não foi possível salvar neste aparelho: armazenamento cheio. Libere espaço e salve de novo.')}catch(z){}}}
 function svNow(){try{const j=JSON.stringify(S);if(j===_svLast){_svFail=false;return true}try{localStorage.setItem('zv3',j)}catch(e){/* v95 (média 3): dados vivos têm prioridade de espaço — encolhe as cópias guardadas e tenta de novo antes de avisar que não salvou */if(!bkTrimForSpace(j))throw e}_svLast=j;_svFail=false;_svWarned=false;try{audDiffSoon()}catch(e){}return true}catch(e){_svFail=true;svWarn();return false}}
 function svFlush(final){if(_svT){clearTimeout(_svT);_svT=null}if(final)try{audFlush()}catch(e){}svNow()} /* v95: ao esconder/fechar, a auditoria agrupada é descarregada junto */
 const sv=()=>{if((window.Android&&Android.schedule)||LNP()){clearTimeout(window.__sl);window.__sl=setTimeout(sal,400)}syncPushSoon();clearTimeout(_svT);_svT=setTimeout(svNow,400)};
@@ -1189,7 +1192,7 @@ fbLoad();
    reexecuta o fbLoad() (idempotente; zera fbLoad.p se falhar) para restaurar
    a sessão Google já logada via onAuthStateChanged → cloudAuth (que liga
    cloudListen() e firstSync()). Só restaura sessão existente: quem nunca
-   logou continua com a bolinha cinza e o botão "Entrar com Google".
+   logou continua com o anel cinza no sino e o botão "Entrar com Google".
    A guarda tryReconnect.p evita tentativas simultâneas; o teste de
    navigator.onLine evita tentar enquanto ainda offline (o intervalo de 20 s
    tenta de novo quando a rede voltar). */
@@ -1397,7 +1400,7 @@ function applySection(id,d){
   }catch(e){ /* v70 (médio): seção malformada não é engolida em silêncio */
     try{console.warn('applySection',id,e)}catch(z){}
     CLOUD.err='Falha ao aplicar dados da nuvem ('+id+')';setErrSec(id,e);syncDot();
-    const now=Date.now();if(!applySection._w||now-applySection._w>60000){applySection._w=now;toast('⚠ Um grupo de dados da nuvem veio com problema ('+id+') e não foi aplicado. Toque na bolinha de sincronização para detalhes.')}
+    const now=Date.now();if(!applySection._w||now-applySection._w>60000){applySection._w=now;toast('⚠ Um grupo de dados da nuvem veio com problema ('+id+') e não foi aplicado. Toque no sino para ver o estado da sincronização.')}
   }
   flushDiscard();
   R();
@@ -1615,16 +1618,58 @@ function cloudOff(){
   try{if(fbOK())firebase.auth().signOut()}catch(e){}
   syncDot();
 }
-function syncDot(){
-  const e=document.querySelector('.sdot');if(!e)return;
+/* v96 — anel de sincronização no sino: mesmo critério de antes (v69: sem
+   internet fica âmbar/pendente, nunca verde), agora no próprio sino. */
+function syncState(){
   const pend=CLOUD.pend||Object.keys(DIRTY).length>0;
-  const off=navigator.onLine===false; /* v69: sem internet a bolinha fica âmbar (pendente), nunca verde */
-  e.className='sdot '+(off?'pend':!CLOUD.on?'':CLOUD.role=='waiting'?'wait':CLOUD.err?'err':pend?'pend':'on');
-  e.title=off?'Sem internet — alterações salvas neste aparelho e sincronizam quando a internet voltar':!CLOUD.on?'Não sincronizado — dados só neste aparelho':CLOUD.role=='waiting'?'Aguardando liberação — nada está sincronizando':CLOUD.err?CLOUD.err:pend?'Sincronizando…':'Sincronizado';
+  return navigator.onLine===false?'pend':!CLOUD.on?'off':CLOUD.role=='waiting'?'wait':CLOUD.err?'err':pend?'pend':'on';
 }
-/* guarda qual seção falhou e por quê, para mostrar ao tocar na bolinha */
+const SYNC_META={
+  on:{c:'#22c55e',t:'Sincronizado',d:'Tudo salvo na nuvem.'},
+  pend:{c:'#f5b301',t:'Pendente / offline',d:'Salvo neste aparelho — envia sozinho quando a internet voltar.'},
+  err:{c:'#ef4444',t:'Erro ao sincronizar',d:'Falha ao sincronizar.'},
+  off:{c:'#64748b',t:'Não conectado',d:'Os dados ficam só neste aparelho. Para sincronizar, conecte com o Google em Configurações.'},
+  wait:{c:'#8b5cf6',t:'Aguardando liberação',d:'Esperando o dono do estúdio liberar seu acesso. Por ora, só neste aparelho.'}
+};
+function syncSym(st,sz){
+  const w=sz||9,p='fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"';
+  if(st=='on')return `<svg width="${w}" height="${w}" viewBox="0 0 12 12" ${p} stroke-width="2.2"><path d="M2 6.5 4.8 9 10 3"/></svg>`;
+  if(st=='pend')return `<svg width="${w}" height="${w}" viewBox="0 0 12 12" ${p} stroke-width="2.1"><path d="M6 10V2.5M3 5.2 6 2.2l3 3"/></svg>`;
+  if(st=='err')return `<svg width="${w}" height="${w}" viewBox="0 0 12 12" ${p} stroke-width="2.2"><path d="M6 2v4.6"/><circle cx="6" cy="9.6" r=".4" fill="#fff"/></svg>`;
+  if(st=='wait')return `<svg width="${w}" height="${w}" viewBox="0 0 12 12" ${p} stroke-width="1.9"><circle cx="6" cy="6" r="4.4"/><path d="M6 3.8V6l1.7 1.2"/></svg>`;
+  return `<svg width="${w}" height="${w}" viewBox="0 0 12 12" ${p} stroke-width="2.1"><path d="M2.5 9.5 9.5 2.5"/></svg>`;
+}
+function syncTitle(){
+  const st=syncState();
+  if(st=='pend')return navigator.onLine===false?'Sem internet — alterações salvas neste aparelho e sincronizam quando a internet voltar':'Sincronizando…';
+  if(st=='off')return 'Não sincronizado — dados só neste aparelho';
+  if(st=='wait')return 'Aguardando liberação — nada está sincronizando';
+  if(st=='err')return CLOUD.err||'Erro ao sincronizar';
+  return 'Sincronizado';
+}
+/* linha de estado em texto no topo do painel do sino (a informação que o
+   toque no pontinho mostrava, agora sem precisar de outro toque) */
+function syncLineHTML(){
+  const st=syncState(),m=SYNC_META[st];let t=m.t,d=m.d;
+  if(st=='pend'&&navigator.onLine===false){t='Sem internet';d='Salvo neste aparelho — sincroniza sozinho quando a internet voltar.'}
+  else if(st=='pend'){t='Sincronizando…';d='Enviando as alterações para a nuvem.'}
+  else if(st=='err'&&CLOUD.err)d=CLOUD.err+(CLOUD.err=='Falha ao sincronizar'&&CLOUD.errSec?' · '+CLOUD.errSec:'')+(CLOUD.errMsg?' — '+CLOUD.errMsg:'')+(CLOUD.lastSync?' · última sincronização às '+new Date(CLOUD.lastSync).toLocaleTimeString('pt-BR'):'')+'. Confira a internet e tente de novo em instantes.';
+  else if(st=='on')d='Tudo salvo na nuvem'+(CLOUD.user&&CLOUD.user.email?' · '+CLOUD.user.email:'')+(CLOUD.lastSync?' · última sincronização às '+new Date(CLOUD.lastSync).toLocaleTimeString('pt-BR'):'')+((S.confl&&S.confl.length)?' · '+S.confl.length+' conflito(s) resolvido(s) (valeu a nuvem)':'')+'.';
+  return `<div class="syline" id="syline" style="--syc:${m.c}"><span class="sybdg2" style="background:${m.c}">${syncSym(st,11)}</span><div style="flex:1;min-width:0"><b>${E(t)}</b><div class="mu">${E(d)}</div></div></div>`;
+}
+function syncDot(){
+  const e=document.querySelector('.bell');if(!e)return;
+  const st=syncState();
+  e.className='bell sy-'+st;
+  e.title=syncTitle();
+  e.setAttribute('aria-label','Notificações — '+syncTitle());
+  const b=e.querySelector('.sybdg');if(b)b.innerHTML=syncSym(st,9);
+  const ln=document.getElementById('syline');if(ln)ln.outerHTML=syncLineHTML(); /* painel do sino aberto acompanha o estado */
+}
+/* guarda qual seção falhou e por quê, para mostrar na linha do painel do sino */
 function setErrSec(id,e){CLOUD.errSec=id||'';const c=e&&e.code?String(e.code):'';const m=e&&e.message?String(e.message):(e?String(e):'');CLOUD.errMsg=(c?c:'')+(c&&m?' — ':'')+(m?m.slice(0,140):'')}
 function syncInfo(){
+  if(navigator.onLine===false)return toast('Sem internet — alterações salvas neste aparelho e sincronizam quando a internet voltar.');
   if(!CLOUD.on)return toast('Não sincronizado — os dados ficam só neste aparelho. Conecte com o Google em Configurações.');
   if(CLOUD.role=='waiting')return toast('Aguardando liberação do dono do estúdio.');
   if(CLOUD.err)return toast(CLOUD.err+(CLOUD.err=='Falha ao sincronizar'&&CLOUD.errSec?' · '+CLOUD.errSec+(CLOUD.errMsg?' — '+CLOUD.errMsg:''):'')+(CLOUD.lastSync?' · última sync '+new Date(CLOUD.lastSync).toLocaleTimeString('pt-BR'):''));
@@ -1897,6 +1942,7 @@ function lookInit(){let v=null;try{v=JSON.parse(localStorage.getItem(LOOK_KEY)||
   else lookSave(); /* migração v66→v67: o visual atual deste aparelho vira o local dele */}
 /* Novidades por versão (aviso de atualização, 1 vez por versão, por aparelho) */
 const NOVIDADES={
+96:['Anel de sincronização no sino 🔔: o pontinho colorido que ficava ao lado do sino saiu — agora o próprio sino tem um anel colorido com brilho e um selinho no cantinho de baixo mostrando a sincronização: verde com ✓ é tudo salvo na nuvem; amarelo com setinha para cima é pendente ou sem internet (salvo no aparelho, envia sozinho quando a internet voltar); vermelho com ! é erro ao sincronizar; cinza com um corte é não conectado, com os dados só neste aparelho; e roxo com reloginho é aguardando liberação. O contador vermelho de notificações continua no cantinho de cima do sino, igual a antes.','Tocar no sino continua abrindo as notificações — e agora, no topo dessa tela, uma linha mostra o estado da sincronização em texto, com a explicação e os detalhes: a conta conectada e a última sincronização, ou o motivo do erro quando der problema. Nada mais mudou.'],
 95:['Restaurar cópia sem perder fotos 🛡️: as cópias automáticas continuam sem fotos (para não encher o aparelho), mas agora restaurar uma delas — inclusive em "Substituir todos os dados" — mantém as fotos das clientes, o logo e as assinaturas que já estão aqui e na nuvem. Antes, esse caminho podia apagar tudo isso.','Cópias automáticas mais confiáveis: se o aparelho estiver sem espaço, o app avisa que não conseguiu guardar a cópia (antes podia dizer que guardou sem ter guardado) e não restaura nada sem antes guardar a cópia de segurança de como está agora — só restaura sem ela se você tocar em "restaurar mesmo assim". As cópias também ganharam um limite de espaço para não apertar os dados do dia a dia: se precisar guardar menos cópias por falta de espaço, aparece um aviso em Configurações › Dados e backup. E a cópia do dia é refeita depois de sincronizar com a nuvem, para não nascer desatualizada.','Encaixe e validade no horário certo: ao cancelar ou marcar falta, o app não sugere mais encaixar quem está na lista de espera num horário que já passou. E a validade de acesso agora corta na hora em que vence, mesmo com o app aberto — quem está sem prazo (e a dona) continua como está. O "Quem alterou" também ficou mais leve, sem pesar a cada salvamento.'],
 94:['Agendamento sem duplicidade 🗓️: no formulário de agendamento (novo, editar, duplicar e remarcar) saiu a confusão — antes tinha o campo Horário, os botõezinhos de horários livres e o link Outro horário, todos fazendo a mesma coisa. Agora é um caminho só: escolha a Data e toque em Horário; abre uma tela única com os horários livres e a grade de Hora e Minuto para escolher qualquer horário livre. Horário ocupado continua escondido, o aviso de horário que já passou continua, e nada mais mudou.'],
 93:['Papai Noel novo 🎅: o Noel do trenó agora é o da imagem escolhida, com as seis renas se mexendo no galope — e a passagem pelo topo da tela ficou bem mais lenta e calma, para dar tempo de ver ele passar. Ele continua aparecendo de vez em quando, logo depois de abrir o app e depois mais ou menos uma vez por minuto, sem bloquear o toque e só com o Clima de Natal ligado.'],
@@ -2195,7 +2241,7 @@ let _bootY=null;if(!_posDone){_posDone=true;try{const p=JSON.parse(localStorage.
 const sc={in:INI,cl:CLI,ag:AGE,ge:GES,cf:CFG,fi:FIN,es:ES,eq:EQ,rl:RL,cp:CP,at:ATEN}[S.tab]();
 const IC=p=>`<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`,nv=[['in',IC('<path d="M3.5 11 12 3.5l8.5 7.5v8.5a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/>'),'Início'],['cl',IC('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3.2-5.5 6.5-5.5s6 2 6.5 5.5"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.8c2 .6 3.3 2.3 3.5 5.2"/>'),'Clientes'],['ag',IC('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),'Agenda'],['ge',IC('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>'),'Gestão']];
 A.dataset.np=S.nav.pos;if(S.glass)A.dataset.glass='1';else delete A.dataset.glass;A.innerHTML='<main><div class="mwrap">'+(sc.indexOf('class="top"')<0?_gar:'')+sc+'</div>'+_ver+'</main>'+('<button class="btn fab fab-'+S.tab+'" aria-label="'+(S.tab=='cl'?'Novo cliente':'Novo agendamento')+'" onclick="fabPlus()" onpointerdown="fabDown(event)" onpointerup="fabUp()" onpointerleave="fabUp()" onpointercancel="fabUp()" oncontextmenu="return false">+</button>')+(()=>{const _nv=NVL(nv),_on=n=>(S.tab==n[0]||(/^(cf|fi|es|eq|rl|cp|at)$/.test(S.tab)&&n[0]=='ge')),_ai=_nv.findIndex(_on);return '<nav class="lg" style="--lgn:'+_nv.length+';--lgi:'+Math.max(0,_ai)+'" onpointerdown="lgDown(event)" oncontextmenu="return false">'+(NT_STATE?'<i class="ntlights" aria-hidden="true"></i>':'')+'<i class="lgtrail" aria-hidden="true"></i><i class="lgbola'+(_ai<0?' lghide':'')+'" aria-hidden="true"></i>'+_nv.map(n=>`<a data-tab="${n[0]}" class="${_on(n)?'on':''}"${_on(n)?' aria-current="page"':''} aria-label="${n[2]}" role="button" tabindex="0" onclick="lgGo('${n[0]}')" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();lgGo('${n[0]}')}"><span>${n[1]}</span>${S.nav.lb?n[2]:''}</a>`).join('')+'</nav>'})();const mm=$('main');if(mm){if(RT==S.tab)mm.scrollTop=SCROLL[S.tab]||0;else if(_bootY!=null)mm.scrollTop=_bootY}RT=S.tab;posWatch(mm);PL();syncDot();_rf(_fc);lgMount()}
-const HD=t=>`<div class="top"><div><div class="mu">${E(S.name||'Meu Estúdio')}</div><h1 class="pt">${t}${NT_STATE?NT_HOLLY:''}</h1>${NT_STATE?'<div class="ntgreet">Feliz Natal! 🎄</div>':''}</div><div class="row" style="gap:8px"><span class="sdot" onclick="syncInfo()" title="Sincronização"></span><div class="bell" onclick="nc()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i>${UN()}</i></div>${NT_STATE?'<span class="ntlw"><div class="logo">'+LG()+'</div>'+NT_HAT+'<i class="ntberry" style="left:-1px;top:16px"></i><i class="ntberry" style="right:2px;bottom:2px"></i><i class="ntberry" style="left:7px;bottom:-1px"></i></span>':'<div class="logo">'+LG()+'</div>'}</div></div>${CLOUD.role=='waiting'?`<div class="waitbar" onclick="syncInfo()">⏳ Aguardando liberação — os dados estão só neste aparelho. Toque para ver detalhes.</div>`:''}${navigator.onLine===false?`<div class="waitbar" onclick="syncInfo()">📴 Sem internet — agenda funcionando com os dados deste aparelho. O que você fizer aqui sincroniza quando a internet voltar.</div>`:''}`;
+const HD=t=>`<div class="top"><div><div class="mu">${E(S.name||'Meu Estúdio')}</div><h1 class="pt">${t}${NT_STATE?NT_HOLLY:''}</h1>${NT_STATE?'<div class="ntgreet">Feliz Natal! 🎄</div>':''}</div><div class="row" style="gap:8px"><div class="bell sy-${syncState()}" onclick="nc()" role="button" aria-label="Notificações — ${syncTitle()}" title="${syncTitle()}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i>${UN()}</i><em class="sybdg" aria-hidden="true">${syncSym(syncState(),9)}</em></div>${NT_STATE?'<span class="ntlw"><div class="logo">'+LG()+'</div>'+NT_HAT+'<i class="ntberry" style="left:-1px;top:16px"></i><i class="ntberry" style="right:2px;bottom:2px"></i><i class="ntberry" style="left:7px;bottom:-1px"></i></span>':'<div class="logo">'+LG()+'</div>'}</div></div>${CLOUD.role=='waiting'?`<div class="waitbar" onclick="syncInfo()">⏳ Aguardando liberação — os dados estão só neste aparelho. Toque para ver detalhes.</div>`:''}${navigator.onLine===false?`<div class="waitbar" onclick="syncInfo()">📴 Sem internet — agenda funcionando com os dados deste aparelho. O que você fizer aqui sincroniza quando a internet voltar.</div>`:''}`;
 const today=()=>S.ap.filter(a=>a.d==TD).sort((a,b)=>a.t<b.t?-1:1);
 function ONB(){if(S.ob==-1)return LOGIN();const s=S.ob,D=`<div class="dots">${[0,1,2,3,4].map(i=>`<i class="${i==s?'on':''}"></i>`).join('')}</div>`,L=`<div class="row" style="justify-content:center;margin-top:16px;gap:12px"><div class="logo">🪷</div><div><b style="font-size:24px">Meu Estúdio</b><div class="mu">Perfil Studio e Serviços</div></div></div>`,B=s?`<a class="lk" onclick="S.ob--;R()">← Voltar</a>`:'';
 if(s==0)return`<div class="ob">${D}${L}<h1>Bem-vindo ao seu app de agendamentos</h1><p class="c">Organize clientes, agenda, atendimentos e finanças em um só lugar.</p><div class="g2" style="margin-top:20px"><div class="cd">👥<br><b>Clientes</b><div class="mu">Cadastre e fidelize</div></div><div class="cd">📅<br><b>Agenda</b><div class="mu">Dia organizado</div></div><div class="cd">💬<br><b>WhatsApp</b><div class="mu">Confirme e envie lembretes</div></div><div class="cd">📊<br><b>Financeiro</b><div class="mu">Ganhos e despesas</div></div></div><button class="btn" onclick="S.ob=1;R()">Continuar</button><p class="c lk" onclick="S.ob=5;R()">Pular apresentação</p><p class="c lk" onclick="S.ob=-1;R()">Já tenho conta</p></div>`;
@@ -2960,7 +3006,7 @@ function falta(a){const ap=new Date(a.d+'T'+a.t+':00'),ms=ap-new Date();if(ms<=0
 function wat(a){const c=S.cl.find(x=>x.id==a.c)||{},d=new Date(a.d+'T12:00');let T=(S.cfg&&S.cfg.rm)||RMD;ad=[S.cfg.ad,S.cfg.ci].filter(Boolean).join(' - ');if(CT(a))T=T.replace(/ ?Valor:\s*\{valor\}\.?/i,'');return T.replace(/\{cliente\}/g,(c.n||'').split(' ')[0]).replace(/\{servico\}/g,a.sv).replace(/\{data\}/g,wd[d.getDay()]+', '+fm(a.d).slice(0,5)).replace(/\{hora\}/g,a.t).replace(/\{estudio\}/g,S.name||'Meu Estúdio').replace(/\{endereco\}/g,ad).replace(/\{valor\}/g,CT(a)?'cortesia (sem cobrança)':money(a.p)).replace(/\{falta\}/g,falta(a)).replace(/\{mapa\}/g,mapu())}
 /* notificações: vistas somem */
 function ntClear(){S.nt.clrIds=[...new Set([...(S.nt.clrIds||[]),...S.nt.list.map(x=>x.id)])].slice(-200);S.nt.clr=Math.max(Date.now(),...S.nt.list.map(x=>x.ts||0));S.nt.list=[];sv();nc()}
-function nc(){ntPrune();const n=S.nt;const L=n.list.filter(x=>!x.r);L.forEach(x=>x.r=1);sv();document.querySelectorAll('.bell i').forEach(e=>e.textContent='');om(`<div class="row"><h3 style="margin:0">Notificações</h3><a class="lk" onclick="ntClear()">Limpar</a></div><div style="height:8px"></div>${L.length?L.map(x=>`<div class="li" style="cursor:default;align-items:flex-start;animation:sd .3s ease"><span class="av ${x.tp=='can'||x.tp=='est'||x.tp=='atr'?'t-w':''}" style="width:34px;height:34px">${NI[x.tp]||'•'}</span><div style="flex:1"><b>${E(x.t)}</b><div class="mu">${E(x.b)}</div></div><span class="mu" style="font-size:11px">${tAgo(x.ts)}</span></div>`).join(''):'<p class="mu">Tudo em dia. As notificações já vistas saem desta lista.</p>'}<button class="btn o" style="margin-top:12px" onclick="S.cfgTab='Loja';cm();go('cf')">Configurar notificações</button>`)}
+function nc(){ntPrune();const n=S.nt;const L=n.list.filter(x=>!x.r);L.forEach(x=>x.r=1);sv();document.querySelectorAll('.bell i').forEach(e=>e.textContent='');om(`<div class="row"><h3 style="margin:0">Notificações</h3><a class="lk" onclick="ntClear()">Limpar</a></div><div style="height:8px"></div>${syncLineHTML()}${L.length?L.map(x=>`<div class="li" style="cursor:default;align-items:flex-start;animation:sd .3s ease"><span class="av ${x.tp=='can'||x.tp=='est'||x.tp=='atr'?'t-w':''}" style="width:34px;height:34px">${NI[x.tp]||'•'}</span><div style="flex:1"><b>${E(x.t)}</b><div class="mu">${E(x.b)}</div></div><span class="mu" style="font-size:11px">${tAgo(x.ts)}</span></div>`).join(''):'<p class="mu">Tudo em dia. As notificações já vistas saem desta lista.</p>'}<button class="btn o" style="margin-top:12px" onclick="S.cfgTab='Loja';cm();go('cf')">Configurar notificações</button>`)}
 /* ações vindas da notificação do Android */
 function procActs(){if(!(window.Android&&Android.takeActs))return;let q=[];try{q=JSON.parse(Android.takeActs()||'[]')}catch(e){}if(!q.length)return;let pend=0;q.forEach(x=>{const a=S.ap.find(y=>hid(y.id)==x.a);if(!a||/Concluído|Cancelado|Falta/.test(a.st))return;if(a.st=='Pendente'&&apOvr(a.d,a.t,a.m,a.id,a.pr))return;const o=a.st;if(x.k=='start'){a.st='Em andamento'}else if(x.k=='done'){a.st='Concluído';const c=S.cl.find(y=>y.id==a.c);if(c){c.nv=0}consu(a);if(bal(a)>0)pend=a.id}else if(x.k=='cancel'){const pd=paid(a.id);if(pd>0&&confirm('Há '+money(pd)+' pago. Registrar estorno/reembolso?')){S.pg.push({id:uid(),ap:a.id,v:-pd,f:'Estorno',d:TD,tp:'estorno'});lg(a,'Estorno '+money(pd))}a.st='Cancelado'}lg(a,'Status: '+o+' → '+a.st+' (pela notificação)')});sv();sal();try{Android.supClear()}catch(e){}R();toast('Status atualizado pelas notificações');if(pend)pay(pend)}
 window.__acts=procActs;

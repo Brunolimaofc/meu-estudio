@@ -1,5 +1,5 @@
 /* Meu Estúdio — service worker.
-   v96: anel de sincronização no sino (opção 3 da prévia) — sai o pontinho; o sino ganha anel colorido com brilho e selinho no canto inferior (verde sincronizado, âmbar pendente/offline, vermelho erro, cinza não conectado, roxo aguardando liberação), contador vermelho de notificações continua no canto superior e o painel do sino mostra o estado da sincronização em texto; cache meu-estudio-v96.
+   v97: volta à v95 a pedido do Bruno — sai o anel/selinho no sino da v96 e volta o pontinho de sincronização ao lado do sino, como antes (sem a linha de estado no painel do sino); conteúdo idêntico ao da v95 fora número de versão/cache/novidades; cache meu-estudio-v97.
    v95: correções da verificação de 14/12 — restaurar cópia sem fotos mantém fotos/logo/assinaturas (inclusive da nuvem); encaixe da lista de espera não confirma horário passado; cópia automática não finge sucesso sem espaço, tem teto de espaço com aviso e é refeita após sincronizar; validade de acesso corta na hora com o app aberto; "quem alterou" leve e agrupado; cache meu-estudio-v95.
    v94: agendamento sem duplicidade — um só campo Horário (seletor único com horários livres + grade Hora/Minuto); saíram os botõezinhos inline e o link Outro horário, no formulário e no remarcar; cache meu-estudio-v94.
    v93: Papai Noel do trenó novo (imagem do Bruno, fundo transparente, sprite WebP embutido no index com galope das renas) e travessia bem mais lenta (14,5 s); cache meu-estudio-v93.
@@ -23,7 +23,7 @@
    que falhe não derruba o cache inteiro); respostas de erro nunca entram no
    cache; as fontes do Google são guardadas em cache próprio para abrir igual
    offline. A página de apresentação continua com fallback próprio. */
-const APP_V = 96;
+const APP_V = 97;
 const CACHE = 'meu-estudio-v' + APP_V;
 const FONT_CACHE = 'meu-estudio-fontes-v1'; /* sobrevive às trocas de versão */
 const CORE = ['./', './index.html', './apresentacao.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];

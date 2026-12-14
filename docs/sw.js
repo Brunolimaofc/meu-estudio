@@ -1,4 +1,5 @@
 /* Meu Estúdio — service worker.
+   v91: limpeza das Configurações — sai o lembrete de verificação em duas etapas do Google e os textos longos de explicação (só texto/card; nenhuma função muda); cache meu-estudio-v91.
    v90: pacote de segurança — backup automático local com lembrete, quem alterou (auditoria), verificar backup, validade de acesso e lembrete de verificação em duas etapas; cache meu-estudio-v90.
    v89: boneco de neve removido; Noel do trenó redesenhado de perfil, menor (44% da largura) e mais caprichado; cache meu-estudio-v89.
    v88: gorrinho do logo corrigido com balanço leve; Noel do trenó e boneco de neve redesenhados bem mais detalhados; primeira surpresinha 8–15 s após abrir (trenó primeiro), depois 45–90 s alternando; cache meu-estudio-v88.
@@ -17,7 +18,7 @@
    que falhe não derruba o cache inteiro); respostas de erro nunca entram no
    cache; as fontes do Google são guardadas em cache próprio para abrir igual
    offline. A página de apresentação continua com fallback próprio. */
-const APP_V = 90;
+const APP_V = 91;
 const CACHE = 'meu-estudio-v' + APP_V;
 const FONT_CACHE = 'meu-estudio-fontes-v1'; /* sobrevive às trocas de versão */
 const CORE = ['./', './index.html', './apresentacao.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];

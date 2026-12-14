@@ -736,10 +736,39 @@ html[data-natal="1"] #app .fab::before{content:"";position:absolute;top:-8px;lef
 .ntshow .rd-nose{animation:ntNose 1.05s ease-in-out infinite alternate}
 @keyframes ntNose{from{opacity:.35}to{opacity:.85}}
 @media(prefers-reduced-motion:reduce){#ntsnow{display:none}.ntshow{display:none!important}.nthat,.nthat .nt-tip{animation:none}}
+
+/* v92 — barra inferior encostada embaixo no iPhone. Antes o bottom somava
+   a margem (14px) com o safe-area-inset-bottom INTEIRO (34px no iPhone
+   com indicador): a pílula e o + flutuavam a 48px da borda, com vão
+   grande e conteúdo aparecendo embaixo. A pílula flutuante pode ocupar
+   parte da área do indicador (como a barra flutuante do iOS): --nbb é a
+   distância da barra à borda = max(14px, safe - 14px) -> iPhone 20px
+   (logo acima do indicador, que termina a ~13px da borda) e Android/sem
+   inset 14px, exatamente como estava. O respiro inferior do conteúdo
+   (rodapé de versão visível acima da barra), o toast e o rodapé das
+   telas sem main acompanham a mesma conta. O padding-bottom do :root
+   sai: ele encolhia o app por cima do safe-area (contagem dupla) e
+   deixava faixa morta embaixo; topo/laterais do :root ficam. */
+:root{--sab:env(safe-area-inset-bottom,0px);--nbb:max(14px,calc(var(--sab) - 14px));padding-bottom:0}
+@media (max-width:767px),(max-width:1023px) and (max-height:599px){
+#app[data-np=bottom] nav.lg{bottom:var(--nbb)}
+#app[data-np=bottom] .fab{bottom:var(--nbb)}
+#app[data-np=bottom] main{padding-bottom:calc(80px + var(--nbb))}
+#app[data-np=top] main,#app[data-np=left] main,#app[data-np=right] main{padding-bottom:calc(76px + var(--nbb))}
+#t{bottom:calc(90px + var(--nbb))}
+}
+@media (max-width:1023px) and (orientation:landscape) and (max-height:540px){
+:root{--nbb:max(10px,calc(var(--sab) - 7px))}
+#app[data-np=bottom] nav.lg{bottom:var(--nbb)}
+#app[data-np=bottom] .fab{bottom:var(--nbb)!important}
+#app[data-np=bottom] main{padding-bottom:calc(70px + var(--nbb))}
+#t{bottom:calc(80px + var(--nbb))}
+}
+#app>.appver{padding-bottom:max(12px,calc(var(--sab) - 8px))}
 </style></head><body><div id="app"></div><div id="m" onclick="if(event.target==this)updOut()"></div><div id="t"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=91;
+const APP_V=92;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const money=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -2003,6 +2032,7 @@ function lookInit(){let v=null;try{v=JSON.parse(localStorage.getItem(LOOK_KEY)||
   else lookSave(); /* migração v66→v67: o visual atual deste aparelho vira o local dele */}
 /* Novidades por versão (aviso de atualização, 1 vez por versão, por aparelho) */
 const NOVIDADES={
+92:['Barra de baixo no lugar certo no iPhone 📱: o menu e o botão + desceram e agora ficam encostadinhos embaixo, logo acima da barrinha do iPhone, sem aquele vão grande com conteúdo aparecendo embaixo. No Android e no computador fica como já estava.'],
 91:['Configurações mais limpas ✨: saiu o lembrete de verificação em duas etapas do Google e os textos longos de explicação das Configurações — agora é só o essencial, direto ao ponto. Nenhuma função mudou.'],
 90:['Backup automático 🛡️: o app agora guarda sozinho uma cópia dos dados neste aparelho uma vez por dia (as últimas 7 cópias, sem as fotos para não encher o armazenamento). Em Configurações › Dados e backup você vê a lista e pode restaurar, exportar ou excluir cada cópia. Se passar uma semana sem você exportar um backup para fora do aparelho, aparece um lembrete amigável no Início — dá para dispensar e ele não fica enchendo.','Quem alterou 👀: em Configurações › Segurança, o botão "Quem alterou" mostra quem criou, alterou ou excluiu agendamentos, pagamentos e clientes, com data e hora (últimos 200 registros, sincronizados entre os aparelhos).','Verificar backup ✅: em Configurações › Dados e backup, o botão "Verificar backup" confere um arquivo ou uma cópia guardada e mostra se está tudo certo, sem apagar nem alterar nada. E ao restaurar um backup, o app guarda antes uma cópia automática de como os dados estão agora, por segurança.','Validade de acesso ⏳: a dona do estúdio pode definir validade para quem tem acesso (7, 30 ou 90 dias, uma data escolhida ou sem prazo) em Configurações › Sincronização na nuvem › Acessos. Quando vence, a pessoa volta a aguardar liberação, sem apagar nenhum dado. Quem está sem prazo continua como está.'],
 89:['Papai Noel novo, menor e mais bonito 🎅: o boneco de neve saiu e o Noel do trenó foi redesenhado de perfil, bem menor e mais caprichado — barba, roupa, trenó enfeitado com lamparina e as renas voando com ele. Ele continua passando de vez em quando pelo topo da tela, logo depois de abrir o app e depois mais ou menos uma vez por minuto, sem bloquear o toque. Todo o resto do Clima de Natal continua igual: luzinhas, neve, guirlanda com gorrinho balançando e a contagem para o Natal.'],

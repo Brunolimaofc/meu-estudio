@@ -1,4 +1,5 @@
 /* Meu Estúdio — service worker.
+   v95: correções da verificação de 14/12 — restaurar cópia sem fotos mantém fotos/logo/assinaturas (inclusive da nuvem); encaixe da lista de espera não confirma horário passado; cópia automática não finge sucesso sem espaço, tem teto de espaço com aviso e é refeita após sincronizar; validade de acesso corta na hora com o app aberto; "quem alterou" leve e agrupado; cache meu-estudio-v95.
    v94: agendamento sem duplicidade — um só campo Horário (seletor único com horários livres + grade Hora/Minuto); saíram os botõezinhos inline e o link Outro horário, no formulário e no remarcar; cache meu-estudio-v94.
    v93: Papai Noel do trenó novo (imagem do Bruno, fundo transparente, sprite WebP embutido no index com galope das renas) e travessia bem mais lenta (14,5 s); cache meu-estudio-v93.
    v92: barra inferior no iPhone encostada embaixo (bottom = max(14px, safe-area - 14px): 20px no iPhone, 14px no Android como antes); respiro do conteúdo e toast acompanham; cache meu-estudio-v92.
@@ -21,7 +22,7 @@
    que falhe não derruba o cache inteiro); respostas de erro nunca entram no
    cache; as fontes do Google são guardadas em cache próprio para abrir igual
    offline. A página de apresentação continua com fallback próprio. */
-const APP_V = 94;
+const APP_V = 95;
 const CACHE = 'meu-estudio-v' + APP_V;
 const FONT_CACHE = 'meu-estudio-fontes-v1'; /* sobrevive às trocas de versão */
 const CORE = ['./', './index.html', './apresentacao.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];

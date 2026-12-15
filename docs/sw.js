@@ -1,4 +1,5 @@
 /* Meu Estúdio — service worker.
+   v110: semana começando no domingo (pedido do Bruno: "Primeiro dia na semana é domingo"): tira semanal da Agenda (AGE) e vista Semana (AGV) passam de segunda para domingo (Dom→Sáb); Relatório de horários livres: "Esta semana" até sábado e "Próxima semana" de domingo a sábado (rhRange). Calendário mensal (MG), folhinha/seletor de data (dpr), gráfico Dias mais movimentados e pills do expediente já eram Dom primeiro (wd=['Dom',...]) e ficam iguais; expediente/dias de funcionamento, seleção de dia, setas ±7 e dados intactos. Cache meu-estudio-v110.
    v109: bolinha (+) no CENTRO do menu pequeno do celular (pedido do Bruno logo após a v108, prévia plus-centro-natal): Agenda e Início à esquerda, + no meio, Clientes e Gestão à direita, na ordem salva do usuário (vão central de 52px; com ícone oculto, lgn2/lgn3 rebalanceiam os lados e o + segue no centro exato). Toque no + = novo agendamento/cliente, segurar = lista de espera/bloqueio (menu do segurar centralizado no + e limitado à tela); no Clima de Natal, + como bola vermelha com tampinha dourada no centro e luzinhas na borda superior. Resto da v108 mantido: pílula escura de 56px só com ícones, ativo em cápsula lilás, iPhone encostado embaixo (safe-area v92), rodapé de versão acima do menu, aria-labels; barra em cima e sidebar de tablet/PC intactas. Cache meu-estudio-v109.
    v108: menu pequeno estilo Instagram no celular (prévia aprovada pelo Bruno): pílula escura flutuante de 56px só com ícones (Agenda, Início, Clientes, Gestão na ordem padrão nova; ordem já salva respeitada), ativo em cápsula lilás, + integrado no final direito em destaque roxo; sai a Liquid Glass de baixo (nomes, bola de vidro ao arrastar e + separado de 70px). Toque troca de tela, segurar o + abre lista de espera/bloqueio como antes, iPhone encostado embaixo (safe-area v92), rodapé de versão acima do menu, aria-label nos ícones. Barra em cima e sidebar de tablet/PC intactas. Clima de Natal no menu novo: luzinhas na borda superior e + como bola vermelha com tampinha dourada. Cache meu-estudio-v108.
    v107: renomeia "Serviços mais vendidos" para "Procedimentos mais feitos" (Relatórios, PDF e texto explicativo) e "Serviços mais agendados hoje" para "Procedimentos mais agendados hoje" (Início); cadastro de Serviços intacto; cache meu-estudio-v107.
@@ -35,7 +36,7 @@
    que falhe não derruba o cache inteiro); respostas de erro nunca entram no
    cache; as fontes do Google são guardadas em cache próprio para abrir igual
    offline. A página de apresentação continua com fallback próprio. */
-const APP_V = 109;
+const APP_V = 110;
 const CACHE = 'meu-estudio-v' + APP_V;
 const FONT_CACHE = 'meu-estudio-fontes-v1'; /* sobrevive às trocas de versão */
 const CORE = ['./', './index.html', './apresentacao.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];

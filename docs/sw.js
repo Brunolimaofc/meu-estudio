@@ -1,4 +1,5 @@
 /* Meu Estúdio — service worker.
+   v106: card expandido da Agenda compacto (prévia aprovada pelo Bruno): card aberto com padding menor, avatar 44→36px, serviço/status juntos e selos Resta+Sinal na mesma linha; ações em grade de 3 colunas TODAS visíveis (1ª linha Iniciar/Confirmar/Concluir + Receber restante largo; Editar·Remarcar·Avisar e Duplicar·Detalhes·Falta em 3 colunas; rótulos longos de reenviar/Comprovante largos p/ não cortar); Cancelar (e Excluir em Falta/Cancelado) como link vermelho discreto no canto inferior direito. Card fechado e demais telas intactos; mesmas 9 ações/estados (cortesia, sinal, falta, cancelado, concluído, em andamento, avisado/reenviar, receber com acréscimo); cache meu-estudio-v106.
    v105: horários livres com um cabeçalho só (‹ Voltar · Horários livres · Fechar), botões principais Copiar texto e WhatsApp (foto) e secundários como links Compartilhar texto · Ver / baixar imagem (4 capacidades mantidas, mesmo rhCopy/rhWa/rhShare/rhImg); Financeiro sem os cartões que repetiam Recebido/A receber já mostrados no CAIXA DO MÊS (nenhum número perdido, ações sobem); cache meu-estudio-v105.
    v104: correções da verificação de 15/12 — relatório de horários preserva datas do Personalizado e filtra por profissional; foto em páginas curtas (~4.500px, uma a uma), botões fixos na prévia, trava de toque duplo e fallback honesto no WhatsApp/iPhone (cancelar não vira "baixada"); atalho Horários livres na Semana e aviso em dia passado; backup sem chaves de verdade (Pix dos profissionais fora), exportação cancelada não conta; bloqueio/espera, acréscimo no mês do atendimento, campanha em série/remarcar, 09:02 preservado, Natal na virada/neve pausada em modal, teclado na Gestão e no seletor de data; cache meu-estudio-v104.
    v103: botão WhatsApp do Relatório de horários livres envia a FOTO (mesmo PNG do Exportar imagem) pelo compartilhamento nativo com arquivo (navigator.share + canShare; escolher WhatsApp e conversa — wa.me só aceita texto); sem suporte, baixa a imagem para anexar. Imagem gerada nunca armazenada: só em memória, descartada ao enviar/baixar/fechar a prévia (object URL revogado; sai o data URL/canvas retido da v102); nada em localStorage/IndexedDB/Firestore/cache. Copiar/Compartilhar texto/Exportar imagem intactos; cache meu-estudio-v103.
@@ -31,7 +32,7 @@
    que falhe não derruba o cache inteiro); respostas de erro nunca entram no
    cache; as fontes do Google são guardadas em cache próprio para abrir igual
    offline. A página de apresentação continua com fallback próprio. */
-const APP_V = 105;
+const APP_V = 106;
 const CACHE = 'meu-estudio-v' + APP_V;
 const FONT_CACHE = 'meu-estudio-fontes-v1'; /* sobrevive às trocas de versão */
 const CORE = ['./', './index.html', './apresentacao.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];

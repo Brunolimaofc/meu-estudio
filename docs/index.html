@@ -2405,8 +2405,10 @@ const now=new Date(),today=ds(now),nowM=now.getHours()*60+now.getMinutes(),slots
 function rhGen(btn){if(!rhLock(btn,'Gerando…'))return;try{rhGenGo()}finally{rhUnlock()}}
 function rhGenGo(){rhKeep();if(RH.per=='pers'){if(!RH.a||!RH.b)return toast('Informe as datas do período');if(RH.a>RH.b)return toast('A data inicial deve ser antes da final')}const[a,b]=rhRange();if(b<ds(new Date()))return toast('Esse período já passou — escolha um período a partir de hoje para oferecer horários.');if((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5>92)return toast('Período muito longo (máximo de 3 meses)');const prof=(S.eq||[]).find(e=>e.id==RH.pr&&!e.off),prId=prof?prof.id:0;if(RH.pr&&!prof)RH.pr=0;const days=[];for(let d=new Date(a+'T12:00');ds(d)<=b;d=add(d,1)){const dd=ds(d),f=rhFree(dd,RH.int,prId);days.push({d:dd,closed:f.closed,slots:f.slots})}RH.res={a,b,days,pr:prId,prName:prof?prof.n:''};RH.view='liv';rhRender()}
 function rhText(){const r=RH.res;let s='Horários livres: '+(S.name||'Meu Estúdio')+(r.prName?' · com '+r.prName:'');const w=r.days.filter(x=>x.slots.length);if(!w.length)return s+'\n\nNenhum horário livre no período.';w.forEach(x=>{s+='\n\n'+rhDayLabel(x.d)+'\n'+x.slots.join(' · ')});return s}
-function rhCopy(btn){if(!rhLock(btn,'Copiando…'))return;cp(rhText(),'Horários copiados');setTimeout(rhUnlock,700)}
-async function rhShare(btn){if(!rhLock(btn,'Compartilhando…'))return;try{const t=rhText();if(navigator.share){try{await navigator.share({title:'Horários livres',text:t});return}catch(e){if(e&&e.name=='AbortError')return}}cp(t,'Horários copiados')}finally{rhUnlock()}}
+function rhRefresh(){if(!RH||!RH.res)return;const r=RH.res;r.days=r.days.map(x=>{const f=rhFree(x.d,RH.int,r.pr||0);return{d:x.d,closed:f.closed,slots:f.slots}})} /* v104: enviar usa a agenda de agora, não a foto do Gerar */
+function rhSemHorario(){return RH&&RH.res&&!RH.res.days.some(x=>x.slots.length)}
+function rhCopy(btn){if(!rhLock(btn,'Copiando…'))return;rhRefresh();cp(rhText(),'Horários copiados');setTimeout(rhUnlock,700)}
+async function rhShare(btn){if(!rhLock(btn,'Compartilhando…'))return;try{rhRefresh();const t=rhText();if(navigator.share){try{await navigator.share({title:'Horários livres',text:t});return}catch(e){if(e&&e.name=='AbortError')return}}cp(t,'Horários copiados')}finally{rhUnlock()}}
 function rhCanShare(fs){try{return!!(navigator.share&&navigator.canShare&&navigator.canShare({files:fs}))}catch(e){return false}}
 async function rhShareFiles(fs){if(!navigator.share)return{shared:0,err:1};
  if(rhCanShare(fs)){try{await navigator.share({files:fs,title:'Horários disponíveis'});return{shared:fs.length}}catch(e){if(e&&e.name=='AbortError')return{shared:0,cancel:1};return{shared:0,err:1}}}
@@ -2423,7 +2425,7 @@ async function rhDownloadFiles(fs){let shared=0,downloaded=0;for(const f of fs){
    WhatsApp e conversa — wa.me só aceita texto). Sem suporte ou se o Safari
    bloquear após gerar, baixa aguardando cada página e só diz "baixada" se
    baixou mesmo; cancelar avisa que nada foi enviado/baixado. */
-async function rhWa(btn){if(!RH||!RH.res)return;if(!rhLock(btn,'Gerando imagem…'))return;let fs=null;
+async function rhWa(btn){if(!RH||!RH.res)return;if(!rhLock(btn,'Gerando imagem…'))return;rhRefresh();if(rhSemHorario())toast('Nenhum horário livre nesse período — a imagem vai sair com esse aviso.');let fs=null;
  try{try{fs=await rhFiles()}catch(e){return toast('Não consegui gerar a imagem')}
   if(btn&&btn.isConnected)btn.innerHTML='Enviando…';
   const sh=await rhShareFiles(fs);
@@ -2502,7 +2504,7 @@ for(let pi=0;pi<pages.length;pi++){const cv=draw(pages[pi],pi);
  if(!b)throw new Error('toBlob');
  out.push(new File([b],base+(pages.length>1?'-'+(pi+1)+'de'+pages.length:'')+'.png',{type:'image/png'}))}
 return out}
-async function rhImg(btn){if(!RH||!RH.res)return;if(!rhLock(btn,'Gerando imagem…'))return;let fs;
+async function rhImg(btn){if(!RH||!RH.res)return;if(!rhLock(btn,'Gerando imagem…'))return;rhRefresh();if(rhSemHorario())toast('Nenhum horário livre nesse período — a imagem vai sair com esse aviso.');let fs;
  try{fs=await rhFiles()}catch(e){rhUnlock();return toast('Não consegui gerar a imagem')}
  const urls=fs.map(f=>URL.createObjectURL(f));
  om2(`<h3 style="margin-top:0">Imagem dos horários livres</h3><p class="mu" style="margin-top:-6px">${fs.length>1?'São '+fs.length+' imagens (período longo) — vão todas juntas ao compartilhar.':'Pronta para enviar no WhatsApp ou postar no status.'} A imagem não fica guardada no app.</p>${urls.map(u=>`<img src="${u}" alt="Horários livres" style="width:100%;border-radius:14px;border:1px solid var(--bd);margin-bottom:10px">`).join('')}<div class="rhbar"><div class="row" style="gap:8px"><button class="btn" style="flex:1.2;min-width:0;padding:13px 4px" onclick="rhImgShare(this)">Compartilhar</button><button class="btn o" style="flex:1;min-width:0;padding:13px 4px" onclick="rhImgDl(this)">Baixar</button><button class="btn o" style="flex:.8;min-width:0;padding:13px 4px" onclick="cm2()">Fechar</button></div></div>`);

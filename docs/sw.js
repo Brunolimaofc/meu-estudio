@@ -1,4 +1,5 @@
 /* Meu Estúdio — service worker.
+   v103: botão WhatsApp do Relatório de horários livres envia a FOTO (mesmo PNG do Exportar imagem) pelo compartilhamento nativo com arquivo (navigator.share + canShare; escolher WhatsApp e conversa — wa.me só aceita texto); sem suporte, baixa a imagem para anexar. Imagem gerada nunca armazenada: só em memória, descartada ao enviar/baixar/fechar a prévia (object URL revogado; sai o data URL/canvas retido da v102); nada em localStorage/IndexedDB/Firestore/cache. Copiar/Compartilhar texto/Exportar imagem intactos; cache meu-estudio-v103.
    v102: exportar horários livres como imagem — botão "Exportar imagem" no Relatório de horários gerado gera PNG via canvas (1080px, offline, cor/logo/nome do estúdio, só dias com horário livre como no texto; período longo pagina, nunca corta), prévia em modal (om2) com Compartilhar (navigator.share com arquivo) ou Baixar (download); Copiar/WhatsApp/Compartilhar texto intactos. Ícone anterior de volta a pedido do Bruno: icon-180/192/512.png restaurados da v100 (upload web, push-files não sobe PNG), icon-maskable-512.png lilás fora do manifest e do precache, manifest e theme-color de volta ao estado da v100; cache meu-estudio-v102.
    v101: ícone novo do app (flor de lótus em 3D da foto aprovada pelo Bruno, recolorida em tons de lilás a pedido dele (sem verde)) — icon-180/192/512.png novos + icon-maskable-512.png (zona segura) no manifest; cache meu-estudio-v101 precacheia os ícones novos; nada mais muda.
    v100: atalho "Horários livres" da Agenda abre o Relatório de horários já no dia selecionado na Agenda (rhOpen(S.day): hoje = "Hoje", amanhã = "Amanhã", outro dia = Personalizado de um dia só, início = fim = dia escolhido); Gestão › Relatórios continua abrindo em "Hoje" (rhOpen sem argumento); trocar período/intervalo no relatório segue livre; cache meu-estudio-v100.
@@ -28,7 +29,7 @@
    que falhe não derruba o cache inteiro); respostas de erro nunca entram no
    cache; as fontes do Google são guardadas em cache próprio para abrir igual
    offline. A página de apresentação continua com fallback próprio. */
-const APP_V = 102;
+const APP_V = 103;
 const CACHE = 'meu-estudio-v' + APP_V;
 const FONT_CACHE = 'meu-estudio-fontes-v1'; /* sobrevive às trocas de versão */
 const CORE = ['./', './index.html', './apresentacao.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];

@@ -772,7 +772,7 @@ html[data-natal="1"] #app .fab::before{content:"";position:absolute;top:-8px;lef
 </style></head><body><div id="app"></div><div id="m" onclick="if(event.target==this)updOut()"></div><div id="t"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=102;
+const APP_V=103;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const money=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -1897,6 +1897,7 @@ function lookInit(){let v=null;try{v=JSON.parse(localStorage.getItem(LOOK_KEY)||
   else lookSave(); /* migração v66→v67: o visual atual deste aparelho vira o local dele */}
 /* Novidades por versão (aviso de atualização, 1 vez por versão, por aparelho) */
 const NOVIDADES={
+103:['WhatsApp agora manda a foto 📲: no Relatório de horários livres, o botão "WhatsApp" passou a enviar a imagem dos horários (a mesma do "Exportar imagem"), em vez de só o texto. Ao tocar, abre a tela de compartilhar do celular: é só escolher o WhatsApp e a conversa, e a foto vai pronta. Se o aparelho não deixar compartilhar a foto direto, a imagem é baixada para você anexar no WhatsApp. A foto é gerada na hora e não fica guardada no app — nada de imagem salva pesando no aparelho. Copiar, Compartilhar em texto e Exportar imagem continuam como estavam.'],
 102:['Horários livres em imagem 🖼️: no Relatório de horários, depois de gerar, agora tem o botão "Exportar imagem" — ele monta uma imagem bonita e bem organizada com os horários disponíveis, no padrão do estúdio (logo, nome e cor lilás), pronta para enviar no WhatsApp ou postar no status. Antes de enviar você vê a prévia da imagem; dá para compartilhar direto ou baixar no aparelho. Os botões Copiar, WhatsApp e Compartilhar em texto continuam iguais.','Ícone anterior de volta 🌸: o ícone do app voltou a ser o de antes, como você pediu — sai a flor lilás nova e volta o ícone anterior na tela inicial. No Android ele costuma trocar sozinho depois de atualizar; no iPhone, se o ícone novo continuar, é só apagar o atalho da tela inicial e adicionar de novo pelo Safari (Compartilhar › Adicionar à Tela de Início). Nada mais mudou: seus dados, agenda e configurações continuam iguais.'],
 101:['Ícone novo do app 🌸: o Meu Estúdio ganhou um ícone novo — a flor de lótus em tons de lilás, em 3D. Ele aparece na tela inicial do celular e quando o app é instalado. No iPhone, se o ícone antigo continuar, é só apagar o atalho da tela inicial e adicionar de novo pelo Safari (Compartilhar › Adicionar à Tela de Início) para o novo aparecer; no Android ele costuma trocar sozinho. Nada mais mudou: seus dados, agenda e configurações continuam iguais.'],
 100:['Horários livres no dia escolhido 🕐: agora, ao tocar em \"Horários livres\" na Agenda, o relatório já abre no dia que está selecionado no calendário — se você escolheu terça, ele já vem na terça, pronto para gerar e enviar. Se o dia selecionado for hoje, abre em \"Hoje\" como antes. Dentro do relatório você continua podendo trocar o período e o intervalo, e o caminho pela Gestão › Relatórios continua abrindo em \"Hoje\".'],
@@ -2383,7 +2384,22 @@ const livre=(t,e)=>{if(blk.some(b=>t<b[1]&&e>b[0]))return false;if(!profs.length
 const now=new Date(),today=ds(now),nowM=now.getHours()*60+now.getMinutes(),slots=[];if(d>=today)for(let t=tm(h.open);t+intv<=tm(h.close);t+=intv){if(d==today&&t<=nowM)continue;if(livre(t,t+intv))slots.push(t2s(t))}return{closed:0,slots}}
 function rhGen(){if(RH.per=='pers'){RH.a=($('#rh_a')||{}).value;RH.b=($('#rh_b')||{}).value;if(!RH.a||!RH.b)return toast('Informe as datas do período');if(RH.a>RH.b)return toast('A data inicial deve ser antes da final')}const[a,b]=rhRange();if((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5>92)return toast('Período muito longo (máximo de 3 meses)');const days=[];for(let d=new Date(a+'T12:00');ds(d)<=b;d=add(d,1)){const dd=ds(d),f=rhFree(dd,RH.int);days.push({d:dd,closed:f.closed,slots:f.slots})}RH.res={a,b,days};RH.view='liv';rhRender()}
 function rhText(){const r=RH.res;let s='Horários livres: '+(S.name||'Meu Estúdio');const w=r.days.filter(x=>x.slots.length);if(!w.length)return s+'\n\nNenhum horário livre no período.';w.forEach(x=>{s+='\n\n'+rhDayLabel(x.d)+'\n'+x.slots.join(' · ')});return s}
-function rhWa(){window.open('https://wa.me/?text='+encodeURIComponent(rhText()),'_blank')}
+/* v103 — botão WhatsApp envia a FOTO dos horários (pedido do Bruno): gera o
+   mesmo PNG do "Exportar imagem" e abre o compartilhamento nativo com o
+   arquivo (navigator.share + canShare), para escolher o WhatsApp e a
+   conversa — o wa.me só aceita texto, não foto. Sem suporte a compartilhar
+   arquivo, baixa a imagem para anexar no WhatsApp. A imagem vive só em
+   memória durante o envio e é descartada em seguida: nada em
+   localStorage/IndexedDB/nuvem/cache, sem histórico de imagens. */
+async function rhWa(){if(!RH||!RH.res)return;let fs=null;
+try{fs=await rhFilesFrom(await rhImgCv())}catch(e){return toast('Não consegui gerar a imagem')}
+try{
+ if(navigator.share&&navigator.canShare&&navigator.canShare({files:fs})){
+  try{await navigator.share({files:fs,title:'Horários disponíveis'});return}
+  catch(e){if(e&&e.name=='AbortError')return}}
+ for(let i=0;i<fs.length;i++){try{dlb(fs[i].name,new Uint8Array(await fs[i].arrayBuffer()),'image/png')}catch(e){return toast('Não consegui baixar a imagem')}if(i<fs.length-1)await new Promise(ok=>setTimeout(ok,450))}
+ toast('Este aparelho não envia a foto direto — imagem baixada, anexe no WhatsApp')
+}finally{fs=null}}
 async function rhShare(){const t=rhText();if(navigator.share){try{await navigator.share({title:'Horários livres',text:t});return}catch(e){if(e&&e.name=='AbortError')return}}cp(t,'Horários copiados')}
 /* v102 — Exportar horários livres como imagem (pedido do Bruno): PNG via
    canvas, 100% offline, no padrão visual do app (cor do estúdio S.color,
@@ -2392,8 +2408,15 @@ async function rhShare(){const t=rhText();if(navigator.share){try{await navigato
    Largura 1080 (celular/WhatsApp/status), altura conforme o conteúdo;
    período muito longo pagina em mais de uma imagem — nunca corta. Prévia
    em modal (om2, o relatório continua aberto embaixo) com Compartilhar
-   (navigator.share com arquivo, se der) ou Baixar (download do PNG). */
+   (navigator.share com arquivo, se der) ou Baixar (download do PNG).
+   v103: imagem gerada NUNCA é armazenada (pedido do Bruno, para não pesar):
+   só em memória (File/blob + object URL da prévia), descartada ao fechar a
+   prévia, compartilhar ou baixar — nada em localStorage/IndexedDB/Firestore/
+   cache do SW e sem histórico. A v102 já não gravava em disco, mas mantinha
+   a prévia (data URL + canvas) em memória após fechar; isso foi removido. */
 let RHIMG=null;
+function rhImgClear(){if(!RHIMG)return;try{(RHIMG.urls||[]).forEach(u=>{try{URL.revokeObjectURL(u)}catch(e){}})}catch(e){}RHIMG=null}
+async function rhFilesFrom(cvs){const out=[];try{for(let i=0;i<cvs.length;i++){const b=await new Promise(ok=>cvs[i].toBlob(ok,'image/png'));if(!b)throw 0;out.push(new File([b],'horarios-disponiveis'+(cvs.length>1?'-'+(i+1):'')+'.png',{type:'image/png'}))}return out}finally{cvs.forEach(c=>{try{c.width=c.height=0}catch(e){}})}}
 async function rhImgCv(){const r=RH.res,W=1080,PAD=64,CW=W-2*PAD,CX=W/2;
 const SANS="'Sora',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
 const PUR='#a78bfa',PRG=RG(PUR); /* lilás do estúdio, padrão do app (não segue a cor do aparelho) */
@@ -2448,17 +2471,16 @@ x.fillStyle=PMD;x.font='700 32px '+SANS;
 x.fillText('💅 '+nome+(ph?' · '+ph:'')+(pages.length>1?'  ·  '+(pi+1)+'/'+pages.length:''),CX,cy+52);
 x.fillStyle=GRAY;x.font='500 28px '+SANS;x.fillText('Garanta seu horário!',CX,cy+98);
 return cv})}
-async function rhImg(){if(!RH||!RH.res)return;let cvs;try{cvs=await rhImgCv()}catch(e){return toast('Não consegui gerar a imagem')}
-const urls=cvs.map(c=>c.toDataURL('image/png'));
-RHIMG={cvs,urls};
-om2(`<h3 style="margin-top:0">Imagem dos horários livres</h3><p class="mu" style="margin-top:-6px">${cvs.length>1?'São '+cvs.length+' imagens (período longo) — vão todas juntas ao compartilhar.':'Pronta para enviar no WhatsApp ou postar no status.'}</p>${urls.map(u=>`<img src="${u}" style="width:100%;border-radius:14px;border:1px solid var(--bd);margin-bottom:10px">`).join('')}<button class="btn" onclick="rhImgShare()">Compartilhar imagem</button><div style="height:8px"></div><button class="btn o" onclick="rhImgDl()">Baixar imagem</button><div style="height:8px"></div><button class="btn o" onclick="cm2()">Fechar</button>`)}
-async function rhImgFiles(){const out=[];for(let i=0;i<RHIMG.cvs.length;i++){const b=await new Promise(ok=>RHIMG.cvs[i].toBlob(ok,'image/png'));if(!b)throw 0;out.push(new File([b],'horarios-disponiveis'+(RHIMG.cvs.length>1?'-'+(i+1):'')+'.png',{type:'image/png'}))}return out}
-async function rhImgShare(){let fs;try{fs=await rhImgFiles()}catch(e){return toast('Não consegui gerar a imagem')}
-if(navigator.share&&navigator.canShare&&navigator.canShare({files:fs})){try{await navigator.share({files:fs,title:'Horários disponíveis'});return}catch(e){if(e&&e.name=='AbortError')return}}
+async function rhImg(){if(!RH||!RH.res)return;let fs;try{fs=await rhFilesFrom(await rhImgCv())}catch(e){return toast('Não consegui gerar a imagem')}
+const urls=fs.map(f=>URL.createObjectURL(f));
+om2(`<h3 style="margin-top:0">Imagem dos horários livres</h3><p class="mu" style="margin-top:-6px">${fs.length>1?'São '+fs.length+' imagens (período longo) — vão todas juntas ao compartilhar.':'Pronta para enviar no WhatsApp ou postar no status.'} A imagem não fica guardada no app.</p>${urls.map(u=>`<img src="${u}" style="width:100%;border-radius:14px;border:1px solid var(--bd);margin-bottom:10px">`).join('')}<button class="btn" onclick="rhImgShare()">Compartilhar imagem</button><div style="height:8px"></div><button class="btn o" onclick="rhImgDl()">Baixar imagem</button><div style="height:8px"></div><button class="btn o" onclick="cm2()">Fechar</button>`);
+RHIMG={files:fs,urls} /* só em memória, só com a prévia aberta; cm2/om2 descartam */}
+async function rhImgShare(){if(!RHIMG||!RHIMG.files)return toast('Não consegui gerar a imagem');const fs=RHIMG.files;
+if(navigator.share&&navigator.canShare&&navigator.canShare({files:fs})){try{await navigator.share({files:fs,title:'Horários disponíveis'});cm2();return}catch(e){if(e&&e.name=='AbortError')return}}
 rhImgDl()}
-async function rhImgDl(){let fs;try{fs=await rhImgFiles()}catch(e){return toast('Não consegui gerar a imagem')}
+async function rhImgDl(){if(!RHIMG||!RHIMG.files)return toast('Não consegui gerar a imagem');const fs=RHIMG.files;
 for(let i=0;i<fs.length;i++){try{dlb(fs[i].name,new Uint8Array(await fs[i].arrayBuffer()),'image/png')}catch(e){return toast('Não consegui baixar a imagem')}if(i<fs.length-1)await new Promise(ok=>setTimeout(ok,450))}
-toast(fs.length>1?'Imagens baixadas':'Imagem baixada')}
+cm2();toast(fs.length>1?'Imagens baixadas':'Imagem baixada')}
 function rhAgList(){RH.a=($('#rh_a2')||{}).value;RH.b=($('#rh_b2')||{}).value;if(!RH.a||!RH.b){toast('Informe as datas do período');return null}if(RH.a>RH.b){toast('A data inicial deve ser antes da final');return null}return allAp().filter(a=>a.d>=RH.a&&a.d<=RH.b).sort((x,y)=>(x.d+x.t)<(y.d+y.t)?-1:1)}
 function rhAgTela(){const L=rhAgList();if(!L)return;RH.ag=L;RH.view='ag';rhRender()}
 async function rhAgPdf(){const L=rhAgList();if(!L)return;let lg=null;if(S.logo){try{lg=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,256,256);x.drawImage(im,0,0,256,256);ok(cv.toDataURL('image/jpeg',.9))};im.onerror=no;im.src=S.logo})}catch(e){}}
@@ -2470,7 +2492,7 @@ else P.push({t:'Sem agendamentos no período.'});
 try{dlb('agendamentos-'+RH.a+'_'+RH.b+'.pdf',mkpdf(P,null,lg,{band:{h:84,c:TEAL,rule:{c:GOLD,lw:2}},logo:lg?{x:50,y:738,s:44}:null,footer:S.name||'Meu Estúdio'}),'application/pdf')}catch(e){toast('Não consegui gerar o PDF')}}
 function rhRender(){const chip=t=>`<span style="display:inline-block;background:var(--pr);color:var(--on);font-weight:700;padding:7px 12px;border-radius:9px;margin:0 6px 8px 0">${t}</span>`;
 const head=`<div class="row" style="align-items:center"><a class="lk" style="font-weight:700" onclick="cm()">Fechar</a><h3 style="margin:0;flex:1;text-align:center">Relatório de horários</h3><span style="width:44px"></span></div>`;
-if(RH.view=='liv'){const r=RH.res;om(head+`<div class="row" style="align-items:center;margin-top:10px"><a class="lk" style="font-weight:700" onclick="RH.view='form';rhRender()">‹ Voltar</a><h3 style="margin:0;flex:1;text-align:center">Horários livres</h3><span style="width:52px"></span></div><p class="mu" style="margin:10px 0 4px">Horários livres: <b style="color:var(--tx)">${E(S.name||'Meu Estúdio')}</b></p><div class="row" style="gap:8px;margin:8px 0 4px"><button class="btn o" style="flex:1;min-width:0;padding:13px 4px" onclick="cp(rhText(),'Horários copiados')">Copiar</button><button class="btn o" style="flex:1;min-width:0;padding:13px 4px" onclick="rhWa()">WhatsApp</button><button class="btn" style="flex:1.2;min-width:0;padding:13px 4px" onclick="rhShare()">Compartilhar</button></div><button class="btn" style="margin-top:8px" onclick="rhImg()">🖼️ Exportar imagem</button>${r.days.map(x=>`<div style="border-top:1px solid var(--bd);padding:12px 0 4px"><div style="text-align:center;font-weight:700;margin-bottom:10px">${rhDayLabel(x.d)}</div>${x.slots.length?`<div style="text-align:center">${x.slots.map(chip).join('')}</div>`:`<p class="mu" style="text-align:center;margin:0 0 8px">${x.closed?'Fechado neste dia':'Sem horários livres'}</p>`}</div>`).join('')}`);return}
+if(RH.view=='liv'){const r=RH.res;om(head+`<div class="row" style="align-items:center;margin-top:10px"><a class="lk" style="font-weight:700" onclick="RH.view='form';rhRender()">‹ Voltar</a><h3 style="margin:0;flex:1;text-align:center">Horários livres</h3><span style="width:52px"></span></div><p class="mu" style="margin:10px 0 4px">Horários livres: <b style="color:var(--tx)">${E(S.name||'Meu Estúdio')}</b></p><div class="row" style="gap:8px;margin:8px 0 4px"><button class="btn o" style="flex:1;min-width:0;padding:13px 4px" onclick="cp(rhText(),'Horários copiados')">Copiar</button><button class="btn o" style="flex:1;min-width:0;padding:13px 4px" onclick="rhWa()">WhatsApp</button><button class="btn" style="flex:1.2;min-width:0;padding:13px 4px" onclick="rhShare()">Compartilhar</button></div><button class="btn" style="margin-top:8px" onclick="rhImg()">🖼️ Exportar imagem</button><p class="mu" style="margin:8px 0 0;text-align:center">O botão WhatsApp envia a foto dos horários: escolha o WhatsApp e a conversa na tela que abrir.</p>${r.days.map(x=>`<div style="border-top:1px solid var(--bd);padding:12px 0 4px"><div style="text-align:center;font-weight:700;margin-bottom:10px">${rhDayLabel(x.d)}</div>${x.slots.length?`<div style="text-align:center">${x.slots.map(chip).join('')}</div>`:`<p class="mu" style="text-align:center;margin:0 0 8px">${x.closed?'Fechado neste dia':'Sem horários livres'}</p>`}</div>`).join('')}`);return}
 if(RH.view=='ag'){om(head+`<div class="row" style="align-items:center;margin-top:10px"><a class="lk" style="font-weight:700" onclick="RH.view='form';RH.tab='ag';rhRender()">‹ Voltar</a><h3 style="margin:0;flex:1;text-align:center">Agendamentos</h3><span style="width:52px"></span></div><p class="mu" style="margin:10px 0">${fm(RH.a)} a ${fm(RH.b)} · ${RH.ag.length} agendamento(s)</p><div class="cd">${RH.ag.map(x=>{const ob=RH.obs&&((S.cl.find(c=>c.id==x.c)||{}).ob||'');return`<div class="li" style="cursor:default"><div style="flex:1"><b>${E(cn(x.c))}</b><div class="mu">${fm(x.d)} às ${x.t} · ${E(ITS(x).map(j=>j.n).join(' + '))} · ${E(x.st)}</div>${ob?`<div class="mu">Observação: ${E(ob)}</div>`:''}</div><b class="mny">${x.ct?'Cortesia':money(x.p)}</b></div>`}).join('')||'<div class="mu">Sem agendamentos no período.</div>'}</div>`);return}
 const tabs=`<p class="mu" style="text-align:center;margin:14px 0 6px">Exportar relatório de:</p><div class="row" style="gap:0;border-bottom:2px solid var(--bd)">${[['liv','Horários livres'],['ag','Agendamentos']].map(x=>`<a onclick="RH.tab='${x[0]}';rhRender()" style="flex:1;text-align:center;padding:10px 4px;font-weight:700;cursor:pointer;color:${RH.tab==x[0]?'var(--prt)':'var(--mu)'};border-bottom:3px solid ${RH.tab==x[0]?'var(--pr)':'transparent'};margin-bottom:-2px">${x[1]}</a>`).join('')}</div>`;
 if(RH.tab=='liv'){const ex=[];for(let t=tm(S.hr.open),i=0;i<4&&t+RH.int<=tm(S.hr.close);t+=RH.int,i++)ex.push(t2s(t));
@@ -2798,8 +2820,8 @@ const ICN={ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',play:'<path d="M8 5.5v13l11-6
 const AB=(l,fn,ic,k)=>`<button class="ab ${k||''}" onclick="${fn}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICN[ic]}</svg>${l}</button>`;
 function DI(id,v,o){o=o||{};return`<input type="hidden" id="${id}" value="${E(v||'')}"><button type="button" class="dinp" id="${id}_b" data-o="${E(JSON.stringify(o))}" onclick="dpk('${id}')"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICN.cal}</svg><span>${v?fm(v):'Selecionar data'}</span></button>`}
 let DP=null;
-function om2(h){let e=$('#m2');if(!e){e=document.createElement('div');e.id='m2';e.onclick=ev=>{if(ev.target==e)cm2()};document.body.appendChild(e)}const _s=e.className=='on'?((e.querySelector('.sh')||{}).scrollTop||0):0;e.innerHTML='<div class="sh">'+h+'</div>';e.className='on';const _n=e.querySelector('.sh');if(_n&&_s)_n.scrollTop=_s}
-function cm2(){const e=$('#m2');if(e){if(e._pkAdj&&window.visualViewport){window.visualViewport.removeEventListener('resize',e._pkAdj);window.visualViewport.removeEventListener('scroll',e._pkAdj);e._pkAdj=null}e.style.height='';e.style.top='';e.className=''}if(UPD_PEND)setTimeout(()=>{try{updTryShow()}catch(e){}},350)} /* v83 */
+function om2(h){try{rhImgClear()}catch(e){} /* v103: trocar o conteúdo do m2 descarta a prévia da imagem (só memória) */let e=$('#m2');if(!e){e=document.createElement('div');e.id='m2';e.onclick=ev=>{if(ev.target==e)cm2()};document.body.appendChild(e)}const _s=e.className=='on'?((e.querySelector('.sh')||{}).scrollTop||0):0;e.innerHTML='<div class="sh">'+h+'</div>';e.className='on';const _n=e.querySelector('.sh');if(_n&&_s)_n.scrollTop=_s}
+function cm2(){try{rhImgClear()}catch(e){} /* v103: fechar descarta a imagem gerada da memória */const e=$('#m2');if(e){if(e._pkAdj&&window.visualViewport){window.visualViewport.removeEventListener('resize',e._pkAdj);window.visualViewport.removeEventListener('scroll',e._pkAdj);e._pkAdj=null}e.style.height='';e.style.top='';e.className=''}if(UPD_PEND)setTimeout(()=>{try{updTryShow()}catch(e){}},350)} /* v83 */
 function dpk(id){const b=$('#'+id+'_b'),o=JSON.parse(b.dataset.o||'{}'),v=$('#'+id).value||ds(new Date()),d=new Date(v+'T12:00');DP={id,o,y:d.getFullYear(),m:d.getMonth(),vw:'d',pg:0};dpr()}
 function dpm(n){const d=new Date(DP.y,DP.m+n,1);DP.y=d.getFullYear();DP.m=d.getMonth();dpr()}
 /* v99: deslizar o seletor de data para o lado troca o mês (Gestão/Relatórios,

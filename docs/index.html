@@ -776,10 +776,52 @@ html[data-natal="1"] #app .fab::before{content:"";position:absolute;top:-8px;lef
    botão + separado em círculo de vidro ao lado; no Natal, luzinhas na
    barra e + como bola vermelha). O CSS da Glass já estava no arquivo
    (v74+); bastou remover a camada do menu pequeno que o cobria. */
+
+/* v113 — menu Glass MENOR a pedido do Bruno ("A versão do Glass pode
+   voltar deixa menor tbm no estilo do atual, e o botão + no canto"):
+   a Liquid Glass da v112 no tamanho compacto do menu pequeno das
+   v108–v111 (pílula de 56px), mas de vidro, com ícones+nomes e a bola
+   de vidro que desliza/deforma ao arrastar; o + sai do tamanho de 70px
+   e fica no canto direito, separado da pílula, em círculo de vidro de
+   56px (vão de 10px entre pílula e +). Ícone 20px e nome 10px cabem
+   sem cortar em 390px e 360px (item ~62px no 360). Padding de 6px da
+   pílula mantido: a geometria da bola no JS (lgX/lgPaint) conta com
+   ele. Natal: luzinhas na barra menor e + bola vermelha com tampinha
+   proporcional. Safe-area iPhone (--nbb, v92), rodapé acima do menu
+   (respiro menor acompanhando a barra), ordem salva e sidebar
+   tablet/PC intactos. Barra em cima acompanha o mesmo tamanho. */
+@media (max-width:767px),(max-width:1023px) and (max-height:599px){
+#app[data-np=bottom] nav.lg{height:56px;right:calc(80px + env(safe-area-inset-right,0px));padding:6px;border-radius:28px}
+#app[data-np=bottom] nav.lg a{padding:3px 1px;border-radius:22px;font-size:10px;gap:1px;line-height:1.15}
+#app[data-np=bottom] nav.lg a span svg{width:20px;height:20px}
+#app[data-np=bottom] nav.lg .lgbola,#app[data-np=bottom] nav.lg .lgtrail{border-radius:22px}
+#app[data-np=bottom] nav.lg .lgbola::after{top:4px;height:12px}
+#app[data-np=bottom] .fab{width:56px;height:56px;font-size:28px;right:calc(14px + env(safe-area-inset-right,0px));bottom:var(--nbb)}
+#app[data-np=bottom] .fab::after{top:6px;height:14px}
+#app[data-np=bottom] main{padding-bottom:calc(66px + var(--nbb))}
+#app[data-np=top] nav.lg{height:56px;right:calc(80px + env(safe-area-inset-right,0px));padding:6px;border-radius:28px}
+#app[data-np=top] nav.lg a{padding:3px 1px;border-radius:22px;font-size:10px;gap:1px;line-height:1.15}
+#app[data-np=top] nav.lg a span svg{width:20px;height:20px}
+#app[data-np=top] nav.lg .lgbola,#app[data-np=top] nav.lg .lgtrail{border-radius:22px}
+#app[data-np=top] main{padding-top:82px}
+#app[data-np=top] .fab{width:56px;height:56px;font-size:28px}
+#t{bottom:calc(76px + var(--nbb))}
+html[data-natal="1"] #app[data-np=bottom] nav.lg .ntlights,html[data-natal="1"] #app[data-np=top] nav.lg .ntlights{top:-9px;left:16px;right:16px}
+html[data-natal="1"] #app .fab::before{top:-7px;width:18px;height:8px}
+}
+/* celular deitado: Glass ainda um pouco menor para sobrar tela */
+@media (max-width:1023px) and (orientation:landscape) and (max-height:540px){
+#app[data-np=bottom] nav.lg{height:52px;right:calc(74px + env(safe-area-inset-right,0px))}
+#app[data-np=bottom] nav.lg a{padding:2px 1px}
+#app[data-np=bottom] nav.lg a span svg{width:19px;height:19px}
+#app[data-np=bottom] .fab{width:52px!important;height:52px!important;font-size:26px!important;right:calc(14px + env(safe-area-inset-right,0px))!important;bottom:var(--nbb)!important}
+#app[data-np=bottom] main{padding-bottom:calc(62px + var(--nbb))}
+#app[data-np=top] nav.lg{height:52px}
+}
 </style></head><body><div id="app"></div><div id="m" onclick="if(event.target==this)updOut()"></div><div id="t"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=112;
+const APP_V=113;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const money=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -1870,6 +1912,7 @@ function lookInit(){let v=null;try{v=JSON.parse(localStorage.getItem(LOOK_KEY)||
   else lookSave(); /* migração v66→v67: o visual atual deste aparelho vira o local dele */}
 /* Novidades por versão (aviso de atualização, 1 vez por versão, por aparelho) */
 const NOVIDADES={
+ 113:['Menu de vidro menor ✨: a barra de vidro de baixo ficou menor, no tamanho compacto do menu pequeno — pílula de vidro mais baixinha com os ícones e os nomes (Início, Clientes, Agenda e Gestão, na ordem que você deixou) e a bolinha de vidro marcando a tela aberta. Dá para tocar num item ou arrastar a bolinha de vidro para o lado para trocar de tela, como sempre. O botão + fica no canto, separado da barra, em círculo de vidro proporcional ao menu menor: toque para novo agendamento e segure para abrir a lista de espera e o bloqueio. No Clima de Natal, as luzinhas ficam na barra e o + vira a bolinha vermelha de árvore com tampinha. Todo o resto continua igual: semana começando no domingo, sem Noel passando, e no computador e no tablet o menu lateral segue como sempre.'],
  112:['Menu de vidro de volta ✨: a barra de baixo voltou a ser a de vidro, como era antes — pílula flutuante com os ícones e os nomes (Início, Clientes, Agenda e Gestão, na ordem que você deixou) e a bolinha de vidro marcando a tela aberta. Dá para tocar num item ou arrastar a bolinha de vidro para o lado para trocar de tela. O botão + voltou a ser o círculo separado ao lado da barra: toque para novo agendamento e segure para abrir a lista de espera e o bloqueio, como sempre. No Clima de Natal, as luzinhas ficam na barra e o + vira a bolinha vermelha de árvore. Todo o resto continua igual: semana começando no domingo, sem Noel passando, e no computador e no tablet o menu lateral segue como sempre.'],
  111:['Noel e trenó não passam mais 🎄: o Papai Noel não atravessa mais o topo da tela no Clima de Natal. Todo o resto do Natal continua igual: luzinhas, neve caindo, selo de contagem para o Natal, guirlanda com gorrinho na logo e o menu com luzinhas e a bolinha vermelha no centro.'],
  110:['Semana começando no domingo 📅: agora o primeiro dia da semana no app é o domingo, como no calendário de parede. Na Agenda, a fileirinha de dias e a vista Semana mostram de domingo a sábado; o calendário do mês e a folhinha de escolher data já eram assim e continuam iguais. No Relatório de horários livres, “Esta semana” vai até o sábado e “Próxima semana” vai de domingo a sábado. Nada muda nos agendamentos, no expediente nem nos dias de funcionamento — é só a ordem dos dias na tela.'],
@@ -2150,7 +2193,7 @@ function lgPaint(clientX,vx){const nav=lgNav();if(!nav)return;const bola=nav.que
   const u=(cN>c0)?(cx-c0)/(w+gap):0,frac=u-Math.floor(u),between=Math.sin(Math.PI*Math.max(0,Math.min(1,frac)));
   const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const sx=rm?1:1+0.2*between+Math.min(0.18,Math.abs(vx||0)/3000),sy=rm?1:1-0.1*between-Math.min(0.08,Math.abs(vx||0)/6000);
-  bola.style.transition='none';bola.style.borderRadius=(!rm&&vx>60)?'40% 60% 60% 40% / 56% 56% 44% 44%':(!rm&&vx<-60)?'60% 40% 40% 60% / 56% 56% 44% 44%':'30px';
+  bola.style.transition='none';bola.style.borderRadius=(!rm&&vx>60)?'40% 60% 60% 40% / 56% 56% 44% 44%':(!rm&&vx<-60)?'60% 40% 40% 60% / 56% 56% 44% 44%':'22px';
   bola.style.transform='translateX('+(cx-w/2-6)+'px) scale('+sx.toFixed(3)+','+sy.toFixed(3)+')';
   const ni=lgNear(nav,clientX);its.forEach((a,i)=>a.classList.toggle('lgnear',i===ni));
   if(trail&&LGD){const sc=its[Math.max(0,LGD.ai0)]?its[Math.max(0,LGD.ai0)].offsetLeft+w/2:cx;const lo=Math.min(sc,cx),hi=Math.max(sc,cx);
@@ -2173,7 +2216,7 @@ function lgEnd(cancel){document.removeEventListener('pointermove',lgMove);docume
   if(!cancel&&ni>=0&&ni!==lgAi(nav)&&its[ni]){LG_FROM=-1;go(its[ni].dataset.tab)}
   const nav2=lgNav();if(!nav2)return;const bola=nav2.querySelector('.lgbola'),trail=nav2.querySelector('.lgtrail'),ai=lgAi(nav2);
   lgItems(nav2).forEach(a=>a.classList.remove('lgnear'));if(trail)trail.style.opacity='0';
-  if(bola&&ai>=0){bola.style.transition='transform .52s cubic-bezier(.3,1.55,.45,1),border-radius .3s ease';bola.style.borderRadius='30px';bola.style.transform='translateX('+lgX(nav2,ai)+'px)'}}
+  if(bola&&ai>=0){bola.style.transition='transform .52s cubic-bezier(.3,1.55,.45,1),border-radius .3s ease';bola.style.borderRadius='22px';bola.style.transform='translateX('+lgX(nav2,ai)+'px)'}}
 function lgUp(e){if(!LGD||e.pointerId!==LGD.id)return;lgEnd(false)}
 function lgCancel(e){if(!LGD||e.pointerId!==LGD.id)return;lgEnd(true)}
 addEventListener('resize',()=>{if(!LGD)lgMount()});

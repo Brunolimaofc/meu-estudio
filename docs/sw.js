@@ -1,4 +1,5 @@
 /* Meu Estúdio — service worker.
+   v108: menu pequeno estilo Instagram no celular (prévia aprovada pelo Bruno): pílula escura flutuante de 56px só com ícones (Agenda, Início, Clientes, Gestão na ordem padrão nova; ordem já salva respeitada), ativo em cápsula lilás, + integrado no final direito em destaque roxo; sai a Liquid Glass de baixo (nomes, bola de vidro ao arrastar e + separado de 70px). Toque troca de tela, segurar o + abre lista de espera/bloqueio como antes, iPhone encostado embaixo (safe-area v92), rodapé de versão acima do menu, aria-label nos ícones. Barra em cima e sidebar de tablet/PC intactas. Clima de Natal no menu novo: luzinhas na borda superior e + como bola vermelha com tampinha dourada. Cache meu-estudio-v108.
    v107: renomeia "Serviços mais vendidos" para "Procedimentos mais feitos" (Relatórios, PDF e texto explicativo) e "Serviços mais agendados hoje" para "Procedimentos mais agendados hoje" (Início); cadastro de Serviços intacto; cache meu-estudio-v107.
    v106: card expandido da Agenda compacto (prévia aprovada pelo Bruno): card aberto com padding menor, avatar 44→36px, serviço/status juntos e selos Resta+Sinal na mesma linha; ações em grade de 3 colunas TODAS visíveis (1ª linha Iniciar/Confirmar/Concluir + Receber restante largo; Editar·Remarcar·Avisar e Duplicar·Detalhes·Falta em 3 colunas; rótulos longos de reenviar/Comprovante largos p/ não cortar); Cancelar (e Excluir em Falta/Cancelado) como link vermelho discreto no canto inferior direito. Card fechado e demais telas intactos; mesmas 9 ações/estados (cortesia, sinal, falta, cancelado, concluído, em andamento, avisado/reenviar, receber com acréscimo); cache meu-estudio-v106.
    v105: horários livres com um cabeçalho só (‹ Voltar · Horários livres · Fechar), botões principais Copiar texto e WhatsApp (foto) e secundários como links Compartilhar texto · Ver / baixar imagem (4 capacidades mantidas, mesmo rhCopy/rhWa/rhShare/rhImg); Financeiro sem os cartões que repetiam Recebido/A receber já mostrados no CAIXA DO MÊS (nenhum número perdido, ações sobem); cache meu-estudio-v105.
@@ -33,7 +34,7 @@
    que falhe não derruba o cache inteiro); respostas de erro nunca entram no
    cache; as fontes do Google são guardadas em cache próprio para abrir igual
    offline. A página de apresentação continua com fallback próprio. */
-const APP_V = 107;
+const APP_V = 108;
 const CACHE = 'meu-estudio-v' + APP_V;
 const FONT_CACHE = 'meu-estudio-fontes-v1'; /* sobrevive às trocas de versão */
 const CORE = ['./', './index.html', './apresentacao.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];

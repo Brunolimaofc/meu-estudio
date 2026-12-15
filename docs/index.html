@@ -787,10 +787,45 @@ html[data-natal="1"] #app .fab::before{content:"";position:absolute;top:-8px;lef
 #t{bottom:calc(80px + var(--nbb))}
 }
 #app>.appver{padding-bottom:max(12px,calc(var(--sab) - 8px))}
+
+/* v108 — menu pequeno estilo Instagram no celular (prévia aprovada pelo
+   Bruno): pílula escura flutuante de 56px só com ícones, ativo em cápsula
+   lilás e o + integrado no final direito em destaque roxo. Substitui a
+   Liquid Glass (nomes + bola de vidro ao arrastar + + separado) só no
+   celular com barra embaixo; barra em cima e sidebar de tablet/PC ficam
+   como estavam. Toque troca de tela (aria-label mantém o nome de cada
+   ícone); segurar o + segue abrindo lista de espera/bloqueio. No Clima
+   de Natal, luzinhas na borda superior da pílula e o + como bola
+   vermelha de árvore com tampinha dourada. */
+@media (max-width:767px),(max-width:1023px) and (max-height:599px){
+#app[data-np=bottom] nav.lg{left:calc(14px + env(safe-area-inset-left,0px));right:calc(14px + env(safe-area-inset-right,0px));bottom:var(--nbb);height:56px;padding:6px 58px 6px 6px;gap:2px;border-radius:28px;touch-action:auto;background:linear-gradient(180deg,#251d36,#17121f);-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid rgba(255,255,255,.14);box-shadow:0 16px 36px rgba(20,12,40,.38),inset 0 1px 0 rgba(255,255,255,.16)}
+:root[data-theme="dark"] #app[data-np=bottom] nav.lg{background:linear-gradient(180deg,#251d36,#17121f);border-color:rgba(255,255,255,.16);box-shadow:0 16px 36px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.16)}
+#app[data-np=bottom] nav.lg::before,#app[data-np=bottom] nav.lg::after{display:none}
+#app[data-np=bottom] nav.lg .lgbola,#app[data-np=bottom] nav.lg .lgtrail{display:none}
+#app[data-np=bottom] nav.lg a{height:44px;padding:0;border-radius:22px;font-size:0;color:rgba(255,255,255,.72)}
+#app[data-np=bottom] nav.lg a span svg{width:24px;height:24px}
+#app[data-np=bottom] nav.lg a.on{color:#fff;background:color-mix(in srgb,var(--pr) 42%,#2a1f42);box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+:root[data-theme="dark"] #app[data-np=bottom] nav.lg a{color:rgba(255,255,255,.72)}
+:root[data-theme="dark"] #app[data-np=bottom] nav.lg a.on{color:#fff;background:color-mix(in srgb,var(--pr) 42%,#2a1f42);box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+#app[data-np=bottom] .fab{padding:0;line-height:1;right:calc(20px + env(safe-area-inset-right,0px))!important;bottom:calc(var(--nbb) + 6px)!important;width:44px!important;height:44px!important;font-size:26px!important;background:linear-gradient(150deg,color-mix(in srgb,var(--pr) 78%,#fff),var(--pr) 55%,color-mix(in srgb,var(--pr) 72%,#000));-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid rgba(255,255,255,.28);box-shadow:0 8px 20px color-mix(in srgb,var(--pr) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.45)}
+#app[data-np=bottom] .fab::after{display:none}
+#app[data-np=bottom] .fab:focus-visible{outline:3px solid var(--pr);outline-offset:2px}
+#app[data-np=bottom] main{padding-bottom:calc(76px + var(--nbb))}
+html[data-natal="1"] #app[data-np=bottom] nav.lg{border-color:rgba(212,160,23,.65)}
+html[data-natal="1"] #app[data-np=bottom] nav.lg .ntlights{top:-9px;left:16px;right:16px}
+html[data-natal="1"] #app[data-np=bottom] .fab{background:radial-gradient(circle at 32% 26%,#fca5a5,#dc2626 55%,#991b1b);border:2px solid #d4a017;color:#fff;box-shadow:0 8px 20px rgba(185,28,28,.45),inset 0 -6px 12px rgba(0,0,0,.22)}
+html[data-natal="1"] #app[data-np=bottom] .fab::before{top:-9px;width:18px;height:8px}
+}
+@media (max-width:1023px) and (orientation:landscape) and (max-height:540px){
+#app[data-np=bottom] nav.lg{height:52px;padding:6px 54px 6px 6px;border-radius:26px}
+#app[data-np=bottom] nav.lg a{height:40px;border-radius:20px}
+#app[data-np=bottom] .fab{width:40px!important;height:40px!important;font-size:24px!important}
+#app[data-np=bottom] main{padding-bottom:calc(70px + var(--nbb))}
+}
 </style></head><body><div id="app"></div><div id="m" onclick="if(event.target==this)updOut()"></div><div id="t"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=107;
+const APP_V=108;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const money=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -1916,6 +1951,7 @@ function lookInit(){let v=null;try{v=JSON.parse(localStorage.getItem(LOOK_KEY)||
   else lookSave(); /* migração v66→v67: o visual atual deste aparelho vira o local dele */}
 /* Novidades por versão (aviso de atualização, 1 vez por versão, por aparelho) */
 const NOVIDADES={
+ 108:['Menu novo embaixo 📱: a barra ficou pequena, só com os ícones (Agenda, Início, Clientes e Gestão) e o botão + no final dela, em destaque roxo. Toque num ícone para trocar de tela; segurar o + continua abrindo a lista de espera e o bloqueio. No Clima de Natal, as luzinhas ficam na borda do menu e o + vira bolinha de árvore. No computador e no tablet, o menu lateral continua como sempre.'],
  107:['Procedimentos mais feitos 💅: nos Relatórios, a seção que mostra o que mais foi feito no período trocou de nome — agora é “Procedimentos mais feitos”, na tela e no PDF exportado.'],
  106:['Cartão da Agenda mais compacto 🗓️: ao tocar num atendimento da Agenda para abrir, o cartão agora ocupa bem menos espaço — foto menor, serviço e selos juntinhos (Resta e Sinal na mesma linha) e os botões organizados em grade, todos visíveis de uma vez: Iniciar e Receber restante lado a lado na primeira linha, e Editar, Remarcar, Avisar, Duplicar, Detalhes e Falta embaixo, em três colunas. O Cancelar virou um link vermelho discreto no canto de baixo, longe do toque rápido, para não cancelar sem querer. Nenhum botão sumiu e nada mudou nos valores: é o mesmo cartão, só mais curto — dá para ver mais atendimentos na tela sem rolar tanto.'],
  105:['Horários livres mais direto 🕐: ao gerar os horários livres, agora é um cabeçalho só e dois botões na frente — “Copiar texto” e “WhatsApp (foto)” (escolha o WhatsApp e a conversa na tela que abrir). “Compartilhar texto” e “Ver / baixar imagem” continuam ali, como links logo abaixo. Nada foi retirado: dá para copiar, mandar a foto no WhatsApp, compartilhar o texto e ver ou baixar a imagem, como antes — só ficou mais rápido de achar.','Financeiro sem número repetido 💰: saíram os dois cartões que repetiam “Recebido no mês” e “A receber” logo abaixo do Caixa do mês, onde esses valores já aparecem. Nenhum número sumiu: o Caixa do mês, o recebido por forma de pagamento, as contas a receber e as movimentações continuam iguais — só subiram na tela.'],
@@ -2114,7 +2150,7 @@ function posWatch(mm){if(!mm)return;const _t=S.tab;mm.addEventListener('scroll',
 function posFlush(){const m=$('main');if(m)posSave(m.scrollTop||0)}
 window.__back=()=>{const m2=$('#m2');if(m2&&m2.className=='on'){cm2();return true}if($('#m').className=='on'){updOut();return true}if(S.lock&&LK&&S.ob>=5)return false;if(S.ob<5){if(S.ob==-1){S.ob=0;R();return true}if(S.ob>0){S.ob--;R();return true}return false}if(S.cx&&S.tab=='ag'){S.cx=0;R();return true}if(NB.length){S.tab=NB.pop();R();return true}if(S.tab!='ag'){S.tab='ag';S.day=ds(new Date());S.cx=0;R();return true}return false};
 if(!window.Android){try{history.pushState({a:1},'');addEventListener('popstate',()=>{if(window.__back())history.pushState({a:1},'')})}catch(e){}}
-function DN(){return{pos:'bottom',order:['in','cl','ag','ge'],hide:[],lb:true}}
+function DN(){return{pos:'bottom',order:['ag','in','cl','ge'],hide:[],lb:true}} /* v108: ordem da prévia aprovada (Agenda, Início, Clientes, Gestão) p/ quem ainda não ordenou; ordem já salva é respeitada */
 const NVL=a=>S.nav.order.map(id=>a.find(x=>x[0]==id)).filter(x=>x&&(x[0]=='ge'||!S.nav.hide.includes(x[0])));
 let LK=!!S.lock,LP='',LS=null,AW=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){AW=Date.now();posFlush();abk();sal();svFlush(1)}else{TD=ds(new Date());SY();chk();procActs();if(S.tab=='cf'&&window.Android)R()}if(!document.hidden&&S.lock&&S.ob>=5&&Date.now()-AW>30000){LK=true;R()}});addEventListener('pagehide',()=>{try{posFlush()}catch(e){}});
@@ -2196,7 +2232,7 @@ function lgPaint(clientX,vx){const nav=lgNav();if(!nav)return;const bola=nav.que
   const ni=lgNear(nav,clientX);its.forEach((a,i)=>a.classList.toggle('lgnear',i===ni));
   if(trail&&LGD){const sc=its[Math.max(0,LGD.ai0)]?its[Math.max(0,LGD.ai0)].offsetLeft+w/2:cx;const lo=Math.min(sc,cx),hi=Math.max(sc,cx);
     trail.style.left=lo+'px';trail.style.width=Math.max(0,hi-lo)+'px';trail.style.opacity=hi-lo>14?'1':'0'}}
-function lgDown(e){if(!e.isPrimary||e.button>0)return;if(!matchMedia(LG_MQ).matches)return;const nav=e.currentTarget;if(!nav||!nav.classList.contains('lg'))return;
+function lgDown(e){if(!e.isPrimary||e.button>0)return;if(document.getElementById('app').dataset.np=='bottom')return; /* v108: menu pequeno de baixo é só toque, sem arrastar a bola */if(!matchMedia(LG_MQ).matches)return;const nav=e.currentTarget;if(!nav||!nav.classList.contains('lg'))return;
   LG_DOWN_AT=Date.now();LGD={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,vx:0,t:performance.now(),drag:false,ai0:lgAi(nav)};
   document.addEventListener('pointermove',lgMove,{passive:false});
   document.addEventListener('pointerup',lgUp);document.addEventListener('pointercancel',lgCancel)}

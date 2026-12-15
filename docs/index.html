@@ -910,10 +910,36 @@ html[data-natal="1"] #app.hdmin .subtop::before{content:"";position:absolute;top
 .ac{content-visibility:auto;contain-intrinsic-size:auto 100px}
 .clrow{content-visibility:auto;contain-intrinsic-size:auto 112px}
 .atrow{content-visibility:auto;contain-intrinsic-size:auto 107px}
+/* v120 — título sem travar ao voltar ao topo (Bruno: "quando eu abaixo
+   ele meio que vem travando"). Causa medida: ao expandir, o título cresce
+   ~51px (com Natal; ~24px sem) e a "âncora de rolagem" do navegador
+   empurrava a rolagem de volta para compensar, cruzando o limiar de
+   compactar — o título expandia, recompactava e expandia de novo (3
+   trocas em vez de 1) lutando contra o dedo. Correção, sem mudar nada do
+   visual final nem dos limiares 40/16: (1) main sem âncora de rolagem
+   (overflow-anchor:none) — quem manda na posição é o dedo/inércia, o
+   conteúdo desce suave com o título crescendo; (2) título e tira de dias
+   em camada própria da GPU (translateZ(0)) p/ a sombra/gradiente/blur
+   não repintarem junto com o conteúdo a cada quadro; (3) transição um
+   pouco mais longa e macia (0,32s, curva suave nos dois sentidos) em
+   vez de 0,28s ease, que tinha um arranque rápido. A trava no hdSync
+   (JS) impede qualquer re-troca em 400ms, por segurança. */
+main{overflow-anchor:none}
+#app .top,.subtop{transform:translateZ(0);will-change:transform}
+#app[data-tab="ag"] #cal.calw{transform:translateZ(0)}
+#app .top{transition:padding .32s cubic-bezier(.4,0,.2,1),border-radius .32s cubic-bezier(.4,0,.2,1)}
+#app .top .pt{transition:font-size .32s cubic-bezier(.4,0,.2,1)}
+#app .top .mu{transition:font-size .32s cubic-bezier(.4,0,.2,1)}
+#app .top .ntgreet{transition:opacity .22s ease,max-height .32s cubic-bezier(.4,0,.2,1),margin .32s cubic-bezier(.4,0,.2,1)}
+#app .top .logo,#app .top .bell{transition:width .32s cubic-bezier(.4,0,.2,1),height .32s cubic-bezier(.4,0,.2,1)}
+.subtop{transition:padding .32s cubic-bezier(.4,0,.2,1),border-radius .32s cubic-bezier(.4,0,.2,1)}
+.subtop .lk{transition:font-size .32s cubic-bezier(.4,0,.2,1)}
+.subtop h1{transition:font-size .32s cubic-bezier(.4,0,.2,1),margin .32s cubic-bezier(.4,0,.2,1)}
+@media(prefers-reduced-motion:reduce){#app .top,#app .top .pt,#app .top .mu,#app .top .ntgreet,#app .top .logo,#app .top .bell,.subtop,.subtop .lk,.subtop h1{transition:none}}
 </style></head><body><div id="app"></div><div id="m" onclick="if(event.target==this)updOut()"></div><div id="t"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=119;
+const APP_V=120;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const _MNF=new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});const money=v=>'R$ '+_MNF.format(v); /* v119: formatador criado 1 vez (era criado a cada valor na tela) */
@@ -2026,6 +2052,7 @@ function lookInit(){let v=null;try{v=JSON.parse(localStorage.getItem(LOOK_KEY)||
   else lookSave(); /* migração v66→v67: o visual atual deste aparelho vira o local dele */}
 /* Novidades por versão (aviso de atualização, 1 vez por versão, por aparelho) */
 const NOVIDADES={
+ 120:['Título sem travar ao voltar ao topo 📱: corrigimos aquele travamento que dava quando você rolava a tela de volta para cima e o título de cima voltava ao tamanho grande — ele ficava meio pulando, como se estivesse lutando com o dedo. Agora ele abre de volta bem suave, de uma vez só, em todas as telas. Na Agenda, a fileirinha de dias da semana continua fixa logo abaixo do título, como sempre, e nada mais mudou: mesmo visual, mesmos botões e mesmos valores.'],
  119:['App mais rápido e leve ⚡: fizemos uma revisão completa de desempenho para o app abrir e trocar de tela bem mais rápido, principalmente em celular mais fraco ou com muitos clientes e atendimentos guardados. A rolagem ficou mais fluida, a neve do Clima de Natal gasta menos bateria e nada foi tirado: todas as telas, botões, valores e o visual continuam exatamente como estavam — só que sem travar.'],
  118:['Atendimento aberto mais fácil de ler 💜: ao tocar num atendimento da Agenda, ele abre com tudo num lugar só — nome e horário em cima, valor e situação do lado, o procedimento logo abaixo e uma faixinha mostrando se já está pago ou quanto falta receber (com o sinal). Os botões ficam em duas colunas, todos à vista: Comprovante, Remarcar, Duplicar e Detalhes, e o Receber restante bem grande quando falta algum valor. Nada foi tirado, só ficou mais organizado.'],
  117:['Título menor ao rolar em todas as telas 📱: agora não é só na Agenda — ao rolar o Início, Clientes, Gestão, Financeiro, Relatórios, Estoque, Equipe, Campanhas, Atenção e Configurações, o título de cima diminui e fica fixo no topo, sobrando mais espaço para o conteúdo. Nas telas de dentro da Gestão, o botão de voltar e o título também ficam fixos e menores. Voltando ao topo, tudo volta ao tamanho normal.'],
@@ -2231,7 +2258,7 @@ let RT='',NB=[],SCROLL={};
 const POS_KEY='zv3pos.v1',POS_TABS=['in','cl','ag','ge','cf','fi','es','eq','rl','cp','at'];
 let _posDone=false,_posT=null;
 function posSave(y,t){try{localStorage.setItem(POS_KEY,JSON.stringify({tab:t||S.tab,y:y||0,ts:Date.now()}))}catch(e){}}
-function hdSync(mm,y){const A=$('#app');if(!A)return;if(y==null)y=mm?mm.scrollTop||0:0;const min=y>40;if(min&&!A.classList.contains('hdmin')){A.classList.add('hdmin');if(S.tab=='ag')A.classList.add('agmin')}else if(y<16&&A.classList.contains('hdmin')){A.classList.remove('hdmin');A.classList.remove('agmin')}} /* v117: título compacto em todas as telas; .agmin (tira de dias fixa) só na Agenda, v116; v119: só mexe nas classes quando o estado muda */
+let _hdT=0,_hdMin=null;function hdSync(mm,y){const A=$('#app');if(!A)return;if(y==null)y=mm?mm.scrollTop||0:0;const min=y>40,now=performance.now();if(min&&!A.classList.contains('hdmin')){if(_hdMin===false&&now-_hdT<400&&y<=90)return; /* v120: acabou de expandir — não recompacta por empurrão da âncora/ajuste de altura (rolagem de verdade p/ baixo passa de 90 e compacta normal) */A.classList.add('hdmin');if(S.tab=='ag')A.classList.add('agmin');_hdT=now;_hdMin=true}else if(y<16&&A.classList.contains('hdmin')){if(_hdMin===true&&now-_hdT<400&&y>0)return; /* v120: acabou de compactar — só expande de novo na hora se chegou mesmo no topo (y=0) */A.classList.remove('hdmin');A.classList.remove('agmin');_hdT=now;_hdMin=false}} /* v117: título compacto em todas as telas; .agmin (tira de dias fixa) só na Agenda, v116; v119: só mexe nas classes quando o estado muda; v120: trava de 400ms contra oscilação expande/recompacta ao voltar ao topo */
 function posWatch(mm){if(!mm)return;const _t=S.tab;hdSync(mm);let _tick=false;mm.addEventListener('scroll',()=>{if(_tick)return;_tick=true;requestAnimationFrame(()=>{_tick=false;const y=mm.scrollTop||0;hdSync(mm,y);clearTimeout(_posT);_posT=setTimeout(()=>posSave(y,_t),400)})},{passive:true})} /* v119: rolagem agrupada por quadro (era 1x por evento, até 120/s) */
 function posFlush(){const m=$('main');if(m)posSave(m.scrollTop||0)}
 window.__back=()=>{const m2=$('#m2');if(m2&&m2.className=='on'){cm2();return true}if($('#m').className=='on'){updOut();return true}if(S.lock&&LK&&S.ob>=5)return false;if(S.ob<5){if(S.ob==-1){S.ob=0;R();return true}if(S.ob>0){S.ob--;R();return true}return false}if(S.cx&&S.tab=='ag'){S.cx=0;R();return true}if(NB.length){S.tab=NB.pop();R();return true}if(S.tab!='ag'){S.tab='ag';S.day=ds(new Date());S.cx=0;R();return true}return false};

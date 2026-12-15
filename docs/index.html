@@ -770,69 +770,16 @@ html[data-natal="1"] #app .fab::before{content:"";position:absolute;top:-8px;lef
 }
 #app>.appver{padding-bottom:max(12px,calc(var(--sab) - 8px))}
 
-/* v108 — menu pequeno estilo Instagram no celular (prévia aprovada pelo
-   Bruno): pílula escura flutuante de 56px só com ícones, ativo em cápsula
-   lilás e o + integrado no final direito em destaque roxo. Substitui a
-   Liquid Glass (nomes + bola de vidro ao arrastar + + separado) só no
-   celular com barra embaixo; barra em cima e sidebar de tablet/PC ficam
-   como estavam. Toque troca de tela (aria-label mantém o nome de cada
-   ícone); segurar o + segue abrindo lista de espera/bloqueio. No Clima
-   de Natal, luzinhas na borda superior da pílula e o + como bola
-   vermelha de árvore com tampinha dourada. */
-@media (max-width:767px),(max-width:1023px) and (max-height:599px){
-#app[data-np=bottom] nav.lg{left:calc(14px + env(safe-area-inset-left,0px));right:calc(14px + env(safe-area-inset-right,0px));bottom:var(--nbb);height:56px;padding:6px 58px 6px 6px;gap:2px;border-radius:28px;touch-action:auto;background:linear-gradient(180deg,#251d36,#17121f);-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid rgba(255,255,255,.14);box-shadow:0 16px 36px rgba(20,12,40,.38),inset 0 1px 0 rgba(255,255,255,.16)}
-:root[data-theme="dark"] #app[data-np=bottom] nav.lg{background:linear-gradient(180deg,#251d36,#17121f);border-color:rgba(255,255,255,.16);box-shadow:0 16px 36px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.16)}
-#app[data-np=bottom] nav.lg::before,#app[data-np=bottom] nav.lg::after{display:none}
-#app[data-np=bottom] nav.lg .lgbola,#app[data-np=bottom] nav.lg .lgtrail{display:none}
-#app[data-np=bottom] nav.lg a{height:44px;padding:0;border-radius:22px;font-size:0;color:rgba(255,255,255,.72)}
-#app[data-np=bottom] nav.lg a span svg{width:24px;height:24px}
-#app[data-np=bottom] nav.lg a.on{color:#fff;background:color-mix(in srgb,var(--pr) 42%,#2a1f42);box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
-:root[data-theme="dark"] #app[data-np=bottom] nav.lg a{color:rgba(255,255,255,.72)}
-:root[data-theme="dark"] #app[data-np=bottom] nav.lg a.on{color:#fff;background:color-mix(in srgb,var(--pr) 42%,#2a1f42);box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
-#app[data-np=bottom] .fab{padding:0;line-height:1;right:calc(20px + env(safe-area-inset-right,0px))!important;bottom:calc(var(--nbb) + 6px)!important;width:44px!important;height:44px!important;font-size:26px!important;background:linear-gradient(150deg,color-mix(in srgb,var(--pr) 78%,#fff),var(--pr) 55%,color-mix(in srgb,var(--pr) 72%,#000));-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid rgba(255,255,255,.28);box-shadow:0 8px 20px color-mix(in srgb,var(--pr) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.45)}
-#app[data-np=bottom] .fab::after{display:none}
-#app[data-np=bottom] .fab:focus-visible{outline:3px solid var(--pr);outline-offset:2px}
-#app[data-np=bottom] main{padding-bottom:calc(76px + var(--nbb))}
-html[data-natal="1"] #app[data-np=bottom] nav.lg{border-color:rgba(212,160,23,.65)}
-html[data-natal="1"] #app[data-np=bottom] nav.lg .ntlights{top:-9px;left:16px;right:16px}
-html[data-natal="1"] #app[data-np=bottom] .fab{background:radial-gradient(circle at 32% 26%,#fca5a5,#dc2626 55%,#991b1b);border:2px solid #d4a017;color:#fff;box-shadow:0 8px 20px rgba(185,28,28,.45),inset 0 -6px 12px rgba(0,0,0,.22)}
-html[data-natal="1"] #app[data-np=bottom] .fab::before{top:-9px;width:18px;height:8px}
-}
-@media (max-width:1023px) and (orientation:landscape) and (max-height:540px){
-#app[data-np=bottom] nav.lg{height:52px;padding:6px 54px 6px 6px;border-radius:26px}
-#app[data-np=bottom] nav.lg a{height:40px;border-radius:20px}
-#app[data-np=bottom] .fab{width:40px!important;height:40px!important;font-size:24px!important}
-#app[data-np=bottom] main{padding-bottom:calc(70px + var(--nbb))}
-}
-
-/* v109 — bolinha (+) no CENTRO do menu pequeno (pedido do Bruno logo apos a
-   v108, previa plus-centro-natal): Agenda e Inicio a esquerda, + no meio,
-   Clientes e Gestao a direita, na ordem salva do usuario. O + continua o
-   mesmo botao (toque = novo agendamento/cliente, segurar = lista de
-   espera/bloqueio; no Natal, bola vermelha com tampinha dourada) e fica
-   centrado na pilula; o vao central de 52px entre os icones e aberto com
-   margem no 2o icone (com icone oculto, lgn2/lgn3 rebalanceiam os lados
-   para o vao seguir no centro exato). Todo o resto da v108 fica: pilula
-   escura de 56px so com icones, ativo em capsula lilas, luzinhas de Natal
-   na borda superior, iPhone encostado embaixo (safe-area v92), rodape de
-   versao acima do menu, aria-labels; barra em cima e sidebar intactas. */
-@media (max-width:767px),(max-width:1023px) and (max-height:599px){
-#app[data-np=bottom] nav.lg{padding:6px}
-#app[data-np=bottom] nav.lg a:nth-of-type(2){margin-right:52px}
-#app[data-np=bottom] nav.lg.lgn2 a:nth-of-type(1){margin-right:52px}
-#app[data-np=bottom] nav.lg.lgn2 a:nth-of-type(2){margin-right:0}
-#app[data-np=bottom] nav.lg.lgn3 a:nth-of-type(3){flex:2}
-#app[data-np=bottom] nav.lg.lgn1 a{margin-right:calc(50% + 26px)}
-#app[data-np=bottom] .fab{left:calc(50% + (env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))/2)!important;right:auto!important;transform:translateX(-50%)}
-#app[data-np=bottom] .fab:active{transform:translateX(-50%) scale(.96)}
-}
-@media (max-width:1023px) and (orientation:landscape) and (max-height:540px){
-#app[data-np=bottom] nav.lg{padding:6px}
-}
+/* v112 — menu Glass (Liquid Glass) de volta a pedido do Bruno: sai o
+   menu pequeno escuro das v108–v111 e volta a pílula de vidro da v107
+   (ícones com nomes, bola de vidro que desliza/deforma ao arrastar e
+   botão + separado em círculo de vidro ao lado; no Natal, luzinhas na
+   barra e + como bola vermelha). O CSS da Glass já estava no arquivo
+   (v74+); bastou remover a camada do menu pequeno que o cobria. */
 </style></head><body><div id="app"></div><div id="m" onclick="if(event.target==this)updOut()"></div><div id="t"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=111;
+const APP_V=112;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const money=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -1923,6 +1870,7 @@ function lookInit(){let v=null;try{v=JSON.parse(localStorage.getItem(LOOK_KEY)||
   else lookSave(); /* migração v66→v67: o visual atual deste aparelho vira o local dele */}
 /* Novidades por versão (aviso de atualização, 1 vez por versão, por aparelho) */
 const NOVIDADES={
+ 112:['Menu de vidro de volta ✨: a barra de baixo voltou a ser a de vidro, como era antes — pílula flutuante com os ícones e os nomes (Início, Clientes, Agenda e Gestão, na ordem que você deixou) e a bolinha de vidro marcando a tela aberta. Dá para tocar num item ou arrastar a bolinha de vidro para o lado para trocar de tela. O botão + voltou a ser o círculo separado ao lado da barra: toque para novo agendamento e segure para abrir a lista de espera e o bloqueio, como sempre. No Clima de Natal, as luzinhas ficam na barra e o + vira a bolinha vermelha de árvore. Todo o resto continua igual: semana começando no domingo, sem Noel passando, e no computador e no tablet o menu lateral segue como sempre.'],
  111:['Noel e trenó não passam mais 🎄: o Papai Noel não atravessa mais o topo da tela no Clima de Natal. Todo o resto do Natal continua igual: luzinhas, neve caindo, selo de contagem para o Natal, guirlanda com gorrinho na logo e o menu com luzinhas e a bolinha vermelha no centro.'],
  110:['Semana começando no domingo 📅: agora o primeiro dia da semana no app é o domingo, como no calendário de parede. Na Agenda, a fileirinha de dias e a vista Semana mostram de domingo a sábado; o calendário do mês e a folhinha de escolher data já eram assim e continuam iguais. No Relatório de horários livres, “Esta semana” vai até o sábado e “Próxima semana” vai de domingo a sábado. Nada muda nos agendamentos, no expediente nem nos dias de funcionamento — é só a ordem dos dias na tela.'],
  109:['Botão + no centro do menu ➕: no celular, a bolinha do + saiu do final da barra e foi para o meio dela — Agenda e Início de um lado, Clientes e Gestão do outro, com o + bem no centro, em destaque. Toque no + para novo agendamento e segure para abrir a lista de espera e o bloqueio, como antes. No Clima de Natal, ele continua a bolinha vermelha de árvore, agora no centro, com as luzinhas na borda do menu. No computador e no tablet, o menu lateral continua como sempre.'],
@@ -2125,7 +2073,7 @@ function posWatch(mm){if(!mm)return;const _t=S.tab;mm.addEventListener('scroll',
 function posFlush(){const m=$('main');if(m)posSave(m.scrollTop||0)}
 window.__back=()=>{const m2=$('#m2');if(m2&&m2.className=='on'){cm2();return true}if($('#m').className=='on'){updOut();return true}if(S.lock&&LK&&S.ob>=5)return false;if(S.ob<5){if(S.ob==-1){S.ob=0;R();return true}if(S.ob>0){S.ob--;R();return true}return false}if(S.cx&&S.tab=='ag'){S.cx=0;R();return true}if(NB.length){S.tab=NB.pop();R();return true}if(S.tab!='ag'){S.tab='ag';S.day=ds(new Date());S.cx=0;R();return true}return false};
 if(!window.Android){try{history.pushState({a:1},'');addEventListener('popstate',()=>{if(window.__back())history.pushState({a:1},'')})}catch(e){}}
-function DN(){return{pos:'bottom',order:['ag','in','cl','ge'],hide:[],lb:true}} /* v108: ordem da prévia aprovada (Agenda, Início, Clientes, Gestão) p/ quem ainda não ordenou; ordem já salva é respeitada */
+function DN(){return{pos:'bottom',order:['in','cl','ag','ge'],hide:[],lb:true}} /* v112: ordem padrão da Glass (Início, Clientes, Agenda, Gestão) p/ quem ainda não ordenou; ordem já salva é respeitada */
 const NVL=a=>S.nav.order.map(id=>a.find(x=>x[0]==id)).filter(x=>x&&(x[0]=='ge'||!S.nav.hide.includes(x[0])));
 let LK=!!S.lock,LP='',LS=null,AW=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){AW=Date.now();posFlush();abk();sal();svFlush(1)}else{TD=ds(new Date());SY();chk();procActs();if(S.tab=='cf'&&window.Android)R()}if(!document.hidden&&S.lock&&S.ob>=5&&Date.now()-AW>30000){LK=true;R()}});addEventListener('pagehide',()=>{try{posFlush()}catch(e){}});
@@ -2207,7 +2155,7 @@ function lgPaint(clientX,vx){const nav=lgNav();if(!nav)return;const bola=nav.que
   const ni=lgNear(nav,clientX);its.forEach((a,i)=>a.classList.toggle('lgnear',i===ni));
   if(trail&&LGD){const sc=its[Math.max(0,LGD.ai0)]?its[Math.max(0,LGD.ai0)].offsetLeft+w/2:cx;const lo=Math.min(sc,cx),hi=Math.max(sc,cx);
     trail.style.left=lo+'px';trail.style.width=Math.max(0,hi-lo)+'px';trail.style.opacity=hi-lo>14?'1':'0'}}
-function lgDown(e){if(!e.isPrimary||e.button>0)return;if(document.getElementById('app').dataset.np=='bottom')return; /* v108: menu pequeno de baixo é só toque, sem arrastar a bola */if(!matchMedia(LG_MQ).matches)return;const nav=e.currentTarget;if(!nav||!nav.classList.contains('lg'))return;
+function lgDown(e){if(!e.isPrimary||e.button>0)return;if(!matchMedia(LG_MQ).matches)return; /* v112: arrastar a bola de vidro de volta também na barra de baixo */const nav=e.currentTarget;if(!nav||!nav.classList.contains('lg'))return;
   LG_DOWN_AT=Date.now();LGD={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,vx:0,t:performance.now(),drag:false,ai0:lgAi(nav)};
   document.addEventListener('pointermove',lgMove,{passive:false});
   document.addEventListener('pointerup',lgUp);document.addEventListener('pointercancel',lgCancel)}
@@ -2236,7 +2184,7 @@ const A=$('#app');const _gar=NT_STATE?'<div class="ntgar2" aria-hidden="true"></
 let _bootY=null;if(!_posDone){_posDone=true;try{const p=JSON.parse(localStorage.getItem(POS_KEY)||'null');if(p&&p.tab&&POS_TABS.indexOf(p.tab)>=0){if(p.tab!=S.tab)S.tab=p.tab;_bootY=p.y||0}}catch(e){}}
 const sc={in:INI,cl:CLI,ag:AGE,ge:GES,cf:CFG,fi:FIN,es:ES,eq:EQ,rl:RL,cp:CP,at:ATEN}[S.tab]();
 const IC=p=>`<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`,nv=[['in',IC('<path d="M3.5 11 12 3.5l8.5 7.5v8.5a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/>'),'Início'],['cl',IC('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3.2-5.5 6.5-5.5s6 2 6.5 5.5"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.8c2 .6 3.3 2.3 3.5 5.2"/>'),'Clientes'],['ag',IC('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),'Agenda'],['ge',IC('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>'),'Gestão']];
-A.dataset.np=S.nav.pos;if(S.glass)A.dataset.glass='1';else delete A.dataset.glass;A.innerHTML='<main><div class="mwrap">'+(sc.indexOf('class="top"')<0?_gar:'')+sc+'</div>'+_ver+'</main>'+('<button class="btn fab fab-'+S.tab+'" aria-label="'+(S.tab=='cl'?'Novo cliente':'Novo agendamento')+'" onclick="fabPlus()" onpointerdown="fabDown(event)" onpointerup="fabUp()" onpointerleave="fabUp()" onpointercancel="fabUp()" oncontextmenu="return false">+</button>')+(()=>{const _nv=NVL(nv),_on=n=>(S.tab==n[0]||(/^(cf|fi|es|eq|rl|cp|at)$/.test(S.tab)&&n[0]=='ge')),_ai=_nv.findIndex(_on);return '<nav class="lg lgn'+_nv.length+'" style="--lgn:'+_nv.length+';--lgi:'+Math.max(0,_ai)+'" onpointerdown="lgDown(event)" oncontextmenu="return false">'+(NT_STATE?'<i class="ntlights" aria-hidden="true"></i>':'')+'<i class="lgtrail" aria-hidden="true"></i><i class="lgbola'+(_ai<0?' lghide':'')+'" aria-hidden="true"></i>'+_nv.map(n=>`<a data-tab="${n[0]}" class="${_on(n)?'on':''}"${_on(n)?' aria-current="page"':''} aria-label="${n[2]}" role="button" tabindex="0" onclick="lgGo('${n[0]}')" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();lgGo('${n[0]}')}"><span>${n[1]}</span>${S.nav.lb?n[2]:''}</a>`).join('')+'</nav>'})();const mm=$('main');if(mm){if(RT==S.tab)mm.scrollTop=SCROLL[S.tab]||0;else if(_bootY!=null)mm.scrollTop=_bootY}RT=S.tab;posWatch(mm);PL();syncDot();_rf(_fc);lgMount()}
+A.dataset.np=S.nav.pos;if(S.glass)A.dataset.glass='1';else delete A.dataset.glass;A.innerHTML='<main><div class="mwrap">'+(sc.indexOf('class="top"')<0?_gar:'')+sc+'</div>'+_ver+'</main>'+('<button class="btn fab fab-'+S.tab+'" aria-label="'+(S.tab=='cl'?'Novo cliente':'Novo agendamento')+'" onclick="fabPlus()" onpointerdown="fabDown(event)" onpointerup="fabUp()" onpointerleave="fabUp()" onpointercancel="fabUp()" oncontextmenu="return false">+</button>')+(()=>{const _nv=NVL(nv),_on=n=>(S.tab==n[0]||(/^(cf|fi|es|eq|rl|cp|at)$/.test(S.tab)&&n[0]=='ge')),_ai=_nv.findIndex(_on);return '<nav class="lg" style="--lgn:'+_nv.length+';--lgi:'+Math.max(0,_ai)+'" onpointerdown="lgDown(event)" oncontextmenu="return false">'+(NT_STATE?'<i class="ntlights" aria-hidden="true"></i>':'')+'<i class="lgtrail" aria-hidden="true"></i><i class="lgbola'+(_ai<0?' lghide':'')+'" aria-hidden="true"></i>'+_nv.map(n=>`<a data-tab="${n[0]}" class="${_on(n)?'on':''}"${_on(n)?' aria-current="page"':''} aria-label="${n[2]}" role="button" tabindex="0" onclick="lgGo('${n[0]}')" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();lgGo('${n[0]}')}"><span>${n[1]}</span>${S.nav.lb?n[2]:''}</a>`).join('')+'</nav>'})();const mm=$('main');if(mm){if(RT==S.tab)mm.scrollTop=SCROLL[S.tab]||0;else if(_bootY!=null)mm.scrollTop=_bootY}RT=S.tab;posWatch(mm);PL();syncDot();_rf(_fc);lgMount()}
 const HD=t=>`<div class="top"><div><div class="mu">${E(S.name||'Meu Estúdio')}</div><h1 class="pt">${t}${NT_STATE?NT_HOLLY:''}</h1>${NT_STATE?'<div class="ntgreet">Feliz Natal! 🎄</div>':''}</div><div class="row" style="gap:8px"><span class="sdot" onclick="syncInfo()" title="Sincronização"></span><div class="bell" onclick="nc()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i>${UN()}</i></div>${NT_STATE?'<span class="ntlw"><div class="logo">'+LG()+'</div>'+NT_HAT+'<i class="ntberry" style="left:-1px;top:16px"></i><i class="ntberry" style="right:2px;bottom:2px"></i><i class="ntberry" style="left:7px;bottom:-1px"></i></span>':'<div class="logo">'+LG()+'</div>'}</div></div>${CLOUD.role=='waiting'?`<div class="waitbar" onclick="syncInfo()">⏳ Aguardando liberação — os dados estão só neste aparelho. Toque para ver detalhes.</div>`:''}${navigator.onLine===false?`<div class="waitbar" onclick="syncInfo()">📴 Sem internet — agenda funcionando com os dados deste aparelho. O que você fizer aqui sincroniza quando a internet voltar.</div>`:''}`;
 const today=()=>S.ap.filter(a=>a.d==TD).sort((a,b)=>a.t<b.t?-1:1);
 function ONB(){if(S.ob==-1)return LOGIN();const s=S.ob,D=`<div class="dots">${[0,1,2,3,4].map(i=>`<i class="${i==s?'on':''}"></i>`).join('')}</div>`,L=`<div class="row" style="justify-content:center;margin-top:16px;gap:12px"><div class="logo">🪷</div><div><b style="font-size:24px">Meu Estúdio</b><div class="mu">Perfil Studio e Serviços</div></div></div>`,B=s?`<a class="lk" onclick="S.ob--;R()">← Voltar</a>`:'';
@@ -3203,7 +3151,7 @@ let FABT=0,FABL=0,FABM=0;
 function fabDown(e){FABL=0;if(FABM)return;clearTimeout(FABT);FABT=setTimeout(fabLong,500)} /* v77: toque novo limpa a supressão do segurar anterior */
 function fabUp(){clearTimeout(FABT);if(FABL&&!FABM)FABL=0}
 function fabLong(){FABL=1;try{if(navigator.vibrate)navigator.vibrate(10)}catch(e){}fabShow()}
-function fabShow(){const a=document.getElementById('app'),f=document.querySelector('.fab');if(!a||!f)return;fabHide();const r=f.getBoundingClientRect(),ar=a.getBoundingClientRect(),d=document.createElement('div');d.id='fabm';d.innerHTML='<div class="fm-h">Opções</div><div class="fm-i" onclick="napWl()"><span class="fm-ic">\u{1F4CB}</span><div style="flex:1;min-width:0"><b>Lista de espera</b><small>Aguardando confirmação</small></div></div><div class="fm-d"></div><div class="fm-i" onclick="blkNew()"><span class="fm-ic am">\u{1F512}</span><div style="flex:1;min-width:0"><b>Bloqueio</b><small>Novo compromisso · fecha o horário</small></div></div>';d.style.bottom=Math.max(12,Math.round(ar.bottom-r.top+8))+'px';a.appendChild(d);d.style.left=Math.max(12,Math.min(Math.round(r.left-ar.left+r.width/2-d.offsetWidth/2),Math.round(ar.width-d.offsetWidth-12)))+'px';d.style.right='auto';FABM=1;document.addEventListener('pointerdown',fabDoc,true)}
+function fabShow(){const a=document.getElementById('app'),f=document.querySelector('.fab');if(!a||!f)return;fabHide();const r=f.getBoundingClientRect(),ar=a.getBoundingClientRect(),d=document.createElement('div');d.id='fabm';d.innerHTML='<div class="fm-h">Opções</div><div class="fm-i" onclick="napWl()"><span class="fm-ic">\u{1F4CB}</span><div style="flex:1;min-width:0"><b>Lista de espera</b><small>Aguardando confirmação</small></div></div><div class="fm-d"></div><div class="fm-i" onclick="blkNew()"><span class="fm-ic am">\u{1F512}</span><div style="flex:1;min-width:0"><b>Bloqueio</b><small>Novo compromisso · fecha o horário</small></div></div>';d.style.right=Math.max(12,Math.round(ar.right-r.right))+'px';d.style.bottom=Math.max(12,Math.round(ar.bottom-r.top+8))+'px';a.appendChild(d);FABM=1;document.addEventListener('pointerdown',fabDoc,true)}
 function fabDoc(e){const b=document.getElementById('fabm');if(!b){FABM=0;document.removeEventListener('pointerdown',fabDoc,true);return}if(b.contains(e.target))return;const f=document.querySelector('.fab');if(f&&f.contains(e.target))return;fabHide()}
 function fabHide(){const b=document.getElementById('fabm');if(b)b.remove();FABM=0;document.removeEventListener('pointerdown',fabDoc,true)}
 function fabTap(){if(FABL){FABL=0;return}if(FABM){fabHide();return}nap()}

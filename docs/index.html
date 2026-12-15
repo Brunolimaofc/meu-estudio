@@ -110,24 +110,37 @@ textarea{width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--
 .ac{border:1px solid var(--bd);border-left:4px solid var(--sc);border-radius:16px;padding:14px;margin-bottom:8px;cursor:pointer;box-shadow:0 1px 2px rgba(15,18,22,.05);transition:transform .16s ease,box-shadow .2s ease}@media(hover:hover){.ac:hover{box-shadow:0 2px 4px rgba(15,18,22,.05),0 10px 24px rgba(15,18,22,.08);transform:translateY(-1px)}}
 .bdg{background:var(--wr);color:var(--wt);font-size:11px;font-weight:700;padding:3px 8px;border-radius:8px;letter-spacing:.02em}
 .acts2{display:none;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--bd)}.acts2.open{display:flex}
-/* v106 — card expandido da Agenda compacto (prévia aprovada): só o card
-   ABERTO muda (fechado intacto). Avatar 44→36, serviço/status/selos juntos
-   (Resta+Sinal na mesma linha) e ações em grade de 3 colunas, TODAS
-   visíveis: 1ª linha principal + Receber restante (largo); Cancelar/Excluir
-   como link vermelho discreto no canto inferior direito. Rótulos longos
-   (reenviar aviso, Comprovante) ocupam 2 colunas para não cortar. */
-.ac.xp{padding:10px 12px 12px}
-.ac.xp .det .row{margin-top:8px!important;gap:10px!important;align-items:center!important}
-.ac.xp .det .av{width:36px!important;height:36px!important;font-size:15px}
-.ac.xp .crn{font-size:15px}
-.ac.xp .det .mu{margin:0 0 5px!important;font-size:13.5px!important}
-.ac.xp .det .row .row{gap:6px!important;margin-top:0!important}
-.ac.xp .det .tag{font-size:11px;padding:3px 8px}
-.acts2.open{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-flow:dense;gap:7px;margin-top:10px;padding-top:10px}
-.acts2 .ab{justify-content:center;padding:9px 4px;font-size:12.5px;white-space:nowrap;min-width:0}
-.acts2 .ab.wide{grid-column:span 2}
+/* v118 — card expandido otimizado (prévia aprovada pelo Bruno): só o card
+   ABERTO muda (fechado intacto, some via .ac-cl). Cabeçalho único (avatar +
+   nome + horário/duração; valor + selo de status à direita), linha do
+   procedimento + profissional (1º nome) + 1ª VISITA, faixa de pagamento de
+   largura total no concluído (verde Pago total / âmbar Falta, calculada dos
+   pagamentos) e ações em grade de 2 colunas TODAS visíveis (Receber
+   restante e reenviar aviso largos; Cancelar/Excluir link discreto). */
+.ac.xp{padding:12px 14px;border-radius:20px}
+.ac.xp .ac-cl{display:none}
+.xhd{display:flex;align-items:center;gap:9px}
+.ac.xp .det .av{width:36px;height:36px;font-size:16px;font-weight:700;color:var(--prt);background:color-mix(in srgb,var(--pr) 18%,transparent)}
+.xnm{flex:1;min-width:0}.xnm b{display:block;color:var(--prt);font-size:15.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xsub{color:var(--mu);font-size:11px;margin-top:2px;white-space:nowrap}
+.xval{text-align:right;flex:none}.xval .mny{color:var(--c-co);font-weight:700;font-size:15.5px;white-space:nowrap}
+.xval .tag{font-size:9.5px;padding:2px 7px;letter-spacing:.04em;margin:3px 0 0}
+.ac.xp .xar{padding:0 0 0 2px}
+.xsv{display:flex;align-items:center;gap:7px;margin-top:8px}.xsv>span:first-child{color:var(--mu);font-size:12px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xsv .bdg{font-size:9.5px;padding:2px 6px;flex:none}
+.payband{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;padding:6px 11px;border-radius:10px;font-size:12px;font-weight:800}
+.payband .pbr{font-weight:700;opacity:.92;text-align:right}
+.payband.ok{background:rgba(22,101,52,.08);color:#166534;border:1px solid rgba(22,101,52,.35)}
+:root[data-theme="dark"] .payband.ok{background:rgba(74,222,128,.13);color:#4ade80;border-color:rgba(74,222,128,.4)}
+.payband.warn{background:rgba(217,119,6,.1);color:#92400e;border:1px solid rgba(217,119,6,.4)}
+:root[data-theme="dark"] .payband.warn{background:rgba(251,191,36,.12);color:#fbbf24;border-color:rgba(251,191,36,.4)}
+.payband.ct{background:var(--wr);color:var(--wt);border:1px solid color-mix(in srgb,var(--wt) 40%,transparent)}
+.xtags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.xtags .tag{margin:0;font-size:11px;padding:3px 8px}
+.acts2.open{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:11px;padding-top:11px}
+.acts2 .ab{justify-content:center;padding:9px 6px;font-size:13px;white-space:nowrap;min-width:0;border-radius:12px}
+.acts2 .ab.wide{grid-column:1/-1}
 .acts2 .ab.dlink{grid-column:1/-1;justify-self:end;background:transparent;border:0;padding:3px 6px 0;font-size:12.5px}
-@media(max-width:380px){.acts2 .ab{font-size:11.5px;padding:9px 2px;gap:4px}.acts2 .ab svg{width:13px;height:13px}}
+@media(max-width:380px){.acts2 .ab{font-size:12.5px;padding:9px 4px;gap:5px}.acts2 .ab svg{width:14px;height:14px}.payband{font-size:11.5px;padding:6px 9px}.xhd{gap:7px}.ac.xp .det .av{width:32px;height:32px;font-size:14px}.xnm b{font-size:15px}.xsub{font-size:10.5px;overflow:hidden;text-overflow:ellipsis}.xval .mny{font-size:14px}.xval .tag{font-size:9px;padding:2px 6px}.xsv>span:first-child{font-size:11px}.xsv .bdg{font-size:9px;padding:2px 5px}.xd{display:none}}
 .tag{border-radius:8px}.bell i{background:#dc2626;color:#fff}
 main h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);font-weight:700}
 .cd{box-shadow:0 1px 2px rgba(15,18,22,.05),0 10px 30px rgba(15,18,22,.05)}
@@ -894,7 +907,7 @@ html[data-natal="1"] #app.hdmin .subtop::before{content:"";position:absolute;top
 </style></head><body><div id="app"></div><div id="m" onclick="if(event.target==this)updOut()"></div><div id="t"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=117;
+const APP_V=118;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const money=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -1985,6 +1998,7 @@ function lookInit(){let v=null;try{v=JSON.parse(localStorage.getItem(LOOK_KEY)||
   else lookSave(); /* migração v66→v67: o visual atual deste aparelho vira o local dele */}
 /* Novidades por versão (aviso de atualização, 1 vez por versão, por aparelho) */
 const NOVIDADES={
+ 118:['Atendimento aberto mais fácil de ler 💜: ao tocar num atendimento da Agenda, ele abre com tudo num lugar só — nome e horário em cima, valor e situação do lado, o procedimento logo abaixo e uma faixinha mostrando se já está pago ou quanto falta receber (com o sinal). Os botões ficam em duas colunas, todos à vista: Comprovante, Remarcar, Duplicar e Detalhes, e o Receber restante bem grande quando falta algum valor. Nada foi tirado, só ficou mais organizado.'],
  117:['Título menor ao rolar em todas as telas 📱: agora não é só na Agenda — ao rolar o Início, Clientes, Gestão, Financeiro, Relatórios, Estoque, Equipe, Campanhas, Atenção e Configurações, o título de cima diminui e fica fixo no topo, sobrando mais espaço para o conteúdo. Nas telas de dentro da Gestão, o botão de voltar e o título também ficam fixos e menores. Voltando ao topo, tudo volta ao tamanho normal.'],
  116:['Calendário da Agenda sempre à vista 📅: ao rolar a Agenda para ver os atendimentos, o título de cima diminui e a fileirinha de dias da semana, de domingo a sábado, fica fixa logo abaixo dele — ela não some. Dá para trocar de dia e de semana pelas setinhas mesmo com a tela rolada, e os atendimentos passam por baixo desse bloco, sem misturar. Voltando ao topo, o título volta ao tamanho normal. O calendário do mês e a vista Semana continuam como sempre, e nas outras telas nada muda.'],
  115:['Agenda como antes 📅: voltamos ao jeito anterior — o cabeçalho da Agenda fica fixo no topo ao rolar a tela, como era antes da última atualização. Todo o resto continua igual: menu de vidro menor com o botão + no canto, semana começando no domingo e sem Noel passando.'],
@@ -3357,10 +3371,21 @@ function iosTest(sec){const LN=LNP();if(!LN)return;LN.requestPermissions().then(
 /* ===== agenda em linha do tempo (novo layout) ===== */
 const WDF=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'],MMS=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 function tg(id){const open=!(AX[id]&&CX[id]);AX[id]=open;CX[id]=open;const e=document.getElementById('ac'+id);if(e)e.classList.toggle('open',open);const c=document.getElementById('cd'+id);if(c)c.classList.toggle('xp',open)}
-function ACT2(a){const id=a.id,s=a.st,o=[],ab=/Pendente|Agendado|Confirmado/.test(s),op=ab||s=='Em andamento',fin=/Concluído|Cancelado|Falta/.test(s);if(s=='Pendente')o.push(AB('Confirmar',`st(${id},'Confirmado')`,'ok','p'));if(s=='Agendado'||s=='Confirmado')o.push(AB('Iniciar',`st(${id},'Em andamento')`,'play','p'));if(s=='Em andamento')o.push(AB('Concluir',`st(${id},'Concluído')`,'ok','p'));if(!CT(a)&&bal(a)>0&&!/Cancelado|Falta/.test(s))o.push(AB('Receber restante '+money(bal(a)),`pay(${id})`,'ok','p wide'));
-if(s=='Concluído')o.push(AB('Comprovante',`cmp(${id})`,'wa',(!CT(a)&&bal(a)>0?'':'p ')+'wide'));if(op)o.push(AB('Editar',`ed(${id})`,'edit'));if(ab||fin)o.push(AB('Remarcar',`rm(${id})`,'cal'));if(op)o.push(AB(a.wa?'Avisado · reenviar':a.waO?'Aviso aberto · reenviar':'Avisar',`wam(${id})`,'wa',(a.wa?'g ':'')+(a.wa||a.waO?'wide':'')));o.push(AB('Duplicar',`dup(${id})`,'copy'));o.push(AB('Detalhes',`det(${id})`,'info'));if(ab)o.push(AB('Falta',`st(${id},'Falta')`,'x'));if(op)o.push(AB('Cancelar',`del(${id})`,'x','d dlink'));if(/Cancelado|Falta/.test(s))o.push(AB('Excluir',`exa(${id})`,'trash','d dlink'));return o.join('')}
+function ACT2(a){const id=a.id,s=a.st,o=[],ab=/Pendente|Agendado|Confirmado/.test(s),op=ab||s=='Em andamento',fin=/Concluído|Cancelado|Falta/.test(s),rcv=!CT(a)&&bal(a)>0&&!/Cancelado|Falta/.test(s),pk='p'+(rcv?' wide':'');if(s=='Pendente')o.push(AB('Confirmar',`st(${id},'Confirmado')`,'ok',pk));if(s=='Agendado'||s=='Confirmado')o.push(AB('Iniciar',`st(${id},'Em andamento')`,'play',pk));if(s=='Em andamento')o.push(AB('Concluir',`st(${id},'Concluído')`,'ok',pk));if(rcv)o.push(AB('Receber restante '+money(bal(a)),`pay(${id})`,'ok','p wide'));
+if(s=='Concluído')o.push(AB('Comprovante',`cmp(${id})`,'wa',!CT(a)&&bal(a)>0?'':'p'));if(op)o.push(AB('Editar',`ed(${id})`,'edit'));if(ab||fin)o.push(AB('Remarcar',`rm(${id})`,'cal'));if(op)o.push(AB(a.wa?'Avisado · reenviar':a.waO?'Aviso aberto · reenviar':'Avisar',`wam(${id})`,'wa',(a.wa?'g ':'')+(a.wa||a.waO?'wide':'')));o.push(AB('Duplicar',`dup(${id})`,'copy'));o.push(AB('Detalhes',`det(${id})`,'info'));if(ab)o.push(AB('Falta',`st(${id},'Falta')`,'x'));if(op)o.push(AB('Cancelar',`del(${id})`,'x','d dlink'));if(/Cancelado|Falta/.test(s))o.push(AB('Excluir',`exa(${id})`,'trash','d dlink'));return o.join('')}
 function CARD(a,rail){const c=S.cl.find(x=>x.id==a.c)||{},pf=S.eq.find(e=>e.id==a.pr),first=!allAp().some(x=>x.c==a.c&&x.id!=a.id&&(x.d+x.t)<(a.d+a.t)&&!/Cancelado|Falta/.test(x.st)),ts=new Date(a.d+'T'+a.t+':00').getTime(),ovr=a.st=='Em andamento'&&a.m&&ts+a.m*60000<Date.now(),cnf=a.d>=ds(new Date())&&occSt(a.st)&&confPairs().ids.has(a.id);
-return`<div class="ac ap s-${SK(a.st)}${late(a)?' late':''}${cnf?' cnf':''}${ovr?' ovr':a.st=='Em andamento'?' ing':''}${CX[a.id]?' xp':''}" id="cd${a.id}" data-ts="${ts}" data-op="${/Agendado|Confirmado|Pendente/.test(a.st)?1:0}" data-ing="${a.st=='Em andamento'?1:0}" data-dur="${(a.m||0)*60000}" onclick="tg(${a.id})"><div class="row" style="align-items:flex-start;gap:10px">${rail?'':`<b style="font-size:15px">${a.t}</b>`}<b class="ac-nm">${E(c.n||'Cliente')}</b><span class="mny" style="color:var(--c-co);font-weight:700;white-space:nowrap">${CTV(a)}</span><span class="xar">⌄</span></div><div class="stchip" style="margin-top:6px"><span class="ac-sv">${E(svCat(a))}${pf?' · '+E(pf.n):''}</span><span class="tag tg stc${late(a)?' tr':''}">${late(a)?'Atrasado':E(a.st)}</span>${CTT(a)}${algTag(c)}${faltasN(a.c)>=2?falTag(a.c):''}${cnf?'<span class="tag cnftag">⚠ Conflito de horário</span>':''}${(()=>{const s=SNV(a);return s>0&&bal(a)>0&&!/Cancelado|Falta/.test(a.st)?`<span class="snchip">Sinal ${money(s)} · falta ${money(bal(a))}</span>`:''})()}</div><div class="det"><div class="row" style="align-items:flex-start;gap:12px;margin-top:12px"><span class="avw"><span class="av" style="width:44px;height:44px;border:2px solid var(--sc)">${pf?E(pf.n[0]):c.pic?`<img src="${E(c.pic)}">`:E((c.n||'?')[0])}</span>${c.vip?'<span class="crn">👑</span>':''}</span><div style="flex:1;min-width:0">${first?'<div style="margin-bottom:6px"><span class="bdg">1ª VISITA</span></div>':''}<div class="mu" style="font-size:14px;margin:2px 0 6px">${E(a.sv)}${pf?' · '+E(pf.n):''}</div><div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><span class="tag tg">${E(a.st)}</span>${CTT(a)}${algTag(c)}${falTag(a.c)}<span class="mu">${hm(a.m)}</span>${RST(a)}${SNL(a)}</div></div></div></div><div class="acts2${AX[a.id]?' open':''}" id="ac${a.id}" onclick="event.stopPropagation()">${ACT2(a)}</div></div>`}
+const pd=paid(a.id),bl=bal(a),sn=SNV(a),ex=extraV(a.id),ms=v=>money(v).replace(/,00$/,'');
+/* v118: faixa de pagamento do concluído, calculada dos pagamentos (sinal +
+   restante + acréscimo/estorno via paid/bal/SNV/extraV). Outros status
+   mantêm os selos atuais (Resta/Sinal) na linha de selos, sem duplicar. */
+const band=(()=>{if(a.st!='Concluído')return'';
+ if(CT(a))return`<div class="payband ct"><span>🎁 Cortesia</span><span class="pbr">${pd>0?'valor mantido '+ms(pd):'sem cobrança'}</span></div>`;
+ if(bl<=0){const r=[pd>a.p&&!ex?ms(pd)+' recebidos':ms(a.p)];if(sn>0)r.push('sinal '+ms(sn));if(ex>0)r.push('acréscimo '+ms(ex));return`<div class="payband ok"><span>✓ Pago total</span><span class="pbr">${r.join(' · ')}</span></div>`}
+ const r=pd>0?(pd==sn?'recebido '+ms(pd)+' de sinal':'recebido '+ms(pd)+(sn>0?' · sinal '+ms(sn):'')):'nada recebido ainda';
+ return`<div class="payband warn"><span>⚠ Falta ${ms(bl)}</span><span class="pbr">${r}${ex>0?' · acréscimo '+ms(ex):''}</span></div>`})();
+const tags=[algTag(c),falTag(a.c),cnf?'<span class="tag cnftag">⚠ Conflito de horário</span>':'',band?'':(CT(a)?(pd>0?`<span class="tag t-b">Valor mantido ${money(pd)}</span>`:''):RST(a)+SNL(a))+(ex>0?`<span class="tag t-b">Acréscimo ${money(ex)}</span>`:'')].filter(Boolean).join('');
+const sub=a.m?`${a.t}–${t2s(tm(a.t)+a.m)}<span class="xd"> · ${hmc(a.m)}</span>`:a.t;
+return`<div class="ac ap s-${SK(a.st)}${late(a)?' late':''}${cnf?' cnf':''}${ovr?' ovr':a.st=='Em andamento'?' ing':''}${CX[a.id]?' xp':''}" id="cd${a.id}" data-ts="${ts}" data-op="${/Agendado|Confirmado|Pendente/.test(a.st)?1:0}" data-ing="${a.st=='Em andamento'?1:0}" data-dur="${(a.m||0)*60000}" onclick="tg(${a.id})"><div class="row ac-cl" style="align-items:flex-start;gap:10px">${rail?'':`<b style="font-size:15px">${a.t}</b>`}<b class="ac-nm">${E(c.n||'Cliente')}</b><span class="mny" style="color:var(--c-co);font-weight:700;white-space:nowrap">${CTV(a)}</span><span class="xar">⌄</span></div><div class="stchip ac-cl" style="margin-top:6px"><span class="ac-sv">${E(svCat(a))}${pf?' · '+E(pf.n):''}</span><span class="tag tg stc${late(a)?' tr':''}">${late(a)?'Atrasado':E(a.st)}</span>${CTT(a)}${algTag(c)}${faltasN(a.c)>=2?falTag(a.c):''}${cnf?'<span class="tag cnftag">⚠ Conflito de horário</span>':''}${sn>0&&bl>0&&!/Cancelado|Falta/.test(a.st)?`<span class="snchip">Sinal ${money(sn)} · falta ${money(bl)}</span>`:''}</div><div class="det"><div class="xhd"><span class="avw"><span class="av" style="border:2px solid var(--sc)">${pf?E(pf.n[0]):c.pic?`<img src="${E(c.pic)}">`:E((c.n||'?')[0])}</span>${c.vip?'<span class="crn">👑</span>':''}</span><div class="xnm"><b>${E(c.n||'Cliente')}</b><div class="xsub">${sub}</div></div><div class="xval"><div class="mny">${CTV(a)}</div><div><span class="tag tg${late(a)?' tr':''}">${late(a)?'Atrasado':E(a.st)}</span></div></div><span class="xar">⌄</span></div><div class="xsv"><span>${E(a.sv)}${pf?' · '+E(pf.n.split(' ')[0]):''}</span>${first?'<span class="bdg">1ª VISITA</span>':''}</div>${band}${tags?`<div class="xtags">${tags}</div>`:''}</div><div class="acts2${AX[a.id]?' open':''}" id="ac${a.id}" onclick="event.stopPropagation()">${ACT2(a)}</div></div>`}
 function TL(L,d){const h=hrDay(d),W=FW(d),open=!h.off;if(!open&&!L.length)return'<p class="mu">'+(h.ex?'Fechado neste dia (horário especial).':'Dia sem atendimento (fechado).')+'</p>';let lo=open?tm(h.open):1440,hi=open?tm(h.close):0;L.forEach(a=>{lo=Math.min(lo,Math.floor(tm(a.t)/30)*30);hi=Math.max(hi,Math.ceil((tm(a.t)+a.m)/30)*30)});const by={};L.forEach(a=>{const b=Math.floor(tm(a.t)/30)*30;(by[b]=by[b]||[]).push(a)});
 const isToday=d==TD,nowM=isToday?new Date().getHours()*60+new Date().getMinutes():-1;
 const nowRow=m=>`<div class="tl now"><div class="tt"><b>${t2s(m)}</b></div><div class="tc"><div class="nowln"><span>AGORA${NT_STATE?' ★':''}</span></div></div></div>`;

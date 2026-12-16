@@ -939,7 +939,7 @@ main{overflow-anchor:none}
 </style></head><body><div id="app"></div><div id="m" onclick="if(event.target==this)updOut()"></div><div id="t"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=120;
+const APP_V=121;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const _MNF=new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});const money=v=>'R$ '+_MNF.format(v); /* v119: formatador criado 1 vez (era criado a cada valor na tela) */
@@ -999,7 +999,7 @@ window.addEventListener('pagehide',()=>svFlush(1));
 const DEFAULT_FIREBASE_CONFIG={apiKey:'AIzaSyA0qAg-lZXmdLIS2SaCZjT3ETNRE_LOoKI',authDomain:'meu-estudio-dd7fb.firebaseapp.com',projectId:'meu-estudio-dd7fb',storageBucket:'meu-estudio-dd7fb.firebasestorage.app',messagingSenderId:'288871883816',appId:'1:288871883816:web:eb2348410e89b12776411d'};
 let DB=null,ACESSO_CACHE=null,PHOTOS_R={};
 let CLOUD={on:false,role:null,user:null,waiting:false,waitLocal:false,fromLogin:false,migrated:false,lastSync:0,err:'',errSec:'',errMsg:'',pend:false};
-let LASTSYNC={},SEC_TS={},PHOTOS={},DIRTY={},PUSHING={},SYNC_QUIET=false,SYNC_T=null,SYNC_UN=[],LAST_EDIT=0,REVISAR={},SYNC_CHAIN=Promise.resolve();
+let LASTSYNC={},SEC_TS={},PHOTOS={},DIRTY={},DIRTY_TS={},PUSHING={},SYNC_QUIET=false,SYNC_T=null,SYNC_UN=[],LAST_EDIT=0,REVISAR={},SYNC_CHAIN=Promise.resolve();
 try{const _cs=JSON.parse(localStorage.getItem('zv3sync')||'{}');LASTSYNC=_cs.s||{};SEC_TS=_cs.t||{};PHOTOS=_cs.p||{}}catch(e){}
 function fbSaveSync(){try{localStorage.setItem('zv3sync',JSON.stringify({s:LASTSYNC,t:SEC_TS,p:PHOTOS}))}catch(e){_svFail=true;svWarn()}}
 function fbOK(){return!!(window.firebase&&firebase.apps&&firebase.apps.length&&DB)}
@@ -1050,6 +1050,38 @@ function regDiscarded(sec,id,win,msg){
   DISCARD_Q.push(nome?String(nome):'um item');
 }
 function flushDiscard(){if(!DISCARD_Q.length)return;const L=[...new Set(DISCARD_Q)];DISCARD_Q=[];try{toast('⚠ Edição descartada em conflito com outro aparelho: '+L.slice(0,3).join(', ')+(L.length>3?' e mais '+(L.length-3):'')+' — valeu a versão da nuvem')}catch(e){}}
+/* v121 — aviso de conflito de sincronização: dois aparelhos alteram a MESMA
+   seção quase ao mesmo tempo. Detecção: chegou alteração remota (atualizadoEm
+   novo, conteúdo diferente do último sincronizado) E este aparelho tinha
+   alteração local pendente na mesma seção (DIRTY/DIRTY_TS, carimbado quando a
+   seção ficou suja) — ou tinha acabado de enviar a mesma seção — dentro de uma
+   janela curta (90 s). Uso normal de um aparelho só nunca gera remoto novo;
+   uso em sequência nos dois (um termina, o outro mexe depois da janela) também
+   não avisa. O merge atual continua igual (nada é apagado por este aviso);
+   'sistema' fica fora (notificações/auditoria mudam sozinhas e o próprio aviso
+   entra nela — avisar dela geraria ruído/loop). Aviso no máximo 1 por seção a
+   cada 60 s. */
+const CONFL_JANELA=90000,CONFL_AVISO={};
+const SEC_NOME={agenda:'Agenda',clientes:'Clientes',financeiro:'Financeiro',estoque:'Estoque',equipe:'Equipe',campanhas:'Campanhas',servicos:'Serviços',nucleo:'Configurações do estúdio'};
+function conflCheck(id,remoteTs,remoteCanon){
+  try{
+    if(!id||id=='sistema'||id.indexOf('assinatura_')==0)return false;
+    if(!remoteTs||remoteTs<=(SEC_TS[id]||0))return false;
+    if(remoteCanon!=null&&remoteCanon===LASTSYNC[id])return false; /* eco/sem mudança real */
+    const pend=DIRTY[id]?(DIRTY_TS[id]||Date.now()):0;
+    const pertoPend=pend&&Math.abs(remoteTs-pend)<=CONFL_JANELA;
+    const pertoEnvio=(SEC_TS[id]||0)>0&&(remoteTs-SEC_TS[id])<=CONFL_JANELA;
+    if(!pertoPend&&!pertoEnvio)return false;
+    const now=Date.now();
+    if(CONFL_AVISO[id]&&now-CONFL_AVISO[id]<60000)return false;
+    CONFL_AVISO[id]=now;
+    const nome=SEC_NOME[id]||(id.indexOf('arquivo_')==0?'Agenda (arquivados)':id);
+    const msg='Dois aparelhos mexeram em '+nome+' quase ao mesmo tempo — juntei as alterações dos dois e nada foi apagado. Confira se ficou tudo certo.';
+    try{notify('sin','⚠ Conflito de sincronização',msg,'sin'+id+remoteTs)}catch(e){}
+    try{toast('⚠ '+msg)}catch(e){}
+    return true;
+  }catch(e){return false}
+}
 /* v30 item 17 — fotos: PHOTOS[id] guarda "hash@ts", o ts da foto que venceu por
    último (envio ou recebimento). Sem ts (registro antigo): igual ao hash da
    última sync → a foto local não mudou (remota vence); diferente → a local
@@ -1437,7 +1469,7 @@ function buildSections(){
 function scanDirty(){
   if(!CLOUD.on)return DIRTY;
   const secs=buildSections();
-  for(const id in secs){const sec=secs[id];if(!sec){delete DIRTY[id];continue}if(canon(cloudSec(id,sec))!==LASTSYNC[id])DIRTY[id]=1;else delete DIRTY[id]}
+  for(const id in secs){const sec=secs[id];if(!sec){delete DIRTY[id];delete DIRTY_TS[id];continue}if(canon(cloudSec(id,sec))!==LASTSYNC[id]){if(!DIRTY[id]||!DIRTY_TS[id])DIRTY_TS[id]=Date.now();DIRTY[id]=1}else{delete DIRTY[id];delete DIRTY_TS[id]}} /* v121: carimbo de quando a seção ficou pendente (janela do aviso de conflito) */
   return DIRTY;
 }
 function syncPushSoon(){if(!CLOUD.on)return;if(navigator.onLine===false){scanDirty();CLOUD.pend=true;syncDot();return} /* v69: offline salva local e marca pendente */if(CLOUD.role=='waiting'){CLOUD.err='Aguardando liberação';syncDot();return;}LAST_EDIT=Date.now();CLOUD.pend=true;syncDot();clearTimeout(SYNC_T);SYNC_T=setTimeout(syncPush,1500)}
@@ -1463,8 +1495,8 @@ async function syncPushRun(){
     try{
       const csec=cloudSec(id,sec);
       const j=canon(csec);
-      if(LASTSYNC[id]===j){delete DIRTY[id];continue}
-      any=true;DIRTY[id]=1;syncDot();
+      if(LASTSYNC[id]===j){delete DIRTY[id];delete DIRTY_TS[id];continue}
+      any=true;if(!DIRTY_TS[id])DIRTY_TS[id]=Date.now();DIRTY[id]=1;syncDot();
       const ref=DB.collection('estado').doc(id);
       /* v57 R1 — leitura+merge+escrita dentro de uma transação do Firestore:
          se outro aparelho gravar entre a leitura e a escrita, a transação
@@ -1472,12 +1504,12 @@ async function syncPushRun(){
          dele. Sem leitura remota (ex.: offline), a transação falha e a
          seção é pulada para a próxima vez. */
       PUSHING[id]=1;
-      let res;
+      let res,conflTs=0,conflCanon=null; /* v121 */
       try{
         res=await Promise.race([DB.runTransaction(async tx=>{
           const rsnap=await tx.get(ref);
           let payload=csec;
-          if(rsnap.exists){const rd=rsnap.data();if(id=='clientes')captureSigs(rd);if(rd&&canon(stripLocal(id,stripTs(rd)))!==LASTSYNC[id])payload=mergeSec(id,csec,stripLocal(id,stripTs(rd)),lastSec(id));if(id=='clientes')captureSigs(payload)}
+          if(rsnap.exists){const rd=rsnap.data();if(id=='clientes')captureSigs(rd);if(rd&&canon(stripLocal(id,stripTs(rd)))!==LASTSYNC[id]){conflTs=rd.atualizadoEm||0;conflCanon=canon(stripLocal(id,stripTs(rd)));payload=mergeSec(id,csec,stripLocal(id,stripTs(rd)),lastSec(id))}if(id=='clientes')captureSigs(payload)}
           payload=cloudSec(id,payload);
           const ts=Date.now();
           tx.set(ref,Object.assign({atualizadoEm:ts},payload));
@@ -1495,7 +1527,8 @@ async function syncPushRun(){
          venceu o conflito. PUSHING fica ligado até LASTSYNC ser atualizado,
          para o listener adiar o evento da própria escrita para o revisaSec. */
       if(res.pj!==j){try{applySection(id,res.payload)}catch(e){}}
-      delete PUSHING[id];LASTSYNC[id]=res.pj;SEC_TS[id]=res.ts;delete DIRTY[id];CLOUD.lastSync=res.ts;CLOUD.pend=Object.keys(DIRTY).length>0;if(!CLOUD.pend){CLOUD.err='';CLOUD.errSec='';CLOUD.errMsg='';}fbSaveSync();syncDot();
+      if(conflTs)conflCheck(id,conflTs,conflCanon); /* v121: remoto mudou desde a última sync e havia pendência local na mesma seção — avisa (merge já feito acima, nada apagado) */
+      delete PUSHING[id];LASTSYNC[id]=res.pj;SEC_TS[id]=res.ts;delete DIRTY[id];delete DIRTY_TS[id];CLOUD.lastSync=res.ts;CLOUD.pend=Object.keys(DIRTY).length>0;if(!CLOUD.pend){CLOUD.err='';CLOUD.errSec='';CLOUD.errMsg='';}fbSaveSync();syncDot();
       /* v30 item 5a — mudança remota que chegou durante o push: rebusca e mescla agora. */
       if(REVISAR[id]){delete REVISAR[id];await revisaSec(id)}
     }catch(e){CLOUD.err='Falha ao sincronizar';setErrSec(id,e);syncDot()}
@@ -1592,6 +1625,7 @@ async function revisaSec(id){
     const d=snap.data(),ts=d.atualizadoEm||0;
     if(ts<=(SEC_TS[id]||0))return;
     if(PUSHING[id]){REVISAR[id]=1;return}
+    conflCheck(id,ts,canon(stripLocal(id,stripTs(d)))); /* v121 */
     applySection(id,d);SEC_TS[id]=ts;LASTSYNC[id]=canon(stripLocal(id,stripTs(d)));fbSaveSync();syncDot();
   }catch(e){}
 }
@@ -1612,6 +1646,7 @@ function cloudListen(){
       }
       if(PUSHING[id]){REVISAR[id]=1;return} /* v30 item 5a — envio no ar: não descarta o evento, revisa a seção quando o push terminar */
       if(ts<=(SEC_TS[id]||0))return;
+      conflCheck(id,ts,canon(stripLocal(id,stripTs(d)))); /* v121: scanDirty() acima já carimbou a pendência local desta seção */
       applySection(id,d);
       SEC_TS[id]=ts;LASTSYNC[id]=canon(stripLocal(id,stripTs(d)));fbSaveSync();
     });
@@ -1969,7 +2004,7 @@ function dbl(id){if(!confirm('Remover este bloqueio?'))return;S.bl=S.bl.filter(b
 function nvt(id){const h=S.nav.hide;S.nav.hide=h.includes(id)?h.filter(x=>x!=id):h.concat(id);R()}
 function nvm(i,d){const o=S.nav.order,j=i+d;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];R()}
 function MG(sel){const y=sel.getFullYear(),m=sel.getMonth(),f0=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate(),mv=n=>{const t=new Date(y,m+n,1);t.setDate(Math.min(sel.getDate(),new Date(t.getFullYear(),t.getMonth()+1,0).getDate()));return ds(t)};return`<div class="row" style="margin-top:6px"><a class="lk" style="padding:4px 12px" onclick="S.day='${mv(-1)}';R()">‹</a><span style="flex:1;text-align:center;font-weight:700;font-size:17px">${MMS[m][0].toUpperCase()+MMS[m].slice(1)} ${y}</span><a class="lk" style="padding:4px 12px" onclick="S.day='${mv(1)}';R()">›</a></div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px;text-align:center">${wd.map(x=>`<span class="mu">${x}</span>`).join('')}${Array(f0).fill('<span></span>').join('')}${Array.from({length:dim},(_,i)=>{const d=ds(new Date(y,m,i+1)),L=(_PC?(_PC.byDay.get(d)||[]):S.ap.filter(a=>a.d==d)).filter(a=>!/Cancelado|Falta/.test(a.st)).sort((a,b)=>a.t<b.t?-1:a.t>b.t?1:0),sh=L.slice(0,3),ex=L.length-sh.length;return`<div class="dy ${d==S.day?'on':''} ${S.rg&&d>=S.rg.a&&d<=S.rg.b?'rg':''}" data-d="${d}" style="padding:8px 0;border:1px solid ${d==TD&&d!=S.day?'var(--pr)':'var(--bd)'}" onclick="dsel('${d}')"><b style="font-size:15px">${i+1}</b>${sh.map(a=>`<span class="mchip s-${SK(a.st)}">${E(cn(a.c))}</span>`).join('')}${ex?`<span class="mchip more">+${ex}</span>`:''}</div>`}).join('')}</div>`}
-function DNT(){return{on:{prox:1,fim:1,ag:1,can:1,pag:1,est:1,ani:1,atr:1},lead:30,sys:0,list:[],clr:0,keep:0,asked:0,hint:0,iosAsked:0}}
+function DNT(){return{on:{prox:1,fim:1,ag:1,can:1,pag:1,est:1,ani:1,atr:1,sin:1},lead:30,sys:0,list:[],clr:0,keep:0,asked:0,hint:0,iosAsked:0}}
 function SD(){try{if(window.Android&&Android.night)return Android.night()}catch(e){}return matchMedia('(prefers-color-scheme: dark)').matches}
 const SY=()=>{if((S.theme||'auto')=='auto'){fade(()=>{AT();CL()})}};window.__sys=SY;try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',SY)}catch(e){}
 function fade(f){const h=document.documentElement;h.classList.add('tr');f();setTimeout(()=>h.classList.remove('tr'),450)}
@@ -2052,6 +2087,7 @@ function lookInit(){let v=null;try{v=JSON.parse(localStorage.getItem(LOOK_KEY)||
   else lookSave(); /* migração v66→v67: o visual atual deste aparelho vira o local dele */}
 /* Novidades por versão (aviso de atualização, 1 vez por versão, por aparelho) */
 const NOVIDADES={
+ 121:['Aniversariantes da semana no Início 🎂: quem faz aniversário hoje e nos próximos 6 dias aparece num cartãozinho compacto no Início, com botão de WhatsApp para mandar os parabéns na hora. Só aparece quem tem a data de nascimento cadastrada — e se não tiver ninguém na semana, o cartão nem aparece.','Fila de sinal pendente 💰: em Gestão › Atenção entrou a fila "Sinal pendente", com todos os agendamentos futuros que ainda não têm sinal pago, num lugar só. Dá para cobrar o sinal no WhatsApp (a mensagem já vai com a data, o horário e a chave Pix, se cadastrada) ou registrar o sinal recebido ali mesmo, sem sair da fila. Assim que o sinal entra, o agendamento sai da fila sozinho.','Aviso quando dois aparelhos mexem ao mesmo tempo ⇄: se dois aparelhos alterarem a mesma parte do app quase ao mesmo tempo (por exemplo, a Agenda nos dois), agora aparece um aviso claro na tela e no sino dizendo que as alterações dos dois foram juntadas e nada foi apagado — é só conferir se ficou tudo certo. No uso normal, com um aparelho de cada vez, nenhum aviso aparece.'],
  120:['Título sem travar ao voltar ao topo 📱: corrigimos aquele travamento que dava quando você rolava a tela de volta para cima e o título de cima voltava ao tamanho grande — ele ficava meio pulando, como se estivesse lutando com o dedo. Agora ele abre de volta bem suave, de uma vez só, em todas as telas. Na Agenda, a fileirinha de dias da semana continua fixa logo abaixo do título, como sempre, e nada mais mudou: mesmo visual, mesmos botões e mesmos valores.'],
  119:['App mais rápido e leve ⚡: fizemos uma revisão completa de desempenho para o app abrir e trocar de tela bem mais rápido, principalmente em celular mais fraco ou com muitos clientes e atendimentos guardados. A rolagem ficou mais fluida, a neve do Clima de Natal gasta menos bateria e nada foi tirado: todas as telas, botões, valores e o visual continuam exatamente como estavam — só que sem travar.'],
  118:['Atendimento aberto mais fácil de ler 💜: ao tocar num atendimento da Agenda, ele abre com tudo num lugar só — nome e horário em cima, valor e situação do lado, o procedimento logo abaixo e uma faixinha mostrando se já está pago ou quanto falta receber (com o sinal). Os botões ficam em duas colunas, todos à vista: Comprovante, Remarcar, Duplicar e Detalhes, e o Receber restante bem grande quando falta algum valor. Nada foi tirado, só ficou mais organizado.'],
@@ -2162,7 +2198,7 @@ function novDone(){try{localStorage.setItem(VER_KEY,String(APP_V))}catch(e){}cm(
 function verNov(){let seen=0;try{seen=+localStorage.getItem(VER_KEY)||0}catch(e){};if(!seen){try{localStorage.setItem(VER_KEY,String(APP_V))}catch(e){}return}if(seen>APP_V){try{localStorage.setItem(VER_KEY,String(APP_V))}catch(e){}return}if(seen>=APP_V)return; /* v77: versão gravada maior (downgrade) não esconde as próximas novidades */let blocked=false;try{blocked=S.ob<5||LK||(typeof CLOUD!=='undefined'&&CLOUD.role=='waiting'&&!CLOUD.waitLocal)}catch(e){blocked=true}const m=$('#m'),m2=$('#m2');if(blocked||(m&&m.className=='on')||(m2&&m2.className=='on')){if(!NOV_WAIT){NOV_WAIT=true;setTimeout(()=>{NOV_WAIT=false;verNov()},2500)}return}const items=novItems(seen);if(!items.length){try{localStorage.setItem(VER_KEY,String(APP_V))}catch(e){}return}NOV_PEND=false;om(`<h3 style="margin-top:0">O que tem de novo na v${APP_V}</h3><p class="mu">O app atualizou para a versão ${APP_V}${seen<APP_V-1?' (você estava na v'+seen+', então as novidades das versões do caminho também estão aqui)':''}. Veja o que mudou:</p><div style="margin:6px 0 2px">${items.map(s=>'<div style="padding:7px 0;border-bottom:1px solid var(--bd)">✨ '+E(s)+'</div>').join('')}</div><button class="btn" style="margin-top:16px;position:sticky;bottom:0" onclick="novDone()">Entendi</button>`);window.__novV=APP_V}
 let VT=null;
 function setTheme(t,e){if(t==S.theme)return;const go=()=>{S.theme=t;lookSave();R()};if(!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches)return fade(go);if(VT)return fade(go);const x=e&&e.clientX||innerWidth/2,y=e&&e.clientY||innerHeight/2,r=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));try{const vt=document.startViewTransition(go);VT=vt;const done=()=>{if(VT===vt)VT=null};vt.finished.then(done).catch(done);vt.ready.then(()=>document.documentElement.animate({clipPath:[`circle(0 at ${x}px ${y}px)`,`circle(${r}px at ${x}px ${y}px)`]},{duration:520,easing:'ease-in-out',pseudoElement:'::view-transition-new(root)'})).catch(()=>{})}catch(e){VT=null;fade(go)}}
-const NT={prox:'Atendimento próximo',fim:'Atendimento finalizado',ag:'Novo agendamento ou remarcação',can:'Cancelamento ou falta',pag:'Pagamento registrado',est:'Estoque baixo',ani:'Aniversário de cliente',atr:'Atendimento atrasado (a cada 2 min) ou em andamento sem conclusão (1 vez após o fim)'},NI={prox:'⏱',fim:'✓',ag:'+',can:'×',pag:'$',est:'!',ani:'★',atr:'!'};
+const NT={prox:'Atendimento próximo',fim:'Atendimento finalizado',ag:'Novo agendamento ou remarcação',can:'Cancelamento ou falta',pag:'Pagamento registrado',est:'Estoque baixo',ani:'Aniversário de cliente',sin:'Conflito de sincronização entre aparelhos',atr:'Atendimento atrasado (a cada 2 min) ou em andamento sem conclusão (1 vez após o fim)'},NI={prox:'⏱',fim:'✓',ag:'+',can:'×',pag:'$',est:'!',ani:'★',sin:'⇄',atr:'!'};
 const UN=()=>{const n=((S.nt||{}).list||[]).filter(x=>!x.r).length;return n?n>9?'9+':n:''};
 const tAgo=ts=>{const d=(Date.now()-ts)/6e4;return d<1?'agora':d<60?Math.floor(d)+' min':d<1440?Math.floor(d/60)+' h':fm(ds(new Date(ts)))};
 function notify(tp,t,b,k){const n=S.nt;if(!n||!n.on[tp])return;if(k)n.list=n.list.filter(x=>x.k!=k);n.list.unshift({id:uid(),ts:Math.max(Date.now(),(n.clr||0)+1),tp,t,b,r:0,k});if(n.list.length>100)n.list.length=100;sv();document.querySelectorAll('.bell i').forEach(e=>e.textContent=UN());ban(t,b);if(window.Android&&Android.showNotif&&document.hidden)Android.showNotif(t,b);if(n.sys&&'Notification'in window&&Notification.permission=='granted'&&document.hidden){try{new Notification(t,{body:b})}catch(e){}}}
@@ -2391,7 +2427,7 @@ const mnt=S.cl.filter(c=>{const l=LD(c);return l!=null&&l>=20&&l<=30}),low=S.pr.
 const concl=t.filter(a=>a.st=='Concluído').length,faltas=S.ap.filter(a=>/Cancelado|Falta/.test(a.st)&&a.d.startsWith(mo())).length;
 return HD('Início')+bkBanner()+`<div class="hero" onclick="go('fi')" style="cursor:pointer"><small>SALDO DE HOJE</small><h1>${money(_fnH.rec)}</h1>A receber ${money(allAp().filter(a=>a.st=='Concluído').reduce((x,a)=>x+bal(a),0))} · Despesas ${money(_fnH.des)}<br><span class="lk" style="font-size:13px">Ver recebimentos ›</span>${NT_STATE?'<span class="ntchip">'+ntChip()+'</span>':''}</div>
 <div class="dstrip"><div onclick="S.flt='Concluídos';go('ag')"><b>${concl}</b><span>Concluídos hoje</span></div><div onclick="S.flt='Confirmados';go('ag')"><b>${cf}</b><span>Confirmados</span></div><div onclick="S.flt='Agendados';go('ag')"><b>${t.filter(a=>/Agendado|Confirmado|Pendente|Em andamento/.test(a.st)).length}</b><span>Agendados hoje</span></div><div onclick="S.flt='Faltas';go('ag')"><b>${faltas}</b><span>Faltas e canc. (mês)</span></div></div>
-<div class="in2"><div class="in2b"><div class="row"><h3>Precisam de atenção</h3><a class="lk" onclick="go('at')">Filas ›</a></div><div class="cd">${(()=>{const n1=atConf().length,n2=atCobrG().length,n3=atRet().length,n4=atSum().length;return(n1||n2||n3||n4)?`<div class="li" onclick="go('at')"><span class="av t-b">✅</span><div><b>Filas de atenção</b><div class="mu">${[n1?n1+' para confirmar':'',n2?n2+' devendo':'',n3?n3+' para retornar':'',n4?n4+' sumida'+(n4>1?'s':''):''].filter(Boolean).join(' · ')}</div></div><span class="chev">›</span></div>`:''})()}${pe.map(a=>`<div class="li" onclick="S.flt='Pendentes';go('ag');S.day='${a.d}';R()"><span class="av t-r">📅</span><div><b>Confirmar horário de ${E(cn(a.c).split(' ')[0])}${a.d==TD?'':' · '+fm(a.d)} às ${a.t}</b><div class="mu">Aguardando confirmação</div></div></div>`).join('')}${mnt.map(c=>`<div class="li" onclick="go('cl')"><span class="av t-w">👤</span><div><b>Cliente ${E(c.n.split(' ')[0])} próxima da manutenção</b><div class="mu">Último atendimento há ${LD(c)} dias</div></div></div>`).join('')}${pmv.map(c=>`<div class="li" onclick="go('cl')"><span class="av t-r">💅</span><div><b>Manutenção vencida de ${E(c.n.split(' ')[0])}</b><div class="mu">Prevista para ${fm(c.ft.pm)}</div></div></div>`).join('')}${low.length?`<div class="li" onclick="go('es')"><span class="av t-w">📦</span><div><b>Estoque baixo: ${E(low.map(p=>p.n).join(', ').replace(/, ([^,]*)$/,' e $1'))}</b><div class="mu">${low.map(p=>Math.max(0,p.q)+' '+E(p.un||'un')+' (mín. '+p.min+')').join(' · ')}</div></div></div>`:''}${!pe.length&&!pmv.length&&!low.length&&!mnt.length?'<div class="mu">Tudo em dia 🎉</div>':''}</div></div>
+${anivHtml()}<div class="in2"><div class="in2b"><div class="row"><h3>Precisam de atenção</h3><a class="lk" onclick="go('at')">Filas ›</a></div><div class="cd">${(()=>{const n1=atConf().length,n2=atCobrG().length,n3=atRet().length,n4=atSum().length,n5=atSinal().length;return(n1||n2||n3||n4||n5)?`<div class="li" onclick="go('at')"><span class="av t-b">✅</span><div><b>Filas de atenção</b><div class="mu">${[n1?n1+' para confirmar':'',n5?n5+' sinal pendente':'',n2?n2+' devendo':'',n3?n3+' para retornar':'',n4?n4+' sumida'+(n4>1?'s':''):''].filter(Boolean).join(' · ')}</div></div><span class="chev">›</span></div>`:''})()}${pe.map(a=>`<div class="li" onclick="S.flt='Pendentes';go('ag');S.day='${a.d}';R()"><span class="av t-r">📅</span><div><b>Confirmar horário de ${E(cn(a.c).split(' ')[0])}${a.d==TD?'':' · '+fm(a.d)} às ${a.t}</b><div class="mu">Aguardando confirmação</div></div></div>`).join('')}${mnt.map(c=>`<div class="li" onclick="go('cl')"><span class="av t-w">👤</span><div><b>Cliente ${E(c.n.split(' ')[0])} próxima da manutenção</b><div class="mu">Último atendimento há ${LD(c)} dias</div></div></div>`).join('')}${pmv.map(c=>`<div class="li" onclick="go('cl')"><span class="av t-r">💅</span><div><b>Manutenção vencida de ${E(c.n.split(' ')[0])}</b><div class="mu">Prevista para ${fm(c.ft.pm)}</div></div></div>`).join('')}${low.length?`<div class="li" onclick="go('es')"><span class="av t-w">📦</span><div><b>Estoque baixo: ${E(low.map(p=>p.n).join(', ').replace(/, ([^,]*)$/,' e $1'))}</b><div class="mu">${low.map(p=>Math.max(0,p.q)+' '+E(p.un||'un')+' (mín. '+p.min+')').join(' · ')}</div></div></div>`:''}${!pe.length&&!pmv.length&&!low.length&&!mnt.length?'<div class="mu">Tudo em dia 🎉</div>':''}</div></div>
 <div class="cd"><b style="font-size:17px">Procedimentos mais agendados hoje</b>${top.map(x=>`<div class="svrow"><div class="r1"><b>${E(x[0])}</b><span class="svn">${x[1]}×</span></div><div class="bar"><i style="width:${Math.round(x[1]/(top[0][1]||1)*100)}%"></i></div></div>`).join('')||'<div class="mu" style="margin-top:8px">Nenhum agendamento hoje</div>'}</div></div>`}
 const ctag=c=>{const l=LD(c);return l==null?['Sem atendimentos','']:l>30?['Inativa há 30+ dias','t-r']:l>=10?['Para retornar','t-b']:['Cliente ativa','']};
 function CLI(){const q=nz(S.q),qd=S.q.replace(/\D/g,''),soDig=/^[\d\s()+.-]+$/.test(S.q.trim())&&qd.length>=3;let L=S.cl.filter(c=>nz(c.n+' '+(c.sv||'')+' '+((c.svs||[]).join(' '))).includes(q)||(soDig&&(c.ph||'').replace(/\D/g,'').includes(qd))); /* v77: nome com número não casa com o telefone de todo mundo */const f=S.cf;if(f=='Ativos')L=L.filter(c=>{const l=LD(c);return !c.off&&l!=null&&l<=30});if(f=='Inativos')L=L.filter(c=>c.off);if(f=='Para retornar')L=L.filter(c=>{const l=LD(c);return !c.off&&l!=null&&l>=10&&l<=30});if(f=='Aniversariantes')L=L.filter(c=>!c.off&&(c.bd?+c.bd.slice(5,7):c.b)==new Date().getMonth()+1);L=csort(L);if(CLI.q!==S.q||CLI.f!==S.cf){CLI.n=0;CLI.q=S.q;CLI.f=S.cf}const shown=L.slice(0,(CLI.n||0)+50);
@@ -3527,7 +3563,7 @@ function atConf(){const a1=ds(add(new Date(),1)),a2=ds(add(new Date(),2));return
 function atCobr(){return allAp().filter(a=>a.st=='Concluído'&&bal(a)>0&&!recente(a.cb,7)).sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:bal(y)-bal(x))} /* v84: respiro de 7 dias após Cobrado */
 /* v84: dívidas agrupadas por cliente — uma linha e uma mensagem por cliente */
 function atCobrG(){const map=new Map();atCobr().forEach(a=>{if(!map.has(a.c))map.set(a.c,{c:(_PC?_PC.clById.get(_pcK(a.c)):S.cl.find(x=>x.id==a.c))||{id:a.c,n:cn(a.c)},items:[],total:0});const g=map.get(a.c);g.items.push(a);g.total=Math.round((g.total+bal(a))*100)/100});return[...map.values()].sort((x,y)=>x.items[0].d<y.items[0].d?-1:1)}
-function atCount(){try{return atConf().length+atCobrG().length+atRet().length+atSum().length}catch(e){return 0}}
+function atCount(){try{return atConf().length+atSinal().length+atCobrG().length+atRet().length+atSum().length}catch(e){return 0}}
 function atRet(){
   const out=[],lastAll={};
   allAp().forEach(a=>{if(a.st!='Concluído')return;const m=lastAll[a.c]=lastAll[a.c]||{};ITS(a).forEach(i=>{if(!m[i.n]||a.d>m[i.n])m[i.n]=a.d})});
@@ -3546,6 +3582,56 @@ function atRet(){
   return out.sort((x,y)=>y.atraso-x.atraso);
 }
 function atSum(){return (S.cl||[]).filter(c=>{if(c.off)return false;const l=LD(c);return l!=null&&l>=45&&!futuroDe(c.id)&&!recente(c.rt,30)}).sort((x,y)=>LD(y)-LD(x))}
+/* v121 — aniversariantes da semana (hoje + próximos 6 dias) no Início.
+   Usa a data de nascimento já cadastrada (c.bd); sem data completa (ou só o
+   mês antigo c.b) não aparece; cliente inativa não aparece; 29/02 em ano não
+   bissexto cai em 28/02 (mesmo critério do aviso de aniversário do chk()). */
+function anivSemana(){
+  const hoje=new Date(TD+'T12:00'),out=[];
+  (S.cl||[]).forEach(c=>{
+    if(c.off||!c.bd||!/^\d{4}-\d{2}-\d{2}$/.test(c.bd))return;
+    const mm=+c.bd.slice(5,7),dd=+c.bd.slice(8,10);
+    if(mm<1||mm>12||dd<1||dd>31)return;
+    for(let k=0;k<7;k++){
+      const d=add(hoje,k);
+      const bissexto=new Date(d.getFullYear(),1,29).getMonth()==1;
+      const eh=(d.getMonth()+1==mm&&d.getDate()==dd)||(mm==2&&dd==29&&!bissexto&&d.getMonth()==1&&d.getDate()==28);
+      if(eh){out.push({c:c,em:k,data:ds(d)});break}
+    }
+  });
+  return out.sort((x,y)=>x.em-y.em||String(x.c.n).localeCompare(String(y.c.n)));
+}
+function waAniv(cid){
+  const c=(S.cl||[]).find(x=>x.id==cid);if(!c)return;
+  const a=anivSemana().find(x=>x.c.id==cid),em=a?a.em:0;
+  const txt=em==0
+    ?'Oi, '+nome1(c)+'! 🎂 Feliz aniversário! Que seu dia seja lindo, cheio de alegria e carinho. Nós aqui do '+(S.name||'estúdio')+' te desejamos tudo de melhor neste novo ano! 💅✨'
+    :'Oi, '+nome1(c)+'! 🎂 Passando para te desejar um feliz aniversário adiantado — seu dia está chegando ('+fm(a.data).slice(0,5)+')! Que seja um ano lindo para você. Um beijo de toda a equipe do '+(S.name||'estúdio')+'! 💅✨';
+  if(waOpen(c,txt))toast('WhatsApp aberto para parabenizar '+nome1(c)+' 🎂');
+}
+function anivHtml(){
+  const L=anivSemana();if(!L.length)return'';
+  const quando=em=>em==0?'<b>hoje</b> 🎉':em==1?'amanhã':'em '+em+' dias';
+  return `<div class="cd" style="padding:12px 16px"><div class="row"><h3 style="margin:0">🎂 Aniversariantes da semana (${L.length})</h3></div>`+
+    L.map(x=>`<div class="li" style="cursor:default;padding:9px 0"><span class="av">${x.c.pic?`<img loading="lazy" decoding="async" src="${E(x.c.pic)}">`:E((x.c.n||'?').split(' ').map(y=>y[0]).slice(0,2).join(''))}</span><div style="flex:1;min-width:0"><b>${E(x.c.n)}</b><div class="mu">Aniversário ${quando(x.em)} · ${fm(x.data).slice(0,5)}</div></div><button type="button" class="atb wa" aria-label="Parabenizar ${E(x.c.n)} no WhatsApp" onclick="waAniv(${x.c.id})">WhatsApp</button></div>`).join('')+
+    `</div>`;
+}
+/* v121 — fila de sinal pendente (Atenção): agendamentos futuros (hoje ainda
+   por vir ou depois), Agendado/Confirmado, sem cortesia, com saldo e sem
+   sinal pago (SNV<=0). Concluído/cancelado/falta/lista de espera/em
+   andamento não entram. Cobrar abre o WhatsApp (marca só "cobrança aberta",
+   a.snO — continua na fila); registrar usa o fluxo existente pay(id,'sinal')
+   e aí sim sai da fila. */
+function atSinal(){
+  return (S.ap||[]).filter(a=>/^(Agendado|Confirmado)$/.test(a.st)&&!CT(a)&&(a.d>TD||(a.d==TD&&!past(a.d,a.t)))&&bal(a)>0&&SNV(a)<=0)
+    .sort((x,y)=>(x.d+x.t)<(y.d+y.t)?-1:1);
+}
+function atWaSinal(id){
+  const a=S.ap.find(x=>x.id==id),c=a&&S.cl.find(x=>x.id==a.c);if(!a||!c)return;
+  const pix=(S.cfg&&S.cfg.pix||'').trim(),pixn=(S.cfg&&S.cfg.pixn||'').trim();
+  const txt='Oi, '+nome1(c)+'! 😊 Seu horário aqui no '+(S.name||'estúdio')+' está reservado: '+fm(a.d).slice(0,5)+' às '+a.t+' ('+a.sv+', '+money(a.p)+'). Para garantir o horário, pedimos um sinal adiantado — o valor é abatido do total no dia.'+(pix?'\n\nO Pix é: '+pix+(pixn?' ('+pixn+')':'')+'. Assim que fizer, me manda o comprovante por aqui, por favor.':' Me chama aqui que te passo como fazer o sinal.')+'\nObrigada! 💅';
+  if(waOpen(c,txt)){a.snO=Date.now();lg(a,'Cobrança de sinal aberta no WhatsApp');sv();R();toast('WhatsApp aberto — quando o sinal cair, toque em Registrar sinal')}
+}
 function waOpen(c,texto){
   if(!c||!c.ph){toast('Cadastre o WhatsApp da cliente primeiro');return false}
   if(!phOk(c.ph)){toast('Telefone inválido para WhatsApp: confira o DDD e o número de '+c.n.split(' ')[0]);return false}
@@ -3608,16 +3694,20 @@ function atRow(c,det,btns){
   return `<div class="atrow"><div style="display:flex;gap:12px;align-items:flex-start"><span class="av">${c.pic?`<img loading="lazy" decoding="async" src="${E(c.pic)}">`:E((c.n||'?').split(' ').map(x=>x[0]).slice(0,2).join(''))}</span><div style="flex:1;min-width:0"><b>${E(c.n||'Cliente')}</b><div>${algTag(c)}${falTag(c.id)}</div><div class="mu">${det}</div></div></div><div class="atbtns">${btns}</div></div>`;
 }
 function ATEN(){
-  const conf=atConf(),cobr=atCobrG(),ret=atRet(),sum=atSum();
+  const conf=atConf(),sinal=atSinal(),cobr=atCobrG(),ret=atRet(),sum=atSum();
   const am=ds(add(new Date(),1));
   const sec=(tit,sub,rows,vazio)=>`<h3 style="margin-top:20px">${tit}</h3><p class="mu" style="margin:-4px 0 8px">${sub}</p><div class="cd">${rows||('<div class="mu">'+vazio+'</div>')}</div>`;
   return `<div><div class="subtop"><a class="lk" onclick="go('ge')">‹ Voltar para Gestão</a><h1 style="margin:6px 0 2px">Atenção</h1></div>
-  <p class="mu" style="margin:0">Filas rápidas pelo WhatsApp: confirmar, cobrar, chamar para retornar e reativar. Abrir o WhatsApp não marca nada sozinho — você confirma o envio aqui.</p>
+  <p class="mu" style="margin:0">Filas rápidas pelo WhatsApp: confirmar, sinal pendente, cobrar, chamar para retornar e reativar. Abrir o WhatsApp não marca nada sozinho — você confirma o envio aqui.</p>
   ${sec('✅ Confirmar amanhã e depois ('+conf.length+')','Quem ainda não confirmou. Abra o WhatsApp um a um e marque Confirmado quando ela responder.',
     (conf.length?`<button class="btn" style="margin-bottom:8px" onclick="atQStart()">Começar a fila um a um (${conf.length})</button>`:'')+
     conf.map(a=>{const c=S.cl.find(x=>x.id==a.c)||{};return atRow(c,(a.d==am?'Amanhã':'Depois de amanhã')+' '+fm(a.d).slice(0,5)+' às '+a.t+' · '+E(a.sv)+(CT(a)?' · cortesia':' · '+money(a.p))+(a.st=='Pendente'?' · ⏳ lista de espera':'')+(a.waO?' · aviso aberto '+waQuando(a.waO):''),
       `<button class="atb wa" onclick="atWaConf(${a.id})">WhatsApp</button><button class="atb ok" onclick="atConfirmar(${a.id})">Confirmar</button>`)}).join(''),
     'Ninguém para confirmar amanhã/depois 🎉')}
+  ${sec('💰 Sinal pendente ('+sinal.length+')','Agendamentos futuros ainda sem sinal pago, do mais próximo para o mais distante. Cobrar abre o WhatsApp pedindo o sinal'+((S.cfg&&S.cfg.pix)?' (com a chave Pix na mensagem)':'')+'; quando o sinal cair, toque em Registrar sinal e ele sai da fila.',
+    sinal.map(a=>{const c=S.cl.find(x=>x.id==a.c)||{};return atRow(c,(a.d==TD?'Hoje':fm(a.d).slice(0,5))+' às '+a.t+' · '+E(a.sv)+' · '+money(a.p)+(a.snO?' · cobrança de sinal aberta '+waQuando(a.snO):''),
+      `<button class="atb wa" onclick="atWaSinal(${a.id})">Cobrar sinal</button><button class="atb ok" onclick="pay(${a.id},'sinal')">Registrar sinal</button>`)}).join(''),
+    'Nenhum sinal pendente 🎉')}
   ${sec('💸 Quem deve — a receber ('+cobr.length+' cliente'+(cobr.length==1?'':'s')+')','Dívidas agrupadas por cliente, dos atendimentos mais antigos para os mais novos. A mensagem leva o total'+((S.cfg&&S.cfg.pix)?', a chave Pix e o código copia-e-cola com o valor.':'. Cadastre a chave Pix em Configurações para ela ir na mensagem.')+' Depois de marcar Cobrado, a cliente sai da fila por 7 dias.',
     cobr.map(g=>atRow(g.c,'<b>'+money(g.total)+'</b> em aberto'+(g.items.length>1?' ('+g.items.length+' atendimentos)':'')+'<br>'+g.items.map(a=>fm(a.d).slice(0,5)+' · '+E(a.sv)+' · '+money(bal(a))+(a.cbO?' · cobrança aberta '+waQuando(a.cbO):'')).join('<br>'),
       `<button class="atb ok" onclick="atReceberC(${g.c.id})">Receber ${money(g.total)}</button><button class="atb wa" onclick="atWaCobrC(${g.c.id})">Cobrar</button><button class="atb" onclick="atCobradoC(${g.c.id})">Cobrado ✓</button>`)).join(''),

@@ -940,7 +940,7 @@ main{overflow-anchor:none}
 </style></head><body><div id="app"></div><div id="m" onclick="if(event.target==this)updOut()"></div><div id="t"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=124;
+const APP_V=125;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const _MNF=new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});const money=v=>'R$ '+_MNF.format(v); /* v119: formatador criado 1 vez (era criado a cada valor na tela) */
@@ -1050,33 +1050,101 @@ function regDiscarded(sec,id,win,msg){
   /* v70 (médio) — edição descartada avisa NA TELA, não só no registro. */
   DISCARD_Q.push(nome?String(nome):'um item');
 }
-function flushDiscard(){if(!DISCARD_Q.length)return;const L=[...new Set(DISCARD_Q)];DISCARD_Q=[];try{toast('⚠ Edição descartada em conflito com outro aparelho: '+L.slice(0,3).join(', ')+(L.length>3?' e mais '+(L.length-3):'')+' — valeu a versão da nuvem')}catch(e){}}
-/* v122 — aviso de conflito de sincronização recalibrado (verificação
-   16/12): avisa SÓ quando há alteração local PENDENTE nesta seção (DIRTY)
-   E o remoto mudou desde a última sincronização (conteúdo != LASTSYNC),
-   sem janela de tempo — pega o conflito offline longo (editou sem
-   internet, o outro aparelho mexeu, ao voltar as alterações se juntam).
-   Edições remotas em sequência sem pendência local NUNCA avisam (antes a
-   janela de 90 s sobre SEC_TS confundia "recebi" com "acabei de enviar").
-   Desligar em Configurações › Notificações silencia toast E sino. O merge
-   continua igual (nada é apagado pelo aviso); 'sistema' fora (ruído/loop);
-   máx. 1 aviso por seção a cada 60 s. */
+function flushDiscard(){if(!DISCARD_Q.length)return;const L=[...new Set(DISCARD_Q)];DISCARD_Q=[];const msg='Edição descartada em conflito com outro aparelho: '+L.slice(0,3).join(', ')+(L.length>3?' e mais '+(L.length-3):'')+' — valeu a versão da nuvem. Confira no sino quando puder.';try{if(S.nt&&S.nt.on&&S.nt.on.sin&&typeof notify=='function')notify('sin','⚠ Conflito de sincronização',msg,'sinDesc',1);else toast('⚠ '+msg)}catch(e){}} /* v125: perda real fica no sino silencioso, sem toast/banner no meio do trabalho; toast só se o aviso estiver desligado no sino */
+/* v125 — aviso de conflito RARO e discreto (Bruno: "muita mensagem de
+   conflito" e "aparece na tela trabalhando"). Causa: o critério antigo era
+   por SEÇÃO — qualquer pendência local (inclusive marcador automático de
+   lembrete np/nl/nf/nb gravado pelo chk() a cada 30 s, ou edição ainda no
+   debounce de 1,5 s) + qualquer mudança remota na mesma seção disparava
+   toast + banner do sino, mesmo com a fusão 3 vias limpa (itens/campos
+   diferentes, nada perdido). Agora só avisa conflito REAL: os dois lados
+   mudaram o MESMO item e o MESMO campo (vs. último sync) para valores
+   diferentes, ou um excluiu e o outro editou — ou seja, algo seria
+   descartado na fusão. Uso em sequência, itens diferentes, campos
+   diferentes, marcadores automáticos, histórico (h), lista simples,
+   quantidade de estoque (soma) e eco do próprio aparelho: silêncio.
+   E o aviso é só no sino, silencioso (sem toast, sem banner, sem cobrir a
+   tela nem roubar toque), agrupado numa entrada por seção (chave estável)
+   e no máximo 1 a cada 5 min por seção. Perda real continua registrada
+   (regDiscarded/S.confl) e avisada no sino por flushDiscard().
+   Desligar em Configurações › Notificações silencia o sino. */
 const CONFL_AVISO={};
 const SEC_NOME={agenda:'Agenda',clientes:'Clientes',financeiro:'Financeiro',estoque:'Estoque',equipe:'Equipe',campanhas:'Campanhas',servicos:'Serviços',nucleo:'Configurações do estúdio'};
+const CONFL_MARK=/^(wa|waO|np|nl|nf|nb|cb|cbO|rc|rcO|rt|rtO|cons)$/;
+function conflCampo(sec,k,lv,rv,pv){
+  if(CONFL_MARK.test(k)||k=='h')return false; /* marcador automático/histórico unido: nunca é perda */
+  if(canon(lv)===canon(pv)||canon(rv)===canon(pv)||canon(lv)===canon(rv))return false;
+  if(sec=='estoque'&&k=='q'&&typeof lv=='number'&&typeof rv=='number'&&typeof pv=='number')return false; /* quantidade soma os deltas */
+  if(Array.isArray(lv)&&Array.isArray(rv)&&Array.isArray(pv)&&lv.concat(rv,pv).every(x=>x===null||typeof x!='object'))return false; /* lista simples mescla 3 vias */
+  const plain=x=>x&&typeof x=='object'&&!Array.isArray(x);
+  if(plain(lv)&&plain(rv)&&plain(pv))return conflObj(sec,lv,rv,pv);
+  return true;
+}
+function conflObj(sec,l,r,p){
+  const keys=new Set([...Object.keys(l||{}),...Object.keys(r||{}),...Object.keys(p||{})]);
+  for(const k of keys)if(conflCampo(sec,k,l?l[k]:undefined,r?r[k]:undefined,p?p[k]:undefined))return true;
+  return false;
+}
+function conflArr(sec,L,R,P){
+  const by=a=>{const m=new Map();(a||[]).forEach(x=>{const id=idOf(x);if(id!==undefined&&id!==null&&!m.has(id))m.set(id,x)});return m};
+  const lBy=by(L),rBy=by(R),pBy=by(P);
+  for(const id of new Set([...lBy.keys(),...rBy.keys()])){
+    const hasL=lBy.has(id),hasR=rBy.has(id),hasP=pBy.has(id);
+    if(hasL&&hasR){
+      if(canon(lBy.get(id))===canon(rBy.get(id)))continue;
+      if(!hasP){if(P&&P.length)return true;continue} /* criado nos dois; aparelho novo sem base não apita */
+      const lCh=canon(lBy.get(id))!==canon(pBy.get(id)),rCh=canon(rBy.get(id))!==canon(pBy.get(id));
+      if(!lCh||!rCh)continue;
+      const plain=x=>x&&typeof x=='object'&&!Array.isArray(x);
+      if((FIELD_MERGE[sec]||(sec||'').indexOf('arquivo_')==0)&&plain(lBy.get(id))&&plain(rBy.get(id))){if(conflObj(sec,lBy.get(id),rBy.get(id),pBy.get(id)))return true}
+      else return true;
+    }else if(hasR&&hasP){if(canon(rBy.get(id))!==canon(pBy.get(id)))return true} /* excluído aqui, editado lá */
+    else if(hasL&&hasP){if(canon(lBy.get(id))!==canon(pBy.get(id)))return true} /* excluído lá, editado aqui */
+  }
+  return false;
+}
+function conflReal(id,localSec,remoteSec,last){
+  if(!localSec||!remoteSec||!last)return false; /* sem base do último sync não há como provar conflito */
+  if(id.indexOf('arquivo_')==0)return conflArr(id,localSec.arq,remoteSec.arq,last.arq);
+  switch(id){
+    case 'clientes':return conflArr(id,localSec.cl,remoteSec.cl,last.cl);
+    case 'agenda':return conflArr(id,localSec.ap,remoteSec.ap,last.ap);
+    case 'financeiro':return conflArr(id,localSec.pg,remoteSec.pg,last.pg)||conflArr(id,localSec.dp,remoteSec.dp,last.dp);
+    case 'estoque':return conflArr(id,localSec.pr,remoteSec.pr,last.pr)||conflArr(id,localSec.sm,remoteSec.sm,last.sm);
+    case 'equipe':return conflArr(id,localSec.eq,remoteSec.eq,last.eq);
+    case 'campanhas':return conflArr(id,localSec.cp,remoteSec.cp,last.cp);
+    case 'servicos':return conflArr(id,svcEntries(localSec.svc),svcEntries(remoteSec.svc),svcEntries(last.svc));
+    case 'nucleo':{
+      const keys=new Set([...Object.keys(localSec),...Object.keys(remoteSec),...Object.keys(last)]);
+      for(const k of keys){
+        if(LOCAL_KEYS.indexOf(k)>=0)continue;
+        const lv=localSec[k],rv=remoteSec[k],pv=last[k];
+        if(canon(lv)===canon(pv)||canon(rv)===canon(pv)||canon(lv)===canon(rv))continue;
+        if(k=='cfg'||k=='hr'||k=='user'){if(conflObj(id,lv||{},rv||{},pv||{}))return true}
+        else return true;
+      }
+      return false;
+    }
+    default:return false;
+  }
+}
 function conflCheck(id,remoteTs,remoteCanon){
   try{
     if(!id||id=='sistema'||id.indexOf('assinatura_')==0)return false;
-    if(S.nt&&S.nt.on&&!S.nt.on.sin)return false; /* desligado: sem toast, sem sino */
+    if(S.nt&&S.nt.on&&!S.nt.on.sin)return false; /* desligado: sem sino */
     if(!DIRTY[id])return false; /* sem pendência local não há conflito */
-    if(remoteCanon!=null&&remoteCanon===LASTSYNC[id])return false; /* eco/sem mudança real */
-    if(remoteCanon!=null){try{const _lc=canon(cloudSec(id,buildSections()[id]));if(_lc===remoteCanon)return false}catch(e){}} /* os dois fizeram a mesma alteração */
+    if(!LASTSYNC[id]||remoteCanon==null)return false; /* sem base/remoto não prova conflito */
+    if(remoteCanon===LASTSYNC[id])return false; /* eco/sem mudança real */
+    const localSec=cloudSec(id,buildSections()[id]);
+    if(canon(localSec)===remoteCanon)return false; /* os dois fizeram a mesma alteração */
+    let remoteSec=null;try{remoteSec=JSON.parse(remoteCanon)}catch(e){return false}
+    if(!conflReal(id,localSec,remoteSec,lastSec(id)))return false; /* fusão limpa: silêncio */
     const now=Date.now();
-    if(CONFL_AVISO[id]&&now-CONFL_AVISO[id]<60000)return false;
+    if(CONFL_AVISO[id]&&now-CONFL_AVISO[id]<300000)return false; /* agrupado: máx. 1 a cada 5 min por seção */
     CONFL_AVISO[id]=now;
     const nome=SEC_NOME[id]||(id.indexOf('arquivo_')==0?'Agenda (arquivados)':id);
-    const msg='Dois aparelhos mexeram em '+nome+' — juntei as alterações dos dois e nada foi apagado. Confira se ficou tudo certo.';
-    try{notify('sin','⚠ Conflito de sincronização',msg,'sin'+id+(remoteTs||now))}catch(e){}
-    try{toast('⚠ '+msg)}catch(e){}
+    const msg='Dois aparelhos alteraram a mesma coisa em '+nome+' ao mesmo tempo — juntei as alterações dos dois e valeu a versão mais recente no que coincidiu. Confira quando puder; nada mais foi mexido.';
+    try{notify('sin','⚠ Conflito de sincronização',msg,'sin'+id,1)}catch(e){} /* v125: só sino silencioso, sem toast/banner */
     return true;
   }catch(e){return false}
 }
@@ -2091,6 +2159,7 @@ function lookInit(){let v=null;try{v=JSON.parse(localStorage.getItem(LOOK_KEY)||
   else lookSave(); /* migração v66→v67: o visual atual deste aparelho vira o local dele */}
 /* Novidades por versão (aviso de atualização, 1 vez por versão, por aparelho) */
 const NOVIDADES={
+ 125:['Importar contatos da agenda do celular 📇: o botão “Escolher da agenda do celular” agora aparece sempre em Clientes › Importar contatos, também no app instalado. Onde o celular deixa escolher direto (Chrome do Android), é só tocar e escolher os contatos — eles entram como clientes e os telefones já cadastrados são ignorados, sem mexer nos agendamentos. Onde não dá (app instalado ou iPhone), o app explica na hora o caminho: abrir o link do Meu Estúdio no Chrome do Android ou exportar os contatos em arquivo .vcf do iCloud ou do Google Contatos e importar o arquivo aqui.','Aviso de sincronização bem mais raro e discreto ⇄: ele aparecia demais enquanto você trabalhava. Agora, quando os dois aparelhos mexem em coisas diferentes, as alterações se juntam em silêncio, sem aviso nenhum. O aviso só fica guardado no sininho, sem aparecer na tela nem atrapalhar, quando os dois aparelhos alteram a mesma coisa ao mesmo tempo — aí é só abrir o sino para conferir. Nada é apagado: a junção continua igual.'],
  124:['Apagar atendimento finalizado 🗑️: agora dá para apagar um atendimento mesmo depois de concluído — é só abrir o atendimento na Agenda e tocar em “Apagar”, no cartão ou nos Detalhes. Vale para qualquer situação: agendado, em andamento, concluído, cancelado ou falta.','Antes de apagar, o app mostra a confirmação com o nome da cliente, a data, o horário e o valor, e avisa o que acontece com o dinheiro: o sinal e os pagamentos ligados àquele atendimento são apagados junto, então o valor sai do Financeiro, dos relatórios e da comissão, sem deixar dinheiro perdido nas contas. Se ainda faltava receber, essa dívida também sai do “a receber”. E os produtos que já tinham sido descontados do estoque voltam para o estoque. Apagar não tem volta — se foi engano, é só tocar em “Cancelar” na confirmação e nada muda. Para só desmarcar um atendimento futuro, continue usando “Cancelar”, que mantém o registro no histórico.'],
  123:['Registrar atendimento de mais cedo 🕐: esqueceu de anotar um atendimento da manhã? Agora, ao agendar para hoje, os horários livres de mais cedo continuam aparecendo no seletor — nas pílulas de horários livres e na grade de hora e minuto — para você registrar mesmo depois que o horário passou. Horário ocupado ou bloqueado continua escondido, e ao salvar o app avisa que o horário já passou e pergunta se quer continuar, como antes. Vale também ao remarcar para um horário livre de hoje mais cedo. E como o atendimento já foi feito, no aviso de horário passado dá para tocar em “Sim, já foi atendido — salvar como concluído”: ele já entra finalizado e, se faltar receber, abre a tela de pagamento na hora. Se salvar como agendado, o cartão atrasado também ganha o botão Concluir direto.'],
  122:['Correções da verificação diária 🔧: o aviso de conflito de sincronização agora só aparece quando os dois aparelhos mexeram de verdade na mesma parte (inclusive quem editou sem internet) — no uso em sequência, um de cada vez, ele não apita mais à toa. E desligar esse aviso em Configurações › Notificações silencia de verdade.','Tira de dias da Agenda sempre fixa 📅: ao voltar para a Agenda com a tela rolada, a tira de dias gruda no topo junto do título, como deve ser — não some mais.','Fila de sinal mais justa 💰: ela mostra só os agendamentos dos próximos 14 dias (quem está mais longe entra quando faltarem 14 dias), quem é amanhã não conta duas vezes no contador da Atenção, e quem já pagou parte é cobrado só do que falta, com o Pix da profissional quando ela tem um próprio.','Lista de espera antiga ⏳: quem ficou na lista de espera e o horário já passou aparece numa fila própria na Atenção para remarcar, avisar ou cancelar — nada some sozinho e o sino não fica avisando atraso dela.','Imagem dos horários livres mais leve 🖼️: a prévia de período longo carrega as páginas conforme você rola, fechar durante a geração não reabre a prévia sozinha e, se compartilhar só parte das imagens, baixa só as que faltam.','Ajustes finos ✨: aniversário de 29/02 cai no mesmo dia no cartão, no sino e no aviso do celular; selos de alergia/falta/conflito aparecem uma vez só no cartão aberto; a neve do Natal pausa atrás de janelas abertas; Pix de celular só com números não é mais confundido com CPF; e a taxa de cartão editada em dois aparelhos (débito num, crédito no outro) não perde mais nenhuma das duas.'],
@@ -2208,7 +2277,7 @@ function setTheme(t,e){if(t==S.theme)return;const go=()=>{S.theme=t;lookSave();R
 const NT={prox:'Atendimento próximo',fim:'Atendimento finalizado',ag:'Novo agendamento ou remarcação',can:'Cancelamento ou falta',pag:'Pagamento registrado',est:'Estoque baixo',ani:'Aniversário de cliente',sin:'Conflito de sincronização entre aparelhos',atr:'Atendimento atrasado (a cada 2 min) ou em andamento sem conclusão (1 vez após o fim)'},NI={prox:'⏱',fim:'✓',ag:'+',can:'×',pag:'$',est:'!',ani:'★',sin:'⇄',atr:'!'};
 const UN=()=>{const n=((S.nt||{}).list||[]).filter(x=>!x.r).length;return n?n>9?'9+':n:''};
 const tAgo=ts=>{const d=(Date.now()-ts)/6e4;return d<1?'agora':d<60?Math.floor(d)+' min':d<1440?Math.floor(d/60)+' h':fm(ds(new Date(ts)))};
-function notify(tp,t,b,k){const n=S.nt;if(!n||!n.on[tp])return;if(k)n.list=n.list.filter(x=>x.k!=k);n.list.unshift({id:uid(),ts:Math.max(Date.now(),(n.clr||0)+1),tp,t,b,r:0,k});if(n.list.length>100)n.list.length=100;sv();document.querySelectorAll('.bell i').forEach(e=>e.textContent=UN());ban(t,b);if(window.Android&&Android.showNotif&&document.hidden)Android.showNotif(t,b);if(n.sys&&'Notification'in window&&Notification.permission=='granted'&&document.hidden){try{new Notification(t,{body:b})}catch(e){}}}
+function notify(tp,t,b,k,quiet){const n=S.nt;if(!n||!n.on[tp])return;if(k)n.list=n.list.filter(x=>x.k!=k);n.list.unshift({id:uid(),ts:Math.max(Date.now(),(n.clr||0)+1),tp,t,b,r:0,k});if(n.list.length>100)n.list.length=100;sv();document.querySelectorAll('.bell i').forEach(e=>e.textContent=UN());if(!quiet)ban(t,b); /* v125: quiet = so sino, sem banner na tela */if(window.Android&&Android.showNotif&&document.hidden)Android.showNotif(t,b);if(n.sys&&'Notification'in window&&Notification.permission=='granted'&&document.hidden){try{new Notification(t,{body:b})}catch(e){}}}
 function ban(t,b){let e=$('#nb');if(!e){e=document.createElement('div');e.id='nb';document.body.appendChild(e)}e.innerHTML=`<b>${E(t)}</b><div>${E(b)}</div>`;e.onclick=()=>{e.className='';nc()};e.className='on';clearTimeout(ban.i);ban.i=setTimeout(()=>e.className='',4500)}
 const NTC=()=>{const n=S.nt;return`<div class="cd"><b>Notificações</b>${Object.entries(NT).map(x=>`<div class="ck"><input type="checkbox" ${n.on[x[0]]?'checked':''} onchange="S.nt.on['${x[0]}']=this.checked?1:0;sv()"><span>${x[1]}</span></div>`).join('')}<label style="display:block;margin-top:8px">Avisar atendimento próximo com antecedência de</label><div class="pills">${[10,15,30,60].map(m=>`<span class="pill ${n.lead==m?'on':''}" onclick="S.nt.lead=${m};R()">${m} min</span>`).join('')}</div>${'Notification'in window&&!window.Android?`<div class="ck"><input type="checkbox" ${n.sys?'checked':''} onchange="nsys(this.checked)"><span>Também como notificação do sistema</span></div>`:''}${window.Android&&Android.status?ASTAT():''}${LNP()?'<p class="mu" style="margin:10px 0 0">No iPhone, os avisos chegam com o app fechado.</p>':''}<div class="row" style="margin-top:12px"><button class="btn o" onclick="ntest(0)">Testar agora</button><button class="btn o" onclick="ntest(1)">Testar em 10 s</button></div>${(window.Android||LNP())?'<p class="mu" style="margin:8px 0 0">Com o app fechado: atendimento próximo, término e aniversário.</p>':'<p class="mu" style="margin:8px 0 0">No navegador, os avisos funcionam com o app aberto.</p>'}${SALSKIP>0?'<p class="mu" style="margin:8px 0 0">⚠️ '+SALSKIP+' aviso(s) ficaram de fora do agendamento (limite do sistema) — os mais próximos foram agendados.</p>':''}</div>`};
 function nsys(on){if(!on){S.nt.sys=0;return sv()}try{Notification.requestPermission().then(p=>{S.nt.sys=p=='granted'?1:0;R()})}catch(e){S.nt.sys=0}}
@@ -2444,8 +2513,9 @@ const ctag=c=>{const l=LD(c);return l==null?['Sem atendimentos','']:l>30?['Inati
 function CLI(){const q=nz(S.q),qd=S.q.replace(/\D/g,''),soDig=/^[\d\s()+.-]+$/.test(S.q.trim())&&qd.length>=3;let L=S.cl.filter(c=>nz(c.n+' '+(c.sv||'')+' '+((c.svs||[]).join(' '))).includes(q)||(soDig&&(c.ph||'').replace(/\D/g,'').includes(qd))); /* v77: nome com número não casa com o telefone de todo mundo */const f=S.cf;if(f=='Ativos')L=L.filter(c=>{const l=LD(c);return !c.off&&l!=null&&l<=30});if(f=='Inativos')L=L.filter(c=>c.off);if(f=='Para retornar')L=L.filter(c=>{const l=LD(c);return !c.off&&l!=null&&l>=10&&l<=30});if(f=='Aniversariantes')L=L.filter(c=>!c.off&&(c.bd?+c.bd.slice(5,7):c.b)==new Date().getMonth()+1);L=csort(L);if(CLI.q!==S.q||CLI.f!==S.cf){CLI.n=0;CLI.q=S.q;CLI.f=S.cf}const shown=L.slice(0,(CLI.n||0)+50);
 const at=S.cl.filter(c=>{const l=LD(c);return !c.off&&l!=null&&l<=30}).length,rt=S.cl.filter(c=>{const l=LD(c);return !c.off&&l!=null&&l>=10&&l<=30}).length,an=S.cl.filter(c=>!c.off&&(c.bd?+c.bd.slice(5,7):c.b)==new Date().getMonth()+1).length;
 return HD('Clientes')+`<input id="qcl" placeholder="🔍 Buscar clientes por nome, serviço ou telefone…" value="${E(S.q)}" oninput="S.q=this.value;sv();clearTimeout(CLI.t);CLI.t=setTimeout(()=>{const p=this.selectionStart;R();const i=$('#qcl');if(i){i.focus();i.setSelectionRange(p,p)}},250)">${S.imp?'<button class="btn o imp" onclick="imp()">Importar contatos</button>':''}<div class="pills">${[['Todos',0],['Ativos',0],['Para retornar',rt],['Aniversariantes',an],['Inativos',0]].map(x=>`<span class="pill ${f==x[0]?'on':''} ${x[0]=='Para retornar'?'pr':''}" onclick="S.cf='${x[0]}';R()">${x[0]}${x[1]?`<span class="cnt">${x[1]}</span>`:''}</span>`).join('')}</div><div class="cd g2" style="grid-template-columns:repeat(3,minmax(0,1fr));text-align:center"><div><h2>${at}</h2><span class="mu">clientes ativos</span></div><div style="cursor:pointer" onclick="S.cf='Para retornar';R()"><h2 style="color:var(--wt)">${rt}</h2><span class="mu">para retornar</span></div><div style="cursor:pointer" onclick="S.cf='Aniversariantes';R()"><h2>${an}</h2><span class="mu">aniversariantes do mês</span></div></div>${S.cf=='Aniversariantes'?'<div class="row cd" style="padding:10px 14px"><span>Aniversariantes do mês</span><a class="lk" onclick="S.cf=\'Todos\';R()">Limpar</a></div>':''}${S.cf=='Para retornar'?'<div class="row cd" style="padding:10px 14px"><span>Último atendimento há 10 a 30 dias</span><a class="lk" onclick="S.cf=\'Todos\';R()">Limpar</a></div>':''}<div class="row"><h3>Meus clientes</h3><a class="lk" onclick="cso()">Ordenar: ${({nome:'Nome',recentes:'Recentes',ultimo:'Último atendimento',vip:'VIP'})[S.cso||'nome']} ⌄</a></div><p class="clhint">Toque na cliente para ver as ações</p><div class="cllist">${shown.map(c=>{const g=ctag(c),l=LD(c),xp=CLI.exp==c.id;return`<div class="clrow ${c.off?'off':''} ${xp?'xp':''}" data-cid="${c.id}"><div class="cltop" onclick="CLI.exp=CLI.exp==${c.id}?0:${c.id};R()"><span class="avw"><span class="av">${c.pic?`<img loading="lazy" decoding="async" src="${E(c.pic)}">`:E(c.n.split(' ').map(x=>x[0]).slice(0,2).join(''))}</span>${c.vip?'<span class="crn">👑</span>':''}</span><div class="clinfo"><div class="clnm"><b>${E(c.n)}</b>${algTag(c)}${faltasN(c.id)>=2?falTag(c.id):''}<span class="tag ${c.off||c.nv?'':g[1]}" ${c.off?'style="background:var(--bd);color:var(--mu)"':''}>${c.off?'Inativo':c.nv?'Novo contato':g[0]}</span></div><div class="clph">${E(c.ph||'Sem telefone cadastrado')}</div><div class="clsv">${E((c.svs&&c.svs.length?c.svs.join(', '):c.sv)||'Sem serviço definido')} · ${c.nv||l==null?'<span>Sem atendimentos ainda</span>':`<b class="${l>=10?'rt':''}">há ${l} dias</b>`}</div></div><button type="button" class="clwa ${c.ph?'':'off'}" aria-label="WhatsApp de ${E(c.n)}" onclick="event.stopPropagation();msg(${c.id})"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICN.wa}</svg></button><span class="clchev">›</span></div>${xp?`<div class="clacts"><span class="clact" onclick="msg(${c.id})">💬 Mensagem</span><span class="clact hot" onclick="rsq();nap(${c.id})">📅 Agendar</span><span class="clact" onclick="rsq();hist(${c.id})">🕘 Histórico</span><span class="clact" onclick="rsq();ncl(${c.id})">✏️ Editar</span><span class="clact" onclick="rsq();ana(${c.id})">📋 Anamnese</span><span class="clact dng" onclick="atv(${c.id})">${c.off?'✅ Ativar':'🚫 Inativar'}</span></div>`:''}</div>`}).join('')||'<p class="mu">Nenhum cliente encontrado.</p>'}</div>${L.length>shown.length?`<button class="btn o" style="width:100%;margin-top:10px" onclick="CLI.n=(CLI.n||0)+50;R()">Ver mais (${shown.length} de ${L.length})</button>`:''}`}
-function imp(){om(`<h3 style="margin-top:0">Importar contatos</h3><p class="mu">Os contatos entram como clientes. Telefones já cadastrados são ignorados.</p>${'contacts'in navigator&&'ContactsManager'in window?'<button class="btn" onclick="impAg()">Escolher da agenda do celular</button><div style="height:8px"></div>':''}<button class="btn o" onclick="impF()">Importar arquivo (.vcf ou .csv)</button><p class="mu">Exporte seus contatos em vCard (.vcf): iPhone via iCloud.com › Contatos › Exportar vCard; Google Contatos › Exportar. A escolha direta da agenda só funciona no Chrome do Android.</p><button class="btn o" onclick="cm()">Cancelar</button>`)}
-async function impAg(){try{const r=await navigator.contacts.select(['name','tel'],{multiple:true});addC(r.map(x=>({n:(x.name&&x.name[0])||'',p:(x.tel&&x.tel[0])||''})))}catch(e){toast('Não foi possível acessar a agenda')}}
+function imp(){om(`<h3 style="margin-top:0">Importar contatos</h3><p class="mu">Os contatos entram como clientes. Telefones já cadastrados são ignorados e os agendamentos não são mexidos.</p><button class="btn" onclick="impAg()">Escolher da agenda do celular</button><div style="height:8px"></div><button class="btn o" onclick="impF()">Importar arquivo (.vcf ou .csv)</button><p class="mu">Exporte seus contatos em vCard (.vcf): iPhone via iCloud.com › Contatos › Exportar vCard; Google Contatos › Exportar. A escolha direta da agenda só funciona abrindo o link do app no Chrome do Android.</p><button class="btn o" onclick="cm()">Cancelar</button>`)} /* v125: botão da agenda sempre visível, também no app instalado */
+function impHelp(){om(`<h3 style="margin-top:0">A agenda do celular não abriu aqui</h3><p>Neste aparelho, do jeito que o app está aberto (app instalado ou iPhone), o celular não deixa escolher os contatos direto da agenda. Não é erro seu — é uma limitação do aparelho.</p><p><b>Jeito 1 — escolher direto da agenda:</b> abra o link do Meu Estúdio no <b>Chrome do Android</b> e toque de novo em Importar contatos › Escolher da agenda do celular.</p><a class="btn" style="text-align:center;text-decoration:none;box-sizing:border-box" href="https://brunolimaofc.github.io/meu-estudio/" target="_blank" rel="noopener">Abrir no Chrome: brunolimaofc.github.io/meu-estudio</a><div style="height:8px"></div><p><b>Jeito 2 — importar por arquivo:</b> exporte seus contatos em vCard (.vcf) — iPhone: iCloud.com › Contatos › Exportar vCard; Android/Google: Google Contatos › Exportar — e importe o arquivo aqui.</p><button class="btn o" onclick="impF()">Importar arquivo (.vcf ou .csv)</button><button class="btn o" onclick="imp()">Voltar</button>`)}
+async function impAg(){if(!('contacts'in navigator&&navigator.contacts&&navigator.contacts.select&&'ContactsManager'in window))return impHelp();try{const r=await navigator.contacts.select(['name','tel'],{multiple:true});if(r&&r.length)addC(r.map(x=>({n:(x.name&&x.name[0])||'',p:(x.tel&&x.tel[0])||''})))}catch(e){impHelp()}} /* v125: indisponível/bloqueado/erro = orientação clara na hora, sem erro seco; cancelar a escolha mantém esta tela */
 function impF(){const f=document.createElement('input');f.type='file';f.accept='.vcf,.csv,text/vcard,text/csv,text/plain';f.onchange=()=>{const fl=f.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{try{addC(/\.csv$/i.test(fl.name)?pcsv(r.result):pvcf(r.result))}catch(e){toast('Arquivo não reconhecido')}};r.readAsText(fl)};f.click()}
 function pvcf(t){const qp=v=>{if(!/=([0-9A-F]{2})/i.test(v))return v;try{const bytes=v.replace(/=\r?\n/g,'').split(/=([0-9A-F]{2})/i).map((x,i)=>i%2?String.fromCharCode(parseInt(x,16)):x).join('');return decodeURIComponent(escape(bytes))}catch(e){return v.replace(/=([0-9A-F]{2})/gi,(m,h)=>String.fromCharCode(parseInt(h,16)))}};const un=v=>qp(v).replace(/\\n/gi,' ').replace(/\\([,;\\])/g,'$1').trim();return t.replace(/\r?\n[ \t]/g,'').split(/BEGIN:VCARD/i).slice(1).map(b=>{const g=k=>{const m=b.match(new RegExp('^'+k+'[^:\\n]*:(.*)$','im'));return m?un(m[1]):''};let n=g('FN');if(!n)n=g('N').split(';').reverse().join(' ');return{n:n.replace(/\s+/g,' ').trim(),p:g('TEL')}})}
 function pcsv(t){

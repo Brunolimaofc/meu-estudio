@@ -917,6 +917,11 @@ html[data-natal="1"] #app.hdmin .subtop::before{content:"";position:absolute;top
 .ac{content-visibility:auto;contain-intrinsic-size:auto 100px}
 .clrow{content-visibility:auto;contain-intrinsic-size:auto 112px}
 .atrow{content-visibility:auto;contain-intrinsic-size:auto 107px}
+/* v132 — desempenho da Agenda: com muitos conflitos de horário, o banner
+   tinha centenas de linhas desenhadas de uma vez e travava a abertura da
+   tela; fora da tela elas esperam (mesmo content-visibility da v119).
+   Visual, texto e toque de cada linha idênticos. */
+.cnfbn .li{content-visibility:auto;contain-intrinsic-size:auto 49px}
 /* v120 — título sem travar ao voltar ao topo (Bruno: "quando eu abaixo
    ele meio que vem travando"). Causa medida: ao expandir, o título cresce
    ~51px (com Natal; ~24px sem) e a "âncora de rolagem" do navegador
@@ -946,7 +951,7 @@ main{overflow-anchor:none}
 </style></head><body><div id="app"></div><div id="m" onclick="if(event.target==this)updOut()"></div><div id="t"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=131;
+const APP_V=132;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const _MNF=new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});const money=v=>'R$ '+_MNF.format(v); /* v119: formatador criado 1 vez (era criado a cada valor na tela) */
@@ -1042,10 +1047,10 @@ function idOf(x){if(x&&typeof x=='object')return x.id!==undefined?x.id:(Array.is
    Registros diferentes com ids diferentes nunca sao fundidos as cegas. */
 function pkNew(){const i=uid();return{id:i,pkid:String(i)}}
 function pkVal(x){return String((x&&(x.pkid!=null&&x.pkid!==''?x.pkid:x.id))||'')}
-function pkShort(x){const v=pkVal(x);return v?' <span class="pkc" title="Código '+v+'">cód. …'+v.slice(-4)+'</span>':''} /* v130: selinho discreto só nos detalhes (Editar/Anamnese/Ficha/Histórico), fora da listagem de Clientes */
+function pkShort(x){const v=pkVal(x);return v?' <span class="pkc" title="Código '+E(v)+'">cód. …'+E(v.slice(-4))+'</span>':''} /* v132: código escapado no title/texto do selinho */ /* v130: selinho discreto só nos detalhes (Editar/Anamnese/Ficha/Histórico), fora da listagem de Clientes */
 function pkQ(q){return String(q||'').trim().toLowerCase().replace(/^(cód\.?|cod\.?|código|codigo)\s*/,'').replace(/^[…#\s]+/,'').replace(/\s+/g,'')}
-function pkMatchVal(v,q){const t=pkQ(q);if(t.length<4)return false;const c=String(v||'').toLowerCase();if(!c)return false;if(c===t||c.endsWith(t))return true;if(/^[\d.…-]+$/.test(t)){const d=t.replace(/\D/g,'');return d.length>=4&&/^\d+$/.test(c)&&(c===d||c.endsWith(d))}return false} /* v129: busca aceita codigo curto (ultimos 4) e completo */
-function pkMatch(x,q){return pkMatchVal(pkVal(x),q)}
+function pkMatchVal(v,q,pk){const t=pk!==undefined?pk:pkQ(q); /* v132: pk = pkQ(q) calculado 1 vez por busca */if(t.length<4)return false;const c=String(v||'').toLowerCase();if(!c)return false;if(c===t||c.endsWith(t))return true;if(/^[\d.…-]+$/.test(t)){const d=t.replace(/\D/g,'');return d.length>=4&&/^\d+$/.test(c)&&(c===d||c.endsWith(d))}return false} /* v129: busca aceita codigo curto (ultimos 4) e completo */
+function pkMatch(x,q,pk){return pkMatchVal(pkVal(x),q,pk)}
 function pkStrip(x){if(!x||typeof x!='object'||Array.isArray(x))return x;const o={};for(const k of Object.keys(x)){if(k=='pkid'||k=='h'||k=='pic'||/^(wa|waO|np|nl|nf|nb|cb|cbO|rc|rcO|rt|rtO|snO|cons)$/.test(k))continue;o[k]=x[k]}if(o.an&&typeof o.an=='object'&&!Array.isArray(o.an)&&o.an.sig){o.an=Object.assign({},o.an);delete o.an.sig}return o}
 function pkDerive(sec,x){return 900000000000000+(hid(String(sec||'')+'|'+canon(pkStrip(x)))%100000000)}
 function pkFixLists(sec,lists){try{
@@ -2034,7 +2039,7 @@ function demoSv(){Object.entries(JSON.parse(DSV)).forEach(x=>SV[x[0]]=x[1])}
 function occSt(st){return!/Cancelado|Falta|Pendente/.test(st||'')}
 function samePr(a,b){return!a||!b||a==b}
 function apOvr(d,t,m,ig,pr){const s=tm(t),e=s+m;return S.ap.find(a=>a.id!=ig&&samePr(a.pr,pr)&&a.d==d&&occSt(a.st)&&s<tm(a.t)+a.m&&e>tm(a.t))}
-function confPairs(){if(_PC&&_PC.conf)return _PC.conf;const td=ds(new Date()),L=S.ap.filter(a=>a.d>=td&&occSt(a.st)).sort((x,y)=>(x.d+x.t)<(y.d+y.t)?-1:1),pairs=[],ids=new Set();for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(b.d!=a.d||tm(b.t)>=tm(a.t)+a.m)break;if(samePr(a.pr,b.pr)&&tm(a.t)<tm(b.t)+b.m){pairs.push([a,b]);ids.add(a.id);ids.add(b.id)}}const _r={pairs:pairs,ids:ids};if(_PC)_PC.conf=_r;return _r}
+function confPairs(){if(_PC&&_PC.conf)return _PC.conf;const td=ds(new Date()),L=S.ap.filter(a=>a.d>=td&&occSt(a.st)).map(a=>({a:a,k:a.d+a.t,s:tm(a.t),e:tm(a.t)+a.m})).sort((x,y)=>x.k<y.k?-1:1),pairs=[],ids=new Set();for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const A=L[i],B=L[j],a=A.a,b=B.a;if(b.d!=a.d||B.s>=A.e)break;if(samePr(a.pr,b.pr)&&A.s<B.e){pairs.push([a,b]);ids.add(a.id);ids.add(b.id)}}const _r={pairs:pairs,ids:ids};if(_PC)_PC.conf=_r;return _r} /* v132: chave/horários 1 vez por agendamento (antes tm() e data+hora a cada comparação); mesmos pares, mesma ordem */
 /* v62 — conflito detalhado (título + texto) para o aviso grande; cfl() mantém
    a mensagem curta antiga para quem só precisa saber se há conflito (slots). */
 function occInfo(o){const pf=S.eq.find(x=>x.id==o.pr);return{tit:'Horário ocupado',det:cn(o.c)+(pf?' com '+pf.n:'')+', das '+o.t+' às '+t2s(tm(o.t)+o.m)+'.',msg:'Horário ocupado por '+cn(o.c)+(pf?' com '+pf.n:'')+' ('+o.t+' às '+t2s(tm(o.t)+o.m)+')'}}
@@ -2210,6 +2215,7 @@ function lookInit(){let v=null;try{v=JSON.parse(localStorage.getItem(LOOK_KEY)||
   else lookSave(); /* migração v66→v67: o visual atual deste aparelho vira o local dele */}
 /* Novidades por versão (aviso de atualização, 1 vez por versão, por aparelho) */
 const NOVIDADES={
+ 132:['App mais leve ⚡: a busca nos Logs do sistema e a abertura da Agenda ficaram bem mais rápidas, principalmente com muitos clientes e atendimentos guardados. Nada mudou no visual nem no jeito de usar — só ficou mais leve.'],
  131:['Gota de esmalte na Agenda 💅: o marcador de cada agendamento no trilho de horários voltou, agora em forma de gotinha de esmalte na cor do status (agendado, confirmado, concluído e os demais). É só visual: nada mudou nos agendamentos, nos valores nem no jeito de usar a Agenda.'],
  130:['Clientes mais limpo ✨: o codigozinho saiu do cartão na lista de Clientes. Ele continua aparecendo só nos detalhes da cliente (Editar, Anamnese, Ficha técnica e Histórico), e a busca por código em Clientes e nos Logs do sistema continua funcionando igual.'],
  129:['Código da cliente no cartão 🔑: agora o código de cada cliente aparece bem pequenininho e apagado no cartão dela, na lista de Clientes, e também nos detalhes (Editar, Anamnese, Ficha técnica e Histórico) — sem mudar nada no tamanho nem no visual das telas.','Buscar pelo código 🔍: na busca de Clientes, além de nome, serviço e telefone, dá para buscar pelo código da cliente — tanto o código curtinho de 4 números que aparece no cartão quanto o código completo. Nos Logs do sistema (Configurações › Segurança) entrou uma busca: digite o nome ou o código — da cliente, do agendamento ou do próprio registro — e o app mostra só os registros daquele código, mesmo que o registro mostre o nome da cliente. Os filtros Tudo, Clientes, Agendamentos e Pagamentos continuam funcionando junto com a busca.'],
@@ -3153,22 +3159,36 @@ function audDia(ts){const d=new Date(ts),dd=ds(d);
   return sem.charAt(0).toUpperCase()+sem.slice(1)+' · '+fm(dd)}
 function audHora(ts){const d=new Date(ts);return pad(d.getHours())+':'+pad(d.getMinutes())}
 let AUD_Q='';
-function audBusca(x,q){const t=String(q||'').trim();if(!t)return true;
-  if(nz((x.quem||'')+' '+(x.rotulo||'')+' '+(x.tipo||'')+' '+(x.acao||'')).includes(nz(t)))return true; /* nome/texto, como sempre */
-  if(pkMatch(x,t)||pkMatchVal(x.ref,t)||pkMatchVal(x.cref,t))return true; /* codigo do log, do registro ou da cliente (log novo) */
-  const rot=nz(x.rotulo||'');
-  const cli=(S.cl||[]).find(c=>pkMatch(c,t));
+/* v132 — desempenho da busca nos Logs: o contexto da busca (cliente/
+   agendamento/pagamento do código + mapas por código) é montado UMA vez
+   por busca, fora do filtro. Antes cada log que não casava pelo texto
+   varria clientes, agendamentos e pagamentos de novo (find dentro do
+   filtro + allAp() reconstruído por log) — com muito histórico, cada
+   busca levava ~280 ms. Resultado da busca idêntico, log a log. */
+function audCtx(q){const t=String(q||'').trim();if(!t)return null;
+  const pk=pkQ(t),all=allAp(),apEx=new Map(),apLo=new Map(),pgEx=new Map();
+  all.forEach(a=>{if(!a)return;const e=String(a.id);if(!apEx.has(e))apEx.set(e,a);const l=_pcK(a.id);if(!apLo.has(l))apLo.set(l,a)});
+  (S.pg||[]).forEach(pg=>{if(!pg)return;const e=String(pg.id);if(!pgEx.has(e))pgEx.set(e,pg)});
+  const cli=(S.cl||[]).find(c=>pkMatch(c,t,pk))||null;
+  const apq=all.find(a=>pkMatch(a,t,pk))||null;
+  const pgq=(S.pg||[]).find(p=>pkMatch(p,t,pk))||null;
+  return{t:t,pk:pk,nt:nz(t),apEx:apEx,apLo:apLo,pgEx:pgEx,cli:cli,apq:apq,pgq:pgq,
+    cliN:cli&&cli.n?nz(cli.n):'',apqN:apq?nz(cn(apq.c)):'',apqD:apq&&apq.d?nz(fm(apq.d)):''}}
+function audBusca(x,q,ctx){const c=ctx===undefined?audCtx(q):ctx;if(!c)return true;const t=c.t;
+  if(nz((x.quem||'')+' '+(x.rotulo||'')+' '+(x.tipo||'')+' '+(x.acao||'')).includes(c.nt))return true; /* nome/texto, como sempre */
+  if(pkMatch(x,t,c.pk)||pkMatchVal(x.ref,t,c.pk)||pkMatchVal(x.cref,t,c.pk))return true; /* codigo do log, do registro ou da cliente (log novo) */
+  const rot=nz(x.rotulo||''),cli=c.cli;
   if(cli){if(String(x.ref||'')===String(cli.id)||String(x.cref||'')===String(cli.id))return true;
-    const ap=allAp().find(a=>String(a.id)===String(x.ref||''));if(ap&&String(ap.c)===String(cli.id))return true;
-    const pg=(S.pg||[]).find(p=>String(p.id)===String(x.ref||''));if(pg){const a2=allAp().find(a=>a.id==pg.ap);if(a2&&String(a2.c)===String(cli.id))return true}
-    if(cli.n&&rot.includes(nz(cli.n)))return true} /* log antigo: acha pelo nome da cliente do codigo */
-  const apq=allAp().find(a=>pkMatch(a,t));
+    const ap=c.apEx.get(String(x.ref||''));if(ap&&String(ap.c)===String(cli.id))return true;
+    const pg=c.pgEx.get(String(x.ref||''));if(pg){const a2=c.apLo.get(_pcK(pg.ap));if(a2&&String(a2.c)===String(cli.id))return true}
+    if(cli.n&&rot.includes(c.cliN))return true} /* log antigo: acha pelo nome da cliente do codigo */
+  const apq=c.apq;
   if(apq){if(String(x.ref||'')===String(apq.id))return true;
-    const pg=(S.pg||[]).find(p=>String(p.id)===String(x.ref||''));if(pg&&String(pg.ap)===String(apq.id))return true;
-    if(rot.includes(nz(cn(apq.c)))&&apq.d&&rot.includes(nz(fm(apq.d))))return true} /* log antigo: nome + data do agendamento */
-  const pgq=(S.pg||[]).find(p=>pkMatch(p,t));if(pgq&&String(x.ref||'')===String(pgq.id))return true;
+    const pg=c.pgEx.get(String(x.ref||''));if(pg&&String(pg.ap)===String(apq.id))return true;
+    if(rot.includes(c.apqN)&&apq.d&&rot.includes(c.apqD))return true} /* log antigo: nome + data do agendamento */
+  if(c.pgq&&String(x.ref||'')===String(c.pgq.id))return true;
   return false} /* v129: busca nos Logs por nome ou codigo (cliente/agendamento/log) */
-function audM(f,q){if(q!==undefined)AUD_Q=String(q||'');const L=(S.aud||[]).filter(x=>x&&+x.ts&&(!f||x.tipo==f)&&audBusca(x,AUD_Q)).slice().sort((a,b)=>b.ts-a.ts);
+function audM(f,q){if(q!==undefined)AUD_Q=String(q||'');const _ctx=audCtx(AUD_Q);const L=(S.aud||[]).filter(x=>x&&+x.ts&&(!f||x.tipo==f)&&audBusca(x,AUD_Q,_ctx)).slice().sort((a,b)=>b.ts-a.ts); /* v132: contexto 1 vez por busca */
   let dia='',rows='';
   L.slice(0,100).forEach(x=>{const g=audDia(x.ts);
     if(g!==dia){dia=g;rows+='<div style="margin:16px 0 2px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mu)">'+E(g)+'</div>'}
@@ -3720,7 +3740,7 @@ function AGE(){if(S.flt=='Semana')return AGV();const sel=new Date(S.day+'T12:00'
 let L=(f=='Faltas'?S.ap.filter(a=>/Cancelado|Falta/.test(a.st)&&a.d.startsWith(S.day.slice(0,7))):(_PC&&!S.rg?(_PC.byDay.get(S.day)||[]).slice():S.ap.filter(a=>S.rg?(a.d>=S.rg.a&&a.d<=S.rg.b):a.d==S.day))).sort((a,b)=>(a.d+a.t)<(b.d+b.t)?-1:1);if(f=='Agendados')L=L.filter(a=>/Agendado|Confirmado|Pendente|Em andamento/.test(a.st));if(f=='Concluídos')L=L.filter(a=>a.st=='Concluído');if(f=='Pendentes')L=L.filter(a=>a.st=='Pendente');if(f=='Confirmados')L=L.filter(a=>a.st=='Confirmado');
 const live=f=='Faltas'?L:L.filter(a=>!/Cancelado|Falta/.test(a.st)),tot=live.reduce((s,a)=>s+a.p,0),first=live.length?live.reduce((m,a)=>a.t<m?a.t:m,'99:99'):'',last=live.length?Math.max(...live.map(a=>tm(a.t)+a.m)):0,ic=p=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 return HD('Agenda')+`<div class="row" style="align-items:flex-start;margin:12px 0 18px"><div><div style="font-size:20px;font-weight:700;letter-spacing:-.02em">${f=='Faltas'?'Faltas e cancelados · '+MMS[sel.getMonth()]+' de '+sel.getFullYear():WDF[sel.getDay()]+', '+sel.getDate()+' de '+MMS[sel.getMonth()]}</div>${S.day!=td?`<a class="lk" style="font-size:14px;font-weight:600" onclick="S.day=ds(new Date());S.rg=null;S.cx=0;R()">Voltar para hoje</a>`:'<span class="mu">Hoje</span>'}</div><div class="row" style="gap:8px"><button class="ib" aria-label="Calendário" onclick="S.cx=!S.cx;R()">${ic(ICN.cal)}</button><button class="ib" aria-label="Filtros" onclick="agf()">${ic('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>')}</button></div></div>
-${(()=>{const P=confPairs().pairs;return P.length?`<div class="cd cnfbn" style="margin-top:4px"><b style="color:#dc2626">⚠ ${P.length} conflito${P.length>1?'s':''} de horário</b><div class="mu" style="margin:4px 0 6px">Dois agendamentos no mesmo horário. Toque num item para ver o dia e remarque um deles.</div>${P.map(x=>`<div class="li" style="cursor:pointer" onclick="S.day='${x[0].d}';S.flt='Todos';S.rg=null;R()"><div style="flex:1"><b>${fm(x[0].d)} às ${x[0].t}</b> · ${E(cn(x[0].c))} × ${E(cn(x[1].c))}</div><span class="chev">›</span></div>`).join('')}</div>`:''})()}<div class="cd ${S.cx?'calm':'calw'}" id="cal" style="padding:10px 8px;margin-top:4px"><div class="cw">${S.cx?MG(sel):`<div style="display:flex;align-items:center;gap:4px"><button class="ar" onclick="S.day=ds(add(new Date(S.day+'T12:00'),-7));R()">‹</button><div class="wk" style="flex:1">${days.map(d=>`<div class="dy ${ds(d)==S.day?'on':''} ${S.rg&&ds(d)>=S.rg.a&&ds(d)<=S.rg.b?'rg':''}" data-d="${ds(d)}" onclick="dsel('${ds(d)}')"><span class="dn">${wd[d.getDay()]}</span><b>${d.getDate()}</b><span class="dm">${MMS[d.getMonth()].slice(0,3)}</span><span class="dot">${(_PC?(_PC.byDay.get(ds(d))||[]):S.ap.filter(a=>a.d==ds(d))).some(a=>!/Cancelado|Falta/.test(a.st))?'●':''}</span></div>`).join('')}</div><button class="ar" onclick="S.day=ds(add(new Date(S.day+'T12:00'),7));R()">›</button></div>`}</div></div>
+${(()=>{const P=confPairs().pairs;if(!P.length)return'';const _fm=new Map(),_cn=new Map(),F=d=>{let v=_fm.get(d);if(v===undefined){v=fm(d);_fm.set(d,v)}return v},N=c=>{let v=_cn.get(c);if(v===undefined){v=E(cn(c));_cn.set(c,v)}return v};return `<div class="cd cnfbn" style="margin-top:4px"><b style="color:#dc2626">⚠ ${P.length} conflito${P.length>1?'s':''} de horário</b><div class="mu" style="margin:4px 0 6px">Dois agendamentos no mesmo horário. Toque num item para ver o dia e remarque um deles.</div>${P.map(x=>`<div class="li" style="cursor:pointer" onclick="S.day='${x[0].d}';S.flt='Todos';S.rg=null;R()"><div style="flex:1"><b>${F(x[0].d)} às ${x[0].t}</b> · ${N(x[0].c)} × ${N(x[1].c)}</div><span class="chev">›</span></div>`).join('')}</div>`})()}<div class="cd ${S.cx?'calm':'calw'}" id="cal" style="padding:10px 8px;margin-top:4px"><div class="cw">${S.cx?MG(sel):`<div style="display:flex;align-items:center;gap:4px"><button class="ar" onclick="S.day=ds(add(new Date(S.day+'T12:00'),-7));R()">‹</button><div class="wk" style="flex:1">${days.map(d=>`<div class="dy ${ds(d)==S.day?'on':''} ${S.rg&&ds(d)>=S.rg.a&&ds(d)<=S.rg.b?'rg':''}" data-d="${ds(d)}" onclick="dsel('${ds(d)}')"><span class="dn">${wd[d.getDay()]}</span><b>${d.getDate()}</b><span class="dm">${MMS[d.getMonth()].slice(0,3)}</span><span class="dot">${(_PC?(_PC.byDay.get(ds(d))||[]):S.ap.filter(a=>a.d==ds(d))).some(a=>!/Cancelado|Falta/.test(a.st))?'●':''}</span></div>`).join('')}</div><button class="ar" onclick="S.day=ds(add(new Date(S.day+'T12:00'),7));R()">›</button></div>`}</div></div>
 <div style="display:flex;justify-content:flex-end;margin:8px 2px 0"><button class="btn o" id="agRh" style="width:auto;min-height:44px;padding:10px 16px;font-size:13.5px;border-radius:999px" onclick="rhOpen(S.day)">🕐 Horários livres</button></div>
 ${S.rg?`<div class="row cd" style="padding:10px 14px"><span>Período: <b>${fm(S.rg.a)} – ${fm(S.rg.b)}</b>${S.rg.o?' · toque no último dia':''}</span><a class="lk" onclick="S.rg=null;R()">Limpar</a></div>`:''}
 ${f!='Todos'?`<div class="row cd" style="padding:8px 14px"><span>Filtro: <b>${f}</b></span><a class="lk" onclick="S.flt='Todos';R()">Limpar</a></div>`:''}

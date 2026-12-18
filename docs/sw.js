@@ -1,4 +1,5 @@
 /* Meu Estúdio — service worker.
+   v134: marcador da Agenda gota (v131) -> ponto redondo 11px na cor do status (.ponto), trilho afastado (.tc::before left -13) e respiro .tl gap 18 — horario/duracao inteiros visiveis, previa aprovada. Backup v133 antes. Cache meu-estudio-v134.
    v133: comissao so sobre o servico recebido (acrescimo/gorjeta fora da base, historico recalculado na exibicao); estoque devolvido ao virar Falta/Cancelado (consDev, a.cons trava duplicacao; voltar a Concluido desconta de novo; apagar devolve 1 vez). Botoes Falta/Cancelar no concluido e Concluir na falta/cancelado. Backup v132 antes. Cache meu-estudio-v133.
    v132: pacote de desempenho (backup v131 antes), sem mudanca visual nem de funcoes: busca nos Logs do sistema com contexto/mapas por codigo montados 1 vez por busca (audCtx, fora do filtro; antes find+allAp por log, ~280ms com volume grande); Agenda: linhas do banner de conflitos fora da tela nao desenham ate chegar perto (.cnfbn .li content-visibility, padrao v119 — banner com centenas de linhas travava a abertura), confPairs com chave/horarios calculados 1 vez por agendamento e data/nome do banner formatados 1 vez por valor; selinho de codigo com escape E() no title/texto (pkShort). Decisoes pendentes intactas (comissao sobre acrescimo, estoque em Falta/Cancelado). Cache meu-estudio-v132.
    v131: gota de esmalte no trilho da Agenda (marcador fora do card, .acw/.gota; bolinha antiga .ac::before removida; content-visibility da v119 mantido; backup v130 antes). Cache meu-estudio-v131.
@@ -58,7 +59,7 @@
    que falhe não derruba o cache inteiro); respostas de erro nunca entram no
    cache; as fontes do Google são guardadas em cache próprio para abrir igual
    offline. A página de apresentação continua com fallback próprio. */
-const APP_V = 133;
+const APP_V = 134;
 const CACHE = 'meu-estudio-v' + APP_V;
 const FONT_CACHE = 'meu-estudio-fontes-v1'; /* sobrevive às trocas de versão */
 const CORE = ['./', './index.html', './apresentacao.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];

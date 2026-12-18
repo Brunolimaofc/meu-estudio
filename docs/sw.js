@@ -1,4 +1,5 @@
 /* Meu Estúdio — service worker.
+   v136: reversao da v135 a pedido do Bruno (neve leve/montinhos lenta no aparelho): montinhos que pousavam/derretiam nos topos da Agenda removidos por completo (CSS .ntspot, ntSpot(), chamadas no calendario/cartao/cards e pausa de scroll); volta o comportamento v134 — Clima de Natal anterior (luzinhas, neve antiga, selo de contagem, enfeites na logo intacta, sem Noel/treno/boneco), ponto redondo v134 com horario visivel e menu Glass menor. Backup v135 antes (md5 0 divergencias). Cache meu-estudio-v136.
    v135: neve leve na Agenda (montinhos pequenos nos topos do calendario/tira de dias, cartao do dia/total e cards de agendamento; floco pousa, cresce, fica ~1,5s, derrete, alterna ponto; CSS transform/opacity, teto 14, pausa oculta/modal/scroll, reduzido estatico, so com Clima de Natal ligado; previa aprovada, backup v134 antes). Cache meu-estudio-v135.
    v134: marcador da Agenda gota (v131) -> ponto redondo 11px na cor do status (.ponto), trilho afastado (.tc::before left -13) e respiro .tl gap 18 — horario/duracao inteiros visiveis, previa aprovada. Backup v133 antes. Cache meu-estudio-v134.
    v133: comissao so sobre o servico recebido (acrescimo/gorjeta fora da base, historico recalculado na exibicao); estoque devolvido ao virar Falta/Cancelado (consDev, a.cons trava duplicacao; voltar a Concluido desconta de novo; apagar devolve 1 vez). Botoes Falta/Cancelar no concluido e Concluir na falta/cancelado. Backup v132 antes. Cache meu-estudio-v133.
@@ -60,7 +61,7 @@
    que falhe não derruba o cache inteiro); respostas de erro nunca entram no
    cache; as fontes do Google são guardadas em cache próprio para abrir igual
    offline. A página de apresentação continua com fallback próprio. */
-const APP_V = 135;
+const APP_V = 136;
 const CACHE = 'meu-estudio-v' + APP_V;
 const FONT_CACHE = 'meu-estudio-fontes-v1'; /* sobrevive às trocas de versão */
 const CORE = ['./', './index.html', './apresentacao.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];

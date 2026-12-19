@@ -2,60 +2,191 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // Meu Estúdio — regras v145 (auditoria 19/12/2026, itens 1, 2, 4 e 5).
+    //
+    // IMPORTANTE — ordem de publicação:
+    // 1) Atualizar o app para a v145 em TODOS os aparelhos (dona e membros).
+    // 2) Conferir em Configurações › Sincronização que o Bruno está
+    //    "sem prazo" (ou com validade futura) — membro vencido perde o
+    //    acesso na nuvem na hora em que estas regras forem publicadas.
+    //    A dona (Poliane) nunca é afetada por validade.
+    // 3) Só então publicar estas regras no console do Firebase
+    //    (projeto meu-estudio-dd7fb › Firestore Database › Regras › colar
+    //    este arquivo inteiro › Publicar).
+    // A v145 funciona com as regras antigas e com estas; aparelho ainda na
+    // v144 ou anterior não consegue registrar pedido com as regras novas.
+
+    function acessoPath() {
+      return /databases/$(database)/documents/meta/acesso;
+    }
     function acessoDoc() {
-      return get(/databases/$(database)/documents/meta/acesso);
+      return get(acessoPath());
     }
-
-    // NUNCA usar acessoDoc().exists — ".exists" não é uma propriedade válida
-    // no resultado de get() nas regras (foi um bug real no projeto Financeiro).
-    // A forma correta é exists() com o caminho completo do documento.
+    // NUNCA usar acessoDoc().exists — ".exists" não é propriedade válida do
+    // resultado de get() nas regras. A forma correta é exists() com o caminho.
     function acessoExiste() {
-      return exists(/databases/$(database)/documents/meta/acesso);
+      return exists(acessoPath());
     }
-
     function membros() {
       return acessoDoc().data.get('membros', {});
     }
-
     function isGoogleUser() {
       return request.auth != null
         && request.auth.token.firebase.sign_in_provider == 'google.com';
     }
-
     function isOwner() {
       return isGoogleUser() && acessoExiste()
         && acessoDoc().data.donoUid == request.auth.uid;
     }
-
-    function isMember() {
+    // Item 1: validade checada NA NUVEM. Membro sem campo "val" (ou val=0)
+    // é sem prazo; com val (ms desde epoch) só acessa enquanto não venceu.
+    // A dona nunca passa por esta checagem.
+    function membroValido() {
       return isGoogleUser() && acessoExiste()
-        && (acessoDoc().data.donoUid == request.auth.uid
-          || request.auth.uid in membros());
+        && request.auth.uid in membros()
+        && membros()[request.auth.uid] is map
+        && (membros()[request.auth.uid].get('val', 0) == 0
+          || (membros()[request.auth.uid].get('val', 0) is number
+            && membros()[request.auth.uid].get('val', 0) > request.time.toMillis()));
+    }
+    function isMember() {
+      return isOwner() || membroValido();
     }
 
-    // Controle de acesso: o primeiro login com Google cria o documento como dono.
-    // Os demais só conseguem registrar o pedido em "pedidos".
+    // ---------- validação de forma (item 2) ----------
+    function soChaves(d, chaves) {
+      return d.keys().hasOnly(chaves);
+    }
+    function lista(d, k, max) {
+      return !(k in d) || (d[k] is list && d[k].size() <= max);
+    }
+    function texto(d, k, max) {
+      return !(k in d) || (d[k] is string && d[k].size() <= max);
+    }
+    function carimbo(d) {
+      return d.get('atualizadoEm', 0) is number;
+    }
+    // Seções do estado: só os documentos conhecidos, só as chaves que o app
+    // envia, com tipo e tamanho limitados. Apagar seção: só a dona.
+    function estadoValido(doc) {
+      let d = request.resource.data;
+      return carimbo(d) && (
+        (doc == 'nucleo'
+          && soChaves(d, ['name', 'user', 'icon', 'cat', 'cfg', 'hr', 'lb',
+                          'color', 'glass', 'theme', 'natal', 'atualizadoEm'])
+          && texto(d, 'name', 120) && texto(d, 'icon', 16)
+          && (!('user' in d) || d.user is map)
+          && (!('cfg' in d) || d.cfg is map)
+          && (!('hr' in d) || d.hr is map)
+          && (!('cat' in d) || d.cat is number)
+          && (!('lb' in d) || d.lb == null || d.lb is number || d.lb is string))
+        || (doc == 'clientes' && soChaves(d, ['cl', 'atualizadoEm'])
+            && lista(d, 'cl', 10000))
+        || (doc == 'agenda' && soChaves(d, ['ap', 'atualizadoEm'])
+            && lista(d, 'ap', 30000))
+        || (doc == 'financeiro' && soChaves(d, ['pg', 'dp', 'atualizadoEm'])
+            && lista(d, 'pg', 50000) && lista(d, 'dp', 50000))
+        || (doc == 'estoque'
+            && soChaves(d, ['pr', 'sm', 'smCut', 'atualizadoEm'])
+            && lista(d, 'pr', 5000) && lista(d, 'sm', 20000)
+            && texto(d, 'smCut', 10))
+        || (doc == 'equipe' && soChaves(d, ['eq', 'atualizadoEm'])
+            && lista(d, 'eq', 500))
+        || (doc == 'campanhas' && soChaves(d, ['cp', 'atualizadoEm'])
+            && lista(d, 'cp', 1000))
+        || (doc == 'servicos' && soChaves(d, ['svc', 'atualizadoEm'])
+            && (!('svc' in d) || (d.svc is map && d.svc.size() <= 1000)))
+        || (doc == 'sistema' && soChaves(d, ['bl', 'nt', 'aud', 'atualizadoEm'])
+            && lista(d, 'bl', 5000) && lista(d, 'aud', 200)
+            && (!('nt' in d) || d.nt == null || d.nt is map))
+        || (doc.matches('^arquivo_[0-9]{4}$')
+            && soChaves(d, ['arq', 'atualizadoEm']) && lista(d, 'arq', 30000))
+        || (doc.matches('^assinatura_.+$')
+            && soChaves(d, ['data', 'atualizadoEm'])
+            && d.get('data', '') is string && d.get('data', '').size() <= 700000)
+      );
+    }
+    // Item 5: só a dona troca a chave Pix do estúdio (cfg.pix/pixn no nucleo).
+    // Membro continua lendo/usando a chave para cobrar o sinal.
+    function pixIntacto(doc) {
+      return doc != 'nucleo' || isOwner()
+        || (request.resource.data.get('cfg', {}).get('pix', '')
+              == (resource == null ? ''
+                  : resource.data.get('cfg', {}).get('pix', ''))
+            && request.resource.data.get('cfg', {}).get('pixn', '')
+              == (resource == null ? ''
+                  : resource.data.get('cfg', {}).get('pixn', '')));
+    }
+
+    // ---------- controle de acesso ----------
     match /meta/acesso {
-      allow read: if isGoogleUser();
-      allow create: if isGoogleUser()
+      // Item 4: nomes/e-mails de dona/membros/pedidos não são mais legíveis
+      // por qualquer conta Google — só dona e membro válido leem.
+      allow read: if isMember();
+      // Primeiro login cria o documento como dono, já no formato exato e
+      // sem membros/pedidos pré-preenchidos.
+      allow create: if isGoogleUser() && !acessoExiste()
+        && soChaves(request.resource.data,
+             ['donoUid', 'donoEmail', 'donoNome', 'membros', 'pedidos', 'criadoEm'])
         && request.resource.data.donoUid == request.auth.uid
-        && request.resource.data.membros is map
-        && request.resource.data.pedidos is map;
-      allow update: if isOwner()
+        && texto(request.resource.data, 'donoEmail', 120)
+        && texto(request.resource.data, 'donoNome', 80)
+        && request.resource.data.get('membros', {}) is map
+        && request.resource.data.get('membros', {}).size() == 0
+        && request.resource.data.get('pedidos', {}) is map
+        && request.resource.data.get('pedidos', {}).size() == 0;
+      allow update: if
+        // Dona: gerencia membros/pedidos/validade; não transfere a posse
+        // por esta via e o documento mantém a forma conhecida.
+        (isOwner()
+          && soChaves(request.resource.data,
+               ['donoUid', 'donoEmail', 'donoNome', 'membros', 'pedidos', 'criadoEm'])
+          && request.resource.data.donoUid == resource.data.donoUid
+          && request.resource.data.get('membros', {}) is map
+          && request.resource.data.get('membros', {}).size() <= 50
+          && request.resource.data.get('pedidos', {}) is map
+          && request.resource.data.get('pedidos', {}).size() <= 50)
+        // Qualquer Google: só registra/atualiza o PRÓPRIO pedido, com
+        // tipo e tamanho limitados (item 4) — sem ler o documento.
         || (isGoogleUser()
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pedidos'])
-          && request.resource.data.get('pedidos', {}).diff(resource.data.get('pedidos', {})).affectedKeys().hasOnly([request.auth.uid]));
+          && request.resource.data.diff(resource.data)
+               .affectedKeys().hasOnly(['pedidos'])
+          && request.resource.data.get('pedidos', {})
+               .diff(resource.data.get('pedidos', {}))
+               .affectedKeys().hasOnly([request.auth.uid])
+          && request.resource.data.pedidos[request.auth.uid] is map
+          && soChaves(request.resource.data.pedidos[request.auth.uid],
+               ['nome', 'email', 'ts', 'motivo'])
+          && texto(request.resource.data.pedidos[request.auth.uid], 'nome', 80)
+          && texto(request.resource.data.pedidos[request.auth.uid], 'email', 120)
+          && texto(request.resource.data.pedidos[request.auth.uid], 'motivo', 40)
+          && request.resource.data.pedidos[request.auth.uid].get('ts', 0) is number);
       allow delete: if false;
     }
 
-    // Dados do estúdio, por seção (estado/<secao>) + fotos (fotos/<id>).
-    // Somente o dono e os membros aprovados leem e escrevem.
+    // ---------- dados do estúdio ----------
     match /estado/{doc} {
-      allow read, write: if isMember();
+      allow read: if isMember();
+      allow create, update: if isMember() && estadoValido(doc) && pixIntacto(doc);
+      // Apagar documento de seção: só a dona. Assinatura de cliente o
+      // membro pode limpar (é o comportamento normal do app).
+      allow delete: if isOwner()
+        || (membroValido() && doc.matches('^assinatura_.+$'));
     }
 
     match /fotos/{doc} {
-      allow read, write: if isMember();
+      allow read: if isMember();
+      allow create, update: if isMember()
+        && (doc == 'logo' || doc.matches('^cliente_.+$'))
+        && soChaves(request.resource.data, ['data', 'atualizadoEm'])
+        && request.resource.data.get('data', '') is string
+        && request.resource.data.get('data', '').size() <= 900000
+        && carimbo(request.resource.data);
+      // Logo: só a dona apaga. Foto de cliente: membro válido pode limpar.
+      allow delete: if isOwner()
+        || (membroValido() && doc.matches('^cliente_.+$'));
     }
+
+    // Qualquer outra coleção/documento: negado (sem match = sem acesso).
   }
 }

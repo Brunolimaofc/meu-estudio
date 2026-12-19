@@ -997,7 +997,7 @@ main{overflow-anchor:none}
 </style></head><body><div id="app"></div><div id="m" onclick="if(event.target==this)updOut()"></div><div id="t"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=149;
+const APP_V=150;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const _MNF=new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});const money=v=>'R$ '+_MNF.format(v); /* v119: formatador criado 1 vez (era criado a cada valor na tela) */
@@ -2010,10 +2010,11 @@ async function firstSync(){
     for(const id in fotosR){if(fotosR[id]&&fotosR[id].data&&!want[id]){applyPhoto(id,fotosR[id].data);PHOTOS[id]=H(fotosR[id].data)+'@'+(fotosR[id].atualizadoEm||Date.now())}}
     fbSaveSync();
     const fm=(fotoUp||fotoDown)?' · fotos em conflito: '+(fotoDown?fotoDown+' da nuvem':'')+(fotoDown&&fotoUp?' + ':'')+(fotoUp?fotoUp+' deste aparelho':'')+' (venceu a mais recente)':'';
-    if(up.length&&down.length)toast('Sincronizado: '+up.length+' grupo(s) enviado(s), '+down.length+' recebido(s)'+(won.length?' · venceu: '+won.join(', '):'')+fm);
-    else if(up.length)toast('Seus dados foram enviados para a nuvem'+fm);
-    else if(down.length)toast('Dados da nuvem aplicados neste aparelho'+fm);
-    else if(fm)toast('Fotos sincronizadas'+fm);
+    /* v150: sucesso de sincronizacao nao mostra toast (pedido do Bruno) —
+       o status fica so no pontinho ao lado do sino: amarelo enviando,
+       verde enviado, vermelho erro, cinza sem internet/nao conectado.
+       Tocar no pontinho mostra o status (syncInfo). Erros e conflitos
+       importantes continuam avisando (sino/toast de erro). */
     try{reconcileCons()}catch(e){} /* v145 */
     flushDiscard();try{bkAfterSync()}catch(e){}R();syncDot(); /* v95 (média 4): cópia de hoje refeita já sincronizada */
   }catch(e){CLOUD.err='Falha ao sincronizar';syncDot()}
@@ -2046,16 +2047,17 @@ function syncDot(){
   const e=document.querySelector('.sdot');if(!e)return;
   const pend=CLOUD.pend||Object.keys(DIRTY).length>0;
   const off=navigator.onLine===false; /* v69: sem internet a bolinha fica âmbar (pendente), nunca verde */
-  e.className='sdot '+(off?'pend':!CLOUD.on?'':CLOUD.role=='waiting'?'wait':CLOUD.err?'err':pend?'pend':'on');
-  e.title=off?'Sem internet — alterações salvas neste aparelho e sincronizam quando a internet voltar':!CLOUD.on?'Não sincronizado — dados só neste aparelho':CLOUD.role=='waiting'?'Aguardando liberação — nada está sincronizando':CLOUD.err?CLOUD.err:pend?'Sincronizando…':'Sincronizado';
+  e.className='sdot '+(off?'':!CLOUD.on?'':CLOUD.role=='waiting'?'wait':CLOUD.err?'err':pend?'pend':'on'); /* v150: cinza = sem internet ou nao conectado */
+  e.title=off?'Sem internet — alterações salvas neste aparelho e sincronizam quando a internet voltar':!CLOUD.on?'Não sincronizado — dados só neste aparelho':CLOUD.role=='waiting'?'Aguardando liberação — nada está sincronizando':CLOUD.err?CLOUD.err:pend?'Enviando para a nuvem…':'Enviado — tudo sincronizado';
 }
 /* guarda qual seção falhou e por quê, para mostrar ao tocar na bolinha */
 function setErrSec(id,e){CLOUD.errSec=id||'';const c=e&&e.code?String(e.code):'';const m=e&&e.message?String(e.message):(e?String(e):'');CLOUD.errMsg=(c?c:'')+(c&&m?' — ':'')+(m?m.slice(0,140):'')}
 function syncInfo(){
+  if(navigator.onLine===false)return toast('Sem internet — alterações salvas neste aparelho e enviadas quando a internet voltar.');
   if(!CLOUD.on)return toast('Não sincronizado — os dados ficam só neste aparelho. Conecte com o Google em Configurações.');
   if(CLOUD.role=='waiting')return toast('Aguardando liberação do dono do estúdio.');
   if(CLOUD.err)return toast(CLOUD.err+(CLOUD.err=='Falha ao sincronizar'&&CLOUD.errSec?' · '+CLOUD.errSec+(CLOUD.errMsg?' — '+CLOUD.errMsg:''):'')+(CLOUD.lastSync?' · última sync '+new Date(CLOUD.lastSync).toLocaleTimeString('pt-BR'):''));
-  toast('Sincronizado como '+(CLOUD.user&&CLOUD.user.email||'')+(CLOUD.lastSync?' · última sync '+new Date(CLOUD.lastSync).toLocaleTimeString('pt-BR'):'')+(Object.keys(DIRTY).length?' · enviando alterações…':'')+((S.confl&&S.confl.length)?' · '+S.confl.length+' conflito(s) resolvido(s) (valeu a nuvem)':''));
+  toast((Object.keys(DIRTY).length?'Enviando alterações… · ':'Enviado ✓ · sincronizado como ')+(CLOUD.user&&CLOUD.user.email||'')+(CLOUD.lastSync?' · última sync '+new Date(CLOUD.lastSync).toLocaleTimeString('pt-BR'):'')+((S.confl&&S.confl.length)?' · '+S.confl.length+' conflito(s) resolvido(s) (valeu a nuvem)':''));
 }
 function WAIT(){const u=CLOUD.user||{};return`<div class="ob" style="text-align:center">${ntLogo('🪷','margin:40px auto 10px;width:64px;height:64px;font-size:30px')}<h1>Aguardando liberação</h1><p class="c">Você entrou com <b>${E(u.email||'')}</b>.<br>O dono do estúdio precisa aprovar seu acesso para sincronizar os dados.</p><p class="c mu">Enquanto isso, você pode continuar usando o app só neste aparelho.</p><button class="btn" onclick="CLOUD.waitLocal=true;R()">Continuar sem sincronizar</button><div style="height:8px"></div><button class="btn o" onclick="gLogout()">Sair da conta Google</button></div>`}
 function SYNC_(){
@@ -2309,6 +2311,7 @@ function lookInit(){let v=null;try{v=JSON.parse(localStorage.getItem(LOOK_KEY)||
   else lookSave(); /* migração v66→v67: o visual atual deste aparelho vira o local dele */}
 /* Novidades por versão (aviso de atualização, 1 vez por versão, por aparelho) */
 const NOVIDADES={
+ 150:['Sem aviso repetido ao entrar 🤫☁️: aquela mensagem “Seus dados foram enviados para a nuvem” não aparece mais ao abrir o app nem ao sincronizar. O status fica só no pontinho ao lado do sino — amarelo enviando, verde enviado, vermelho se der erro e cinza sem internet. Tocando no pontinho você vê o status na hora. Erros importantes continuam avisando.'],
  149:['Arrastar para trocar o dia funciona no campo todo 👆📅: na Agenda, abaixo do cartão com o total do dia, agora dá para arrastar para o lado em qualquer ponto da área de baixo — em cima de um agendamento ou no espaço vazio, mesmo em dia com um atendimento só ou nenhum — para ir ao próximo dia ou voltar ao anterior. A tela continua fixa, e rolar para cima/baixo e tocar num agendamento seguem normais.'],
  148:['Arrastar na lista da Agenda troca o dia 👆📅: na área dos agendamentos, abaixo do cartão com o total do dia, arraste o dedo para a esquerda para ir ao próximo dia e para a direita para voltar ao dia anterior. A tela não desliza — cabeçalho, tira de dias e menu ficam fixos; só a lista acompanha levemente o dedo e troca com um fade, atualizando a data, o dia selecionado na tira e o total. Só troca com arrasto bem de lado e distância mínima, então rolar para cima/baixo e tocar num agendamento continuam normais, sem deixar o app lento.'],
  147:['Mensagem editável antes de enviar ✏️💬: ao tocar em avisar/lembrar pelo WhatsApp, a mensagem pronta aparece numa caixa de texto na própria folha — você pode ajustar o que quiser e só então tocar em Enviar no WhatsApp. Vale também ao enviar de novo (a folha “Aviso já aberto no WhatsApp” já traz o texto editável, com “Já enviei” e “Agora não”) e nas cobranças de sinal, aniversário, confirmação, cobrança, retorno e demais avisos pelo WhatsApp. Cancelar não envia nem marca nada, e mensagem vazia não é enviada.','Modelo de aviso nas Configurações 📝: em Configurações › Estúdio › Modelo de aviso você escreve o texto padrão do aviso/lembrete, com botões para inserir as variáveis {cliente}, {data}, {hora}, {servico}, {valor}, {estudio} (e também {falta}, {endereco} e {mapa}), que são trocadas pelos dados de cada atendimento. Tem “Restaurar padrão”, o modelo sincroniza entre os aparelhos e a edição feita na hora de enviar vale só para aquele envio, sem alterar o modelo salvo.'],

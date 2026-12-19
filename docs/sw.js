@@ -1,4 +1,5 @@
 /* Meu Estúdio — service worker.
+   v148: arrastar na lista da Agenda (abaixo do total) troca o dia — esquerda proximo, direita anterior; tela fixa (cabecalho/tira/menu nao deslizam), lista acompanha leve + fade, data/tira/total atualizam; bem lateral + distancia minima, vertical/clique intactos, 1 dedo. Backup v147 antes md5 0 divergencias. Cache meu-estudio-v148.
    v147: mensagem WhatsApp editavel antes do envio (folha do aviso/reenvio com textarea visivel, Enviar de novo/Ja enviei/Agora nao; sinal, aniversario, confirmacao, cobranca, retorno, espera, encaixe e mudanca de horario pelo mesmo editor; cancelar nao marca, vazio bloqueado) + Modelo de aviso em Configuracoes > Estudio (S.cfg.rm na secao nucleo/cfg, sincroniza com merge por campo; variaveis {cliente} {data} {hora} {servico} {valor} {estudio} {falta} {endereco} {mapa} com botoes inserir, restaurar padrao; edicao pontual nao altera modelo). Backup v146 antes md5 0 divergencias. Cache meu-estudio-v147.
    v146: tema Ano Novo branco/prata paz (opcao 2): automatico Natal 1-30/dez, Ano Novo 31/dez-30/jan estatico leve sem neve/gorro (logo intacta anel prata, selo Paz ano), depois desliga; Configuracoes textos coerentes por aparelho. Backup v145 antes md5 0 divergencias. Cache meu-estudio-v146.
    v145: correcoes da auditoria v144 itens 1-12: validade de membro e schema/allowlist nas regras Firestore (firestore.rules no repo, publicar no console apos atualizar os aparelhos — dona nunca tranca, membro sem prazo segue), meta/acesso nao legivel por qualquer Google (pedido limitado, app percebe liberacao relendo), Pix do estudio so a dona troca (app+regras; membro usa p/ cobrar sinal), XSS da chave Pix no onclick removido (clique passa so id), PIN/padrao com limite de tentativas e espera progressiva + remover bloqueio pede confirmacao (dados locais nao cifrados, declarado), estoque concluir x Falta reconcilia devolucao 1x e mesmo produto 2 linhas agrega sem inflar no merge, contraste etiquetas escuro >=4,5:1 em todas as cores, saudacao Boas festas apos Natal igual ao selo, gorro no login/apresentacao/espera, log extra da 1a conclusao removido. Natal 1dez-30jan, ponto redondo, menu Glass menor intactos. Backup v144 antes (md5 0 divergencias). Cache meu-estudio-v146.
@@ -72,7 +73,7 @@
    que falhe não derruba o cache inteiro); respostas de erro nunca entram no
    cache; as fontes do Google são guardadas em cache próprio para abrir igual
    offline. A página de apresentação continua com fallback próprio. */
-const APP_V=147;
+const APP_V=148;
 const CACHE = 'meu-estudio-v' + APP_V;
 const FONT_CACHE = 'meu-estudio-fontes-v1'; /* sobrevive às trocas de versão */
 const CORE = ['./', './index.html', './apresentacao.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];

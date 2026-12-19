@@ -1,4 +1,5 @@
 /* Meu Estúdio — service worker.
+   v138: Clima de Natal automatico estendido a pedido do Bruno: de 1 de dezembro a 30 de janeiro (era 1 a 26 de dezembro); ntOn cobre dezembro inteiro + janeiro ate dia 30, selo vira Boas festas apos 25/12 e em janeiro, textos de Configuracoes/toast atualizados, Ligado/Desligado intactos por aparelho. Backup v137 antes (md5 0 divergencias). Cache meu-estudio-v138 (APP_V do sw corrigido de 136 p/ 138).
    v137: gorro de Natal da logo trocado pelo enviado pelo Bruno (imagem recortada do fundo preto, webp leve embutido, encaixado como vestido na logo, pompom lateral, logo intacta; so com Clima de Natal ligado). Backup v136 antes (md5 0 divergencias). Cache meu-estudio-v137.
    v136: reversao da v135 a pedido do Bruno (neve leve/montinhos lenta no aparelho): montinhos que pousavam/derretiam nos topos da Agenda removidos por completo (CSS .ntspot, ntSpot(), chamadas no calendario/cartao/cards e pausa de scroll); volta o comportamento v134 — Clima de Natal anterior (luzinhas, neve antiga, selo de contagem, enfeites na logo intacta, sem Noel/treno/boneco), ponto redondo v134 com horario visivel e menu Glass menor. Backup v135 antes (md5 0 divergencias). Cache meu-estudio-v137.
    v135: neve leve na Agenda (montinhos pequenos nos topos do calendario/tira de dias, cartao do dia/total e cards de agendamento; floco pousa, cresce, fica ~1,5s, derrete, alterna ponto; CSS transform/opacity, teto 14, pausa oculta/modal/scroll, reduzido estatico, so com Clima de Natal ligado; previa aprovada, backup v134 antes). Cache meu-estudio-v135.
@@ -62,7 +63,7 @@
    que falhe não derruba o cache inteiro); respostas de erro nunca entram no
    cache; as fontes do Google são guardadas em cache próprio para abrir igual
    offline. A página de apresentação continua com fallback próprio. */
-const APP_V = 136;
+const APP_V = 138;
 const CACHE = 'meu-estudio-v' + APP_V;
 const FONT_CACHE = 'meu-estudio-fontes-v1'; /* sobrevive às trocas de versão */
 const CORE = ['./', './index.html', './apresentacao.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];

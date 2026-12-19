@@ -984,10 +984,20 @@ main{overflow-anchor:none}
 :root[data-theme="dark"] input:not([type=checkbox]):not([type=radio]):not([type=color]),:root[data-theme="dark"] select,:root[data-theme="dark"] textarea{background:var(--inp)!important;border-color:var(--inb)!important;color:#fff!important;-webkit-text-fill-color:#fff}
 :root[data-theme="dark"] .sh{background:var(--shb)}
 :root[data-theme="dark"] .dinp{background:var(--dinp);border-color:var(--inb)}
+/* v149 — Agenda: a area de arrastar p/ trocar o dia ocupa todo o campo
+   abaixo do total, ate perto do menu, mesmo com 0/1 atendimento (antes a
+   lista so tinha a altura do conteudo e o vazio de baixo nao respondia).
+   .mwrap vira coluna flexivel so na Agenda (classe posta em agswp, antes
+   da pintura) e #agList estica ate o fim; os demais blocos nao encolhem.
+   Titulo/tira sticky e rolagem vertical intactos. */
+.mwrap.agfill{display:flex;flex-direction:column}
+.mwrap.agfill>*{flex:none}
+.mwrap.agfill>#agList{flex:1 0 auto}
+.mwrap.agfill+.appver{pointer-events:none} /* v149: versao sobre o campo de arrasto, sem bloquear o dedo */
 </style></head><body><div id="app"></div><div id="m" onclick="if(event.target==this)updOut()"></div><div id="t"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=148;
+const APP_V=149;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const _MNF=new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});const money=v=>'R$ '+_MNF.format(v); /* v119: formatador criado 1 vez (era criado a cada valor na tela) */
@@ -2299,6 +2309,7 @@ function lookInit(){let v=null;try{v=JSON.parse(localStorage.getItem(LOOK_KEY)||
   else lookSave(); /* migração v66→v67: o visual atual deste aparelho vira o local dele */}
 /* Novidades por versão (aviso de atualização, 1 vez por versão, por aparelho) */
 const NOVIDADES={
+ 149:['Arrastar para trocar o dia funciona no campo todo 👆📅: na Agenda, abaixo do cartão com o total do dia, agora dá para arrastar para o lado em qualquer ponto da área de baixo — em cima de um agendamento ou no espaço vazio, mesmo em dia com um atendimento só ou nenhum — para ir ao próximo dia ou voltar ao anterior. A tela continua fixa, e rolar para cima/baixo e tocar num agendamento seguem normais.'],
  148:['Arrastar na lista da Agenda troca o dia 👆📅: na área dos agendamentos, abaixo do cartão com o total do dia, arraste o dedo para a esquerda para ir ao próximo dia e para a direita para voltar ao dia anterior. A tela não desliza — cabeçalho, tira de dias e menu ficam fixos; só a lista acompanha levemente o dedo e troca com um fade, atualizando a data, o dia selecionado na tira e o total. Só troca com arrasto bem de lado e distância mínima, então rolar para cima/baixo e tocar num agendamento continuam normais, sem deixar o app lento.'],
  147:['Mensagem editável antes de enviar ✏️💬: ao tocar em avisar/lembrar pelo WhatsApp, a mensagem pronta aparece numa caixa de texto na própria folha — você pode ajustar o que quiser e só então tocar em Enviar no WhatsApp. Vale também ao enviar de novo (a folha “Aviso já aberto no WhatsApp” já traz o texto editável, com “Já enviei” e “Agora não”) e nas cobranças de sinal, aniversário, confirmação, cobrança, retorno e demais avisos pelo WhatsApp. Cancelar não envia nem marca nada, e mensagem vazia não é enviada.','Modelo de aviso nas Configurações 📝: em Configurações › Estúdio › Modelo de aviso você escreve o texto padrão do aviso/lembrete, com botões para inserir as variáveis {cliente}, {data}, {hora}, {servico}, {valor}, {estudio} (e também {falta}, {endereco} e {mapa}), que são trocadas pelos dados de cada atendimento. Tem “Restaurar padrão”, o modelo sincroniza entre os aparelhos e a edição feita na hora de enviar vale só para aquele envio, sem alterar o modelo salvo.'],
  146:['Tema de Ano Novo branco/prata 🤍: o clima de festa agora troca sozinho — Natal de 1 a 30 de dezembro e Ano Novo branco/prata paz de 31 de dezembro a 30 de janeiro, com selo “Paz” do ano novo, brilhos prateados e botão + branco; depois desliga sozinho. É enfeite estático e leve, sem neve nem gorro no Ano Novo (a logo fica intacta, só com anel prata) e sem cobrir horário nem texto. Em Configurações › Aparência › Clima de Natal e Ano Novo você escolhe Automático, Ligado ou Desligado — vale só para este aparelho.'],
@@ -2891,9 +2902,20 @@ c.onpointerdown=e=>{x0=e.clientX;y0=e.clientY;mv=false;const tg=e.target.closest
    total atualizam no lugar, fade leve. Bem lateral + distância mínima p/
    não travar rolagem vertical nem clique; 1 dedo, 2º dedo/cancel aborta. */
 let AGSWD=0,AGSUP=0;
+/* v149 — se o conteudo da lista e curto (dia com 0/1 atendimento), a area
+   de arrasto desce por baixo do rodape da versao ate encostar no menu de
+   baixo (margem negativa so nesse caso; dia cheio nao mexe, nada cobre o
+   ultimo cartao). Recalcula ao girar/redimensionar. */
+function agFit(w){try{w.style.marginBottom='';const r=w.getBoundingClientRect(),nav=document.querySelector('nav.lg'),ver=document.querySelector('main>.appver');
+ if(!nav||!ver)return;const nr=nav.getBoundingClientRect();
+ const alvo=nr.top>r.top?nr.top-2:ver.getBoundingClientRect().bottom,extra=Math.round(alvo-r.bottom);
+ if(extra>0)w.style.marginBottom=(-extra)+'px'}catch(z){}}
+addEventListener('resize',()=>{const w=$('#agList');if(w&&S.tab=='ag'&&!S.rg&&S.flt!='Faltas'&&S.flt!='Semana')agFit(w)});
 function agswp(){const w=$('#agList');if(!w||S.tab!='ag')return;
+ if(w.parentElement)w.parentElement.classList.add('agfill'); /* v149: campo todo abaixo do total responde ao arrasto, mesmo vazio */
  if(AGSWD){if(!matchMedia('(prefers-reduced-motion: reduce)').matches)w.animate([{transform:`translateX(${AGSWD*46}px)`,opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});AGSWD=0}
  if(S.rg||S.flt=='Faltas'||S.flt=='Semana')return;
+ agFit(w);requestAnimationFrame(()=>{if(w.isConnected)agFit(w)}); /* v149: estica ate o menu quando sobra vazio (0/1 atendimento); rAF recalcula apos assentar */
  w.style.touchAction='pan-y';
  w.addEventListener('click',e=>{if(Date.now()<AGSUP){e.preventDefault();e.stopPropagation()}},true);
  let pid=null,x0=0,y0=0,mv=false,dead=false,raf=0,pend=null;

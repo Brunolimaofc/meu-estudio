@@ -1,4 +1,5 @@
 /* Meu Estúdio — service worker.
+   v139: horarios livres passados disponiveis na Agenda (bug relatado pelo Bruno 18/12 23:17): FW() nao corta mais o passado (retornava [] em dia passado e comecava no relogio hoje, escondendo as faixas Livre da manha/ontem, embora pílulas/grade v123/v126 ja liberassem); faixa Livre aparece hoje mais cedo e em dia passado so onde nao ha agendamento concluido/agendado/confirmado/em andamento nem bloqueio (aps/bi, expediente e horario especial via hrDay). nap() na Agenda/toque na faixa abre no dia escolhido mesmo passado (lista de espera e outras telas seguem hoje); rm() sem data minima (remarcar p/ dia passado livre, confirmacao de passado intacta). Relatorio p/ clientes segue so futuro. Backup v138 antes (md5 0 divergencias). Cache meu-estudio-v139.
    v138: Clima de Natal automatico estendido a pedido do Bruno: de 1 de dezembro a 30 de janeiro (era 1 a 26 de dezembro); ntOn cobre dezembro inteiro + janeiro ate dia 30, selo vira Boas festas apos 25/12 e em janeiro, textos de Configuracoes/toast atualizados, Ligado/Desligado intactos por aparelho. Backup v137 antes (md5 0 divergencias). Cache meu-estudio-v138 (APP_V do sw corrigido de 136 p/ 138).
    v137: gorro de Natal da logo trocado pelo enviado pelo Bruno (imagem recortada do fundo preto, webp leve embutido, encaixado como vestido na logo, pompom lateral, logo intacta; so com Clima de Natal ligado). Backup v136 antes (md5 0 divergencias). Cache meu-estudio-v137.
    v136: reversao da v135 a pedido do Bruno (neve leve/montinhos lenta no aparelho): montinhos que pousavam/derretiam nos topos da Agenda removidos por completo (CSS .ntspot, ntSpot(), chamadas no calendario/cartao/cards e pausa de scroll); volta o comportamento v134 — Clima de Natal anterior (luzinhas, neve antiga, selo de contagem, enfeites na logo intacta, sem Noel/treno/boneco), ponto redondo v134 com horario visivel e menu Glass menor. Backup v135 antes (md5 0 divergencias). Cache meu-estudio-v137.
@@ -63,7 +64,7 @@
    que falhe não derruba o cache inteiro); respostas de erro nunca entram no
    cache; as fontes do Google são guardadas em cache próprio para abrir igual
    offline. A página de apresentação continua com fallback próprio. */
-const APP_V = 138;
+const APP_V = 139;
 const CACHE = 'meu-estudio-v' + APP_V;
 const FONT_CACHE = 'meu-estudio-fontes-v1'; /* sobrevive às trocas de versão */
 const CORE = ['./', './index.html', './apresentacao.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];

@@ -1,4 +1,5 @@
 /* Meu Estúdio — service worker.
+   v157: correcao grave de sincronizacao — pull antes do push na abertura/login/reconexao (gate firstSync idempotente, listener enfileira durante o pull, erro de pull nao libera push); nenhuma escrita de secao cega (firstSync/push em transacao lendo o remoto atual, merge 3 vias, decisao por conteudo/base e nunca por atualizadoEm/relogio); S+base atomicos num unico registro zv3all (migracao legada zv3+zv3sync com nuvem mandando no 1o pull, chaves legadas apagadas); listener/revisa por conteudo (relogio atrasado aceito, eco sem loop); merge preserva edicao contra exclusao concorrente sem ressuscitar exclusao limpa. Backup v156 antes md5 0 divergencias. Cache meu-estudio-v157.
    v156: ficha da cliente (previa em tela + PDF) na cor definida neste aparelho (S.color/--pr/--prt/--dk), sem verde fixo; cabecalho/titulos/bordas/resumo/tabelas acompanham a cor, claro e escuro. Backup v155 antes md5 0 divergencias (9 arquivos). Cache meu-estudio-v156.
    v155: previa da ficha da cliente em tela antes do PDF (Visualizar ficha abre relatorio completo rolavel igual ao PDF: estudio/cliente/WhatsApp/codigo discreto/periodo/resumo total-pago-falta-sinal-contagens/tabelas feitos-agendados-faltas-cancelados; botoes Compartilhar PDF/Baixar PDF/Voltar sem perder cliente-periodo-busca; fichaPdf/dlb/out com mode share/download, padrao antigo intacto nos outros PDFs). Backup v154 antes md5 0 divergencias (9 arquivos). Cache meu-estudio-v155.
    v154: busca cliente na ficha (campo+lista padrao Clientes) republicada p/ forcar atualizacao em aparelho preso no cache v152 (select nativo antigo); live v153 ja tinha fc_q/fichaList byte-identico. Backup v153 antes md5 0 divergencias. Cache meu-estudio-v154.
@@ -81,7 +82,7 @@
    que falhe não derruba o cache inteiro); respostas de erro nunca entram no
    cache; as fontes do Google são guardadas em cache próprio para abrir igual
    offline. A página de apresentação continua com fallback próprio. */
-const APP_V=156;
+const APP_V=157;
 const CACHE = 'meu-estudio-v' + APP_V;
 const FONT_CACHE = 'meu-estudio-fontes-v1'; /* sobrevive às trocas de versão */
 const CORE = ['./', './index.html', './apresentacao.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];

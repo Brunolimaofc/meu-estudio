@@ -1025,7 +1025,7 @@ main{overflow-anchor:none}
 </style></head><body><div id="app"></div><div id="m" onclick="if(event.target==this)updOut()"></div><div id="t"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=156;
+const APP_V=157;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const _MNF=new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});const money=v=>'R$ '+_MNF.format(v); /* v119: formatador criado 1 vez (era criado a cada valor na tela) */
@@ -1059,23 +1059,52 @@ const bm=T.getMonth()+1;
 function seed(){return{ob:0,tab:'in',day:TD,flt:'Todos',cf:'Todos',q:'',cat:0,color:COL[0],icon:'💅',cfgTab:'Loja'}}
 function blank(){const s=seed();s.cl=[];s.ap=[];s.arq=[];s.theme='auto';s.glass=0;s.natal='auto';s.logo=null;s.team=[];s.cp=[];s.nav=DN();s.nt=DNT();s.pr=[];s.sm=[];s.eq=[];s.pg=[];s.dp=[];s.bl=[];s.svc=Object.entries(JSON.parse(DSV));s.hr={open:'08:00',close:'19:00',days:[1,2,3,4,5,6]};s.user={n:'',e:'',w:''};s.name='';s.cfg=dcfg();Object.assign(s.cfg,{ph:'',ad:'',ci:'',uf:''});return s}
 function dcfg(){return{ph:'(94) 99122-0065',ad:'Rua Exemplo, 123 - Centro',ci:'Tucuruí',uf:'PA',st:'Aberta',tm:40,tp:[1,1,1],av:[1,1,1],msg:'Obrigado pela preferência! Até a próxima.',pg:[1,1,1,1,0],pix:'',pixn:'',cn:0,tx:{deb:0,cred:0}}}
-let S;try{S=JSON.parse(localStorage.getItem('zv3'))}catch(e){}try{if(!S)S=blank();S.theme=S.theme||'auto';S.pg=S.pg||[];S.dp=S.dp||[];S.bl=S.bl||[];S.hr=S.hr||{open:'08:00',close:'19:00',days:[1,2,3,4,5,6]};if(Array.isArray(S.svc))rebuildSV() /* v57 R7 — reconstrói mesmo vazio, senão o SV de demonstração volta no reload */;S.day=ds(new Date());S.cx=0;S.rg=null;S.tab='ag';NM()}catch(e){bootErr(e)}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-let _svT=null,_svI=null,_svLast='';try{_svLast=localStorage.getItem('zv3')||''}catch(e){}
-/* gravação local com debounce: R() chama sv() a cada render e gravar o estado
-   inteiro (com fotos em data URL) a cada toque travava celulares fracos.
-   Agora a gravação espera 400 ms sem novas chamadas e só grava se o JSON
-   mudou desde a última gravação. syncPushSoon() continua imediato — a nuvem
-   não é atrasada junto. svFlush() descarrega o pendente ao esconder/sair da
-   página, para não perder dados ao fechar o app. Fotos continuam no
-   localStorage (ver pendência no fim do pacote E): tirá-las daqui exigiria
-   IndexedDB + leitura assíncrona e quebraria a tela de clientes offline. */
+/* v157 (grave) — S e a base da sincronização (LASTSYNC/SEC_TS/PHOTOS) vivem
+   num ÚNICO registro localStorage 'zv3all' {s:S,sync:{s,t,p,legacy}}: gravar
+   é atômico, então nunca reabre S velho com base nova (diferença que o merge
+   lia como exclusão/edição local e revertia o que outro aparelho fez).
+   Migração: lê o par legado zv3+zv3sync uma vez, marca _legacyPair (par pode
+   estar divergente) até o 1º pull completo — nesse pull a nuvem manda no que
+   ela já conhece e itens só locais são mantidos (nada some, nada volta).
+   Depois da 1ª gravação do zv3all as chaves legadas são apagadas (sem
+   duplicar armazenamento). A gravação continua em momento ocioso: adiar o
+   registro inteiro só mantém o par antigo, que é consistente. */
+const ALL_KEY='zv3all';
+let S,LASTSYNC={},SEC_TS={},PHOTOS={},_legacyPair=false,_legacyKeys=false,_allLast='';
+try{const _raw=localStorage.getItem(ALL_KEY);if(_raw){const _all=JSON.parse(_raw);if(_all&&_all.s&&typeof _all.s=='object'){S=_all.s;const _sy=_all.sync||{};LASTSYNC=_sy.s||{};SEC_TS=_sy.t||{};PHOTOS=_sy.p||{};_legacyPair=!!_sy.legacy;_allLast=_raw}}}catch(e){}
+if(!S){try{S=JSON.parse(localStorage.getItem('zv3'))}catch(e){}try{const _cs=JSON.parse(localStorage.getItem('zv3sync')||'{}');LASTSYNC=_cs.s||{};SEC_TS=_cs.t||{};PHOTOS=_cs.p||{}}catch(e){}_legacyPair=Object.keys(LASTSYNC).length>0}
+try{_legacyKeys=!!(localStorage.getItem('zv3')||localStorage.getItem('zv3sync'))}catch(e){}
+try{if(!S)S=blank();S.theme=S.theme||'auto';S.pg=S.pg||[];S.dp=S.dp||[];S.bl=S.bl||[];S.hr=S.hr||{open:'08:00',close:'19:00',days:[1,2,3,4,5,6]};if(Array.isArray(S.svc))rebuildSV() /* v57 R7 — reconstrói mesmo vazio, senão o SV de demonstração volta no reload */;S.day=ds(new Date());S.cx=0;S.rg=null;S.tab='ag';NM()}catch(e){bootErr(e)}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+let _svT=null,_svI=null;
 let _svFail=false,_svWarned=false;
-/* v70 (alto 1) — armazenamento cheio NUNCA perde em silêncio: svNow devolve
-   false, mostra aviso grande e o toast de sucesso é trocado por alerta. */
-function svWarn(){const _m2=$('#m2');if(_svWarned&&_m2&&_m2.className=='on')return;_svWarned=true; /* v77: avisa em TODA falha, não só na primeira */try{om2('<h3 style="margin-top:0">⚠ Não foi possível salvar neste aparelho</h3><p>O armazenamento do aparelho está <b>cheio</b> e a última alteração <b>não foi gravada</b> aqui. Ela pode se perder ao fechar o app.</p><p class="mu">Libere espaço no aparelho (fotos e arquivos antigos ajudam), depois abra o app e salve de novo. Se a sincronização com a nuvem estiver ligada, confira também a bolinha de sincronização.</p><button class="btn" onclick="cm2()">Entendi</button>')}catch(e){try{alert('Não foi possível salvar neste aparelho: armazenamento cheio. Libere espaço e salve de novo.')}catch(z){}}}
-function svNow(){try{const j=JSON.stringify(S);if(j===_svLast){_svFail=false;return true}try{localStorage.setItem('zv3',j)}catch(e){/* v95 (média 3): dados vivos têm prioridade de espaço — encolhe as cópias guardadas e tenta de novo antes de avisar que não salvou */if(!bkTrimForSpace(j))throw e}_svLast=j;_svFail=false;_svWarned=false;try{audDiffSoon()}catch(e){}return true}catch(e){_svFail=true;svWarn();return false}}
-function svFlush(final){if(_svT){clearTimeout(_svT);_svT=null}if(_svI){try{cancelIdleCallback(_svI)}catch(e){}_svI=null}if(final)try{audFlush()}catch(e){}svNow()} /* v95: ao esconder/fechar, a auditoria agrupada é descarregada junto */
-const sv=()=>{if((window.Android&&Android.schedule)||LNP()){clearTimeout(window.__sl);window.__sl=setTimeout(sal,400)}syncPushSoon();clearTimeout(_svT);_svT=null;if(_svI){try{cancelIdleCallback(_svI)}catch(e){}_svI=null}/* v119: gravar o estado inteiro espera um momento ocioso (máx. 1,2 s) em vez de travar logo após o toque; fechar/esconder/toast descarregam na hora (svFlush) */if(window.requestIdleCallback)_svI=requestIdleCallback(()=>{_svI=null;svNow()},{timeout:500}) /* v122: janela máxima menor (era 1,2 s) */;else _svT=setTimeout(svNow,400)};
+function svWarn(){const _m2=$('#m2');if(_svWarned&&_m2&&_m2.className=='on')return;_svWarned=true;try{om2('<h3 style="margin-top:0">⚠ Não foi possível salvar neste aparelho</h3><p>O armazenamento do aparelho está <b>cheio</b> e a última alteração <b>não foi gravada</b> aqui. Ela pode se perder ao fechar o app.</p><p class="mu">Libere espaço no aparelho (fotos e arquivos antigos ajudam), depois abra o app e salve de novo. Se a sincronização com a nuvem estiver ligada, confira também a bolinha de sincronização.</p><button class="btn" onclick="cm2()">Entendi</button>')}catch(e){try{alert('Não foi possível salvar neste aparelho: armazenamento cheio. Libere espaço e salve de novo.')}catch(z){}}}
+function allWrite(j){
+  try{localStorage.setItem(ALL_KEY,j)}
+  catch(e){
+    if(!(typeof bkTrimForSpace=='function'&&bkTrimForSpace(j))){
+      if(!_legacyKeys)throw e;
+      /* migração sem espaço p/ duplicar: libera o par legado (o registro novo
+         sozinho ocupa o mesmo que o par) e tenta de novo; se ainda falhar,
+         regrava o par legado da memória antes de avisar. */
+      try{localStorage.removeItem('zv3sync')}catch(x){}
+      try{localStorage.setItem(ALL_KEY,j)}
+      catch(e2){
+        try{localStorage.removeItem('zv3')}catch(x){}
+        try{localStorage.setItem(ALL_KEY,j)}
+        catch(e3){try{localStorage.setItem('zv3',JSON.stringify(S));localStorage.setItem('zv3sync',JSON.stringify({s:LASTSYNC,t:SEC_TS,p:PHOTOS}))}catch(x){}throw e3}
+      }
+    }
+  }
+  if(_legacyKeys){_legacyKeys=false;try{localStorage.removeItem('zv3')}catch(x){}try{localStorage.removeItem('zv3sync')}catch(x){}}
+  return true;
+}
+function svNow(){try{const j=JSON.stringify({s:S,sync:{s:LASTSYNC,t:SEC_TS,p:PHOTOS,legacy:_legacyPair?1:undefined}});if(j===_allLast){_svFail=false;return true}allWrite(j);_allLast=j;_svFail=false;_svWarned=false;try{audDiffSoon()}catch(e){}return true}catch(e){_svFail=true;svWarn();return false}}
+function scheduleSave(){clearTimeout(_svT);_svT=null;if(_svI){try{cancelIdleCallback(_svI)}catch(e){}_svI=null}if(window.requestIdleCallback)_svI=requestIdleCallback(()=>{_svI=null;svNow()},{timeout:500});else _svT=setTimeout(svNow,400)}
+/* v157: fbSaveSync agenda a gravação do registro atômico (sem travar a tela);
+   adiar é seguro porque o par persistido antigo continua consistente. */
+function fbSaveSync(){scheduleSave()}
+function svFlush(final){if(_svT){clearTimeout(_svT);_svT=null}if(_svI){try{cancelIdleCallback(_svI)}catch(e){}_svI=null}if(final)try{audFlush()}catch(e){}svNow()}
+const sv=()=>{if((window.Android&&Android.schedule)||LNP()){clearTimeout(window.__sl);window.__sl=setTimeout(sal,400)}syncPushSoon();scheduleSave()};
 window.addEventListener('pagehide',()=>svFlush(1));
 /* ===== sincronização na nuvem (Firebase) — dados do estúdio iguais em todos os aparelhos =====
    Modelo: primeiro login com Google vira dono; os demais pedem acesso e o dono aprova.
@@ -1085,9 +1114,9 @@ window.addEventListener('pagehide',()=>svFlush(1));
 const DEFAULT_FIREBASE_CONFIG={apiKey:'AIzaSyA0qAg-lZXmdLIS2SaCZjT3ETNRE_LOoKI',authDomain:'meu-estudio-dd7fb.firebaseapp.com',projectId:'meu-estudio-dd7fb',storageBucket:'meu-estudio-dd7fb.firebasestorage.app',messagingSenderId:'288871883816',appId:'1:288871883816:web:eb2348410e89b12776411d'};
 let DB=null,ACESSO_CACHE=null,PHOTOS_R={};
 let CLOUD={on:false,role:null,user:null,waiting:false,waitLocal:false,fromLogin:false,migrated:false,lastSync:0,err:'',errSec:'',errMsg:'',pend:false};
-let LASTSYNC={},SEC_TS={},PHOTOS={},DIRTY={},DIRTY_TS={},PUSHING={},SYNC_QUIET=false,SYNC_T=null,SYNC_UN=[],LAST_EDIT=0,REVISAR={},SYNC_CHAIN=Promise.resolve();
-try{const _cs=JSON.parse(localStorage.getItem('zv3sync')||'{}');LASTSYNC=_cs.s||{};SEC_TS=_cs.t||{};PHOTOS=_cs.p||{}}catch(e){}
-function fbSaveSync(){try{localStorage.setItem('zv3sync',JSON.stringify({s:LASTSYNC,t:SEC_TS,p:PHOTOS}))}catch(e){_svFail=true;svWarn()}}
+let DIRTY={},DIRTY_TS={},PUSHING={},SYNC_QUIET=false,SYNC_T=null,SYNC_UN=[],LAST_EDIT=0,REVISAR={},REVISAR_FOTO={},SYNC_CHAIN=Promise.resolve();
+/* v157: gate do pull — nenhum push antes de o 1º pull (abertura/login/reconexão) terminar; erro no pull mantém o push bloqueado até tentar de novo. */
+let PULL_P=null,PULL_OK=false,PULL_FAIL_T=0;
 function fbOK(){return!!(window.firebase&&firebase.apps&&firebase.apps.length&&DB)}
 function canon(o){if(o===null||typeof o!=='object')return JSON.stringify(o);if(Array.isArray(o))return'['+o.map(canon).join(',')+']';return'{'+Object.keys(o).sort().map(k=>JSON.stringify(k)+':'+canon(o[k])).join(',')+'}'}
 function stripTs(d){const o={};for(const k in d)if(k!='atualizadoEm')o[k]=d[k];return o}
@@ -1374,17 +1403,14 @@ function mergeArr(localArr,remoteArr,lastArr,sec){
       else{const win=rBy.get(id);regDiscarded(sec,id,win);out.push(win)}
     }else if(hasR){
       if(!hasP)out.push(rBy.get(id));
-      else if(canon(conflStrip(rBy.get(id)))!==canon(conflStrip(pBy.get(id)))){ /* v126: excluir aqui × só marcador lá não registra descarte nem apita */
-        /* v77 (grave): excluído/arquivado aqui, editado no outro aparelho —
-           a exclusão vence, mas a edição descartada é avisada e registrada. */
-        regDiscarded(sec,id,rBy.get(id),'Edição de outro aparelho descartada: o item foi excluído/arquivado neste aparelho');
-      }
+      /* v157: excluído aqui × editado lá — a EDIÇÃO sobrevive (antes a
+         exclusão vencia e a edição sumia). Exclusão limpa (outro lado igual
+         à base, ou só marcador automático) continua propagando. */
+      else if(canon(conflStrip(rBy.get(id)))!==canon(conflStrip(pBy.get(id))))out.push(rBy.get(id));
     }
     else if(hasL){
       if(!hasP)out.push(lBy.get(id));
-      else if(canon(conflStrip(lBy.get(id)))!==canon(conflStrip(pBy.get(id)))){ /* v126: excluir lá × só marcador aqui idem */
-        regDiscarded(sec,id,lBy.get(id),'Edição local descartada: o item foi excluído/arquivado em outro aparelho');
-      }
+      else if(canon(conflStrip(lBy.get(id)))!==canon(conflStrip(pBy.get(id))))out.push(lBy.get(id)); /* v157: idem, edição local sobrevive à exclusão remota */
     }
   });
   return out;
@@ -1633,27 +1659,36 @@ function captureSigs(sec){try{((sec&&sec.cl)||[]).forEach(c=>{if(c&&c.an&&c.an.s
 const SIG_MAX=700000; /* v77: assinatura gigante não trava a sincronização de clientes */
 function sigPending(){return (S.cl||[]).some(c=>c.an&&c.an.sig&&c.an.sig.length<=SIG_MAX&&phHash(PHOTOS['assinatura_'+c.id])!==H(c.an.sig))}
 function applySig(id,data,ts){try{audFlush()}catch(e){}const c=(S.cl||[]).find(x=>String(x.id)==String(id).slice(11));if(c){c.an=c.an||{q:[]};c.an.sig=data||null}else if(data)PHOTOS_R[id]=data;PHOTOS[id]=H(data||'')+'@'+(ts||Date.now());fbSaveSync();try{audSnap()}catch(e){}} /* v128: assinatura vinda da nuvem nao e edicao local */
-async function syncSigs(){
+async function syncSigs(force){
   if(!fbOK()||!CLOUD.on||(CLOUD.role!='owner'&&CLOUD.role!='member'))return;
+  if(!force&&!PULL_OK)return; /* v157: nada sai antes do pull */
   const want={};
-  (S.cl||[]).forEach(c=>{if(c.an&&c.an.sig&&c.an.sig.length>SIG_MAX){CLOUD.err='Assinatura da anamnese muito grande — ficou só neste aparelho';return}if(c.an&&(c.an.sig||(PHOTOS['assinatura_'+c.id]&&'sig' in c.an)))want['assinatura_'+c.id]=c.an.sig||''}); /* v104: assinatura ausente (cópia sem fotos) não sobrescreve a da nuvem com vazio; só limpa se foi apagada de propósito (sig:null) */
+  (S.cl||[]).forEach(c=>{if(c.an&&c.an.sig&&c.an.sig.length>SIG_MAX){CLOUD.err='Assinatura da anamnese muito grande — ficou só neste aparelho';return}if(c.an&&(c.an.sig||(PHOTOS['assinatura_'+c.id]&&'sig' in c.an)))want['assinatura_'+c.id]=c.an.sig||''});
   for(const id in want){
     const h=H(want[id]);
     if(phHash(PHOTOS[id])===h)continue;
-    let up=true;
+    /* v157: leitura+decisão+escrita em transação — nunca sobrescreve às cegas
+       uma assinatura que outro aparelho acabou de gravar. */
+    let res=null;
     try{
-      const rsnap=await DB.collection('estado').doc(id).get();
-      if(rsnap.exists){const rd=rsnap.data();
+      const ref=DB.collection('estado').doc(id);
+      res=await DB.runTransaction(async tx=>{
+        const snap=await tx.get(ref),rd=snap.exists?snap.data():null;
         if(rd&&typeof rd.data=='string'&&H(rd.data)!==h){
           const rts=rd.atualizadoEm||0,lts=phTs(PHOTOS[id],h);
-          if(rts>lts){applySig(id,rd.data,rts);regConfl('assinatura',id,'assinatura da anamnese','nuvem');up=false}
-          else regConfl('assinatura',id,'assinatura da anamnese','aparelho');
-        }}
-    }catch(e){up=false}
-    if(!up)continue;
-    try{await DB.collection('estado').doc(id).set({data:want[id],atualizadoEm:Date.now()});PHOTOS[id]=h+'@'+Date.now();fbSaveSync()}catch(e){CLOUD.err='Falha ao enviar assinatura da anamnese';syncDot()}
+          if((_legacyPair&&force)||rts>lts)return{down:rd.data,rts:rts};
+          const ts=Date.now();tx.set(ref,{data:want[id],atualizadoEm:ts});return{up:ts,confl:1};
+        }
+        if(rd&&typeof rd.data=='string')return{same:rd.atualizadoEm||0};
+        const ts=Date.now();tx.set(ref,{data:want[id],atualizadoEm:ts});return{up:ts};
+      });
+    }catch(e){res=null}
+    if(!res)continue;
+    if(res.down!==undefined){applySig(id,res.down,res.rts);regConfl('assinatura',id,'assinatura da anamnese','nuvem')}
+    else if(res.same!==undefined){PHOTOS[id]=h+'@'+Math.max(res.same,phTs(PHOTOS[id],h)==Infinity?0:phTs(PHOTOS[id],h));fbSaveSync()}
+    else{PHOTOS[id]=h+'@'+res.up;fbSaveSync();if(res.confl)regConfl('assinatura',id,'assinatura da anamnese','aparelho')}
   }
-  for(const id in PHOTOS){
+  if(PULL_OK)for(const id in PHOTOS){
     if(id.indexOf('assinatura_')==0&&!(id in want)&&!(S.cl||[]).some(c=>'assinatura_'+c.id==id)){
       DB.collection('estado').doc(id).delete().catch(()=>{});delete PHOTOS[id];
     }
@@ -1692,19 +1727,26 @@ function scanDirty(){
   for(const id in secs){const sec=secs[id];if(!sec){delete DIRTY[id];delete DIRTY_TS[id];continue}if(canon(cloudSec(id,sec))!==LASTSYNC[id]){if(!DIRTY[id]||!DIRTY_TS[id])DIRTY_TS[id]=Date.now();DIRTY[id]=1}else{delete DIRTY[id];delete DIRTY_TS[id]}} /* v121: carimbo de quando a seção ficou pendente (janela do aviso de conflito) */
   return DIRTY;
 }
-function syncPushSoon(){if(!CLOUD.on)return;if(navigator.onLine===false){scanDirty();CLOUD.pend=true;syncDot();return} /* v69: offline salva local e marca pendente */if(CLOUD.role=='waiting'){CLOUD.err='Aguardando liberação';syncDot();return;}LAST_EDIT=Date.now();CLOUD.pend=true;syncDot();clearTimeout(SYNC_T);SYNC_T=setTimeout(syncPush,1500)}
-/* v30 item 3b — execuções em fila (promise-chain): setInterval 20 s,
-   visibilitychange, online e o debounce de 1,5 s não se intercalam mais. */
+function syncPushSoon(){if(!CLOUD.on)return;if(navigator.onLine===false){scanDirty();CLOUD.pend=true;syncDot();return}if(CLOUD.role=='waiting'){CLOUD.err='Aguardando liberação';syncDot();return;}LAST_EDIT=Date.now();CLOUD.pend=true;syncDot();if(!PULL_OK)ensurePull();clearTimeout(SYNC_T);SYNC_T=setTimeout(syncPush,1500)}
+/* v157: pull antes do push — syncPush aguarda o 1º pull; se o pull falhar,
+   nada é enviado às cegas (fica pendente e o intervalo/online tenta de novo). */
+async function ensurePull(){
+  if(PULL_OK)return true;
+  if(!fbOK()||!CLOUD.on||(CLOUD.role!='owner'&&CLOUD.role!='member'))return false;
+  if(!PULL_P&&PULL_FAIL_T&&Date.now()-PULL_FAIL_T<10000)return false;
+  return firstSync();
+}
 async function syncPush(){
-  if(navigator.onLine===false){scanDirty();CLOUD.pend=Object.keys(DIRTY).length>0;syncDot();return} /* v69 */
+  if(navigator.onLine===false){scanDirty();CLOUD.pend=Object.keys(DIRTY).length>0;syncDot();return}
   if(SYNC_QUIET||!fbOK()||!CLOUD.on)return;
   if(CLOUD.role=='waiting'){CLOUD.err='Aguardando liberação';syncDot();return}
   if(CLOUD.role!='owner'&&CLOUD.role!='member')return;
+  if(!PULL_OK){const ok=await ensurePull();if(!ok){scanDirty();CLOUD.pend=true;syncDot();return}}
   SYNC_CHAIN=SYNC_CHAIN.then(syncPushRun).catch(()=>{});
   return SYNC_CHAIN;
 }
 async function syncPushRun(){
-  if(SYNC_QUIET||!fbOK()||!CLOUD.on)return;
+  if(SYNC_QUIET||!fbOK()||!CLOUD.on||!PULL_OK)return; /* v157: push só depois do pull */
   if(CLOUD.role=='waiting'){CLOUD.err='Aguardando liberação';syncDot();return}
   if(CLOUD.role!='owner'&&CLOUD.role!='member')return;
   try{await syncSigs()}catch(e){} /* v70: assinatura confirma no doc próprio antes de clientes sair sem ela */
@@ -1729,11 +1771,19 @@ async function syncPushRun(){
         res=await Promise.race([DB.runTransaction(async tx=>{
           const rsnap=await tx.get(ref);
           let payload=csec;
-          if(rsnap.exists){const rd=rsnap.data();if(id=='clientes')captureSigs(rd);if(rd&&canon(stripLocal(id,stripTs(rd)))!==LASTSYNC[id]){conflTs=rd.atualizadoEm||0;conflCanon=canon(stripLocal(id,stripTs(rd)));payload=mergeSec(id,csec,stripLocal(id,stripTs(rd)),lastSec(id))}if(id=='clientes')captureSigs(payload)}
+          const rd=rsnap.exists?stripLocal(id,stripTs(rsnap.data())):null;
+          const rCanon=rd?canon(rd):null,rts=rsnap.exists?(rsnap.data().atualizadoEm||0):0;
+          if(id=='clientes'&&rd)captureSigs(rd);
+          if(rd&&rCanon!==LASTSYNC[id]){conflTs=rts;conflCanon=rCanon;payload=mergeSec(id,csec,rd,lastSec(id))}
           payload=cloudSec(id,payload);
+          if(id=='clientes')captureSigs(payload);
+          const pj=canon(payload);
+          /* v157: sem escrita cega nem por relógio — se o resultado já é o que
+             está na nuvem, não grava nada (só atualiza a base local). */
+          if(rd&&pj===rCanon)return{payload:rd,pj:pj,ts:Math.max(SEC_TS[id]||0,rts)};
           const ts=Date.now();
           tx.set(ref,Object.assign({atualizadoEm:ts},payload));
-          return{payload:payload,pj:canon(payload),ts:ts};
+          return{payload:payload,pj:pj,ts:ts};
         }),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),25000))]); /* v69: conexão que cai no meio não trava a fila de sync para sempre; a escrita é idempotente (mesmo doc) e a próxima sync mescla sem duplicar */
       }catch(e){
         delete PUSHING[id];CLOUD.err='Falha ao sincronizar';setErrSec(id,e);syncDot();
@@ -1746,9 +1796,9 @@ async function syncPushRun(){
          (P==R) e o merge manteria o local, descartando o valor remoto que
          venceu o conflito. PUSHING fica ligado até LASTSYNC ser atualizado,
          para o listener adiar o evento da própria escrita para o revisaSec. */
-      if(res.pj!==j){try{applySection(id,res.payload)}catch(e){}}
+      if(res.pj!==j){try{const _cur=canon(cloudSec(id,buildSections()[id]||{}));applySection(id,res.payload,_cur===j)}catch(e){}} /* v157: resultado da fusão aplicado como autoritativo se nada mudou aqui durante o push */
       if(conflTs)conflCheck(id,conflTs,conflCanon); /* v121: remoto mudou desde a última sync e havia pendência local na mesma seção — avisa (merge já feito acima, nada apagado) */
-      delete PUSHING[id];LASTSYNC[id]=res.pj;SEC_TS[id]=res.ts;delete DIRTY[id];delete DIRTY_TS[id];CLOUD.lastSync=res.ts;CLOUD.pend=Object.keys(DIRTY).length>0;if(!CLOUD.pend){CLOUD.err='';CLOUD.errSec='';CLOUD.errMsg='';}fbSaveSync();syncDot();
+      delete PUSHING[id];LASTSYNC[id]=res.pj;SEC_TS[id]=Math.max(SEC_TS[id]||0,res.ts);delete DIRTY[id];delete DIRTY_TS[id];CLOUD.lastSync=res.ts;CLOUD.pend=Object.keys(DIRTY).length>0;if(!CLOUD.pend){CLOUD.err='';CLOUD.errSec='';CLOUD.errMsg='';}fbSaveSync();syncDot();
       /* v30 item 5a — mudança remota que chegou durante o push: rebusca e mescla agora. */
       if(REVISAR[id]){delete REVISAR[id];await revisaSec(id)}
     }catch(e){CLOUD.err='Falha ao sincronizar';setErrSec(id,e);syncDot()}
@@ -1763,39 +1813,45 @@ async function syncPushRun(){
 /* v30 item 17 — foto divergente resolve por atualizadoEm (a mais recente vence);
    sem leitura da nuvem, não envia às cegas. O vencedor fica em S.confl. */
 async function syncPhotos(){
-  if(!fbOK()||!CLOUD.on)return;
+  if(!fbOK()||!CLOUD.on||!PULL_OK)return; /* v157: foto só sai depois do pull */
   const want={};
   (S.cl||[]).forEach(c=>{if(c.pic)want['cliente_'+c.id]=c.pic});
   if(S.logo)want['logo']=S.logo;
   for(const id in want){
     const h=H(want[id]);
     if(phHash(PHOTOS[id])===h)continue;
-    let up=true;
+    let res=null;
     try{
-      const rsnap=await DB.collection('fotos').doc(id).get();
-      if(rsnap.exists){const rd=rsnap.data();
+      const ref=DB.collection('fotos').doc(id);
+      res=await DB.runTransaction(async tx=>{
+        const snap=await tx.get(ref),rd=snap.exists?snap.data():null;
         if(rd&&rd.data&&H(rd.data)!==h){
           const rts=rd.atualizadoEm||0,lts=phTs(PHOTOS[id],h);
-          if(rts>lts){applyPhoto(id,rd.data);PHOTOS[id]=H(rd.data)+'@'+rts;regConfl('foto',id,fotoNome(id),'nuvem');toast('Foto de '+fotoNome(id)+' atualizada da nuvem (a mais recente venceu)');up=false}
-          else regConfl('foto',id,fotoNome(id),'aparelho');
-        }}
-    }catch(e){up=false}
-    if(!up)continue;
-    try{await DB.collection('fotos').doc(id).set(cleanUndef({data:want[id],atualizadoEm:Date.now()}));PHOTOS[id]=h+'@'+Date.now();fbSaveSync()}catch(e){CLOUD.err='Falha ao enviar foto';syncDot()}
+          if(rts>lts)return{down:rd.data,rts:rts};
+          const ts=Date.now();tx.set(ref,cleanUndef({data:want[id],atualizadoEm:ts}));return{up:ts,confl:1};
+        }
+        if(rd&&rd.data)return{same:rd.atualizadoEm||0};
+        const ts=Date.now();tx.set(ref,cleanUndef({data:want[id],atualizadoEm:ts}));return{up:ts};
+      });
+    }catch(e){res=null;CLOUD.err='Falha ao enviar foto';syncDot()}
+    if(!res)continue;
+    if(res.down!==undefined){applyPhoto(id,res.down);PHOTOS[id]=H(res.down)+'@'+res.rts;regConfl('foto',id,fotoNome(id),'nuvem');toast('Foto de '+fotoNome(id)+' atualizada da nuvem (a mais recente venceu)')}
+    else if(res.same!==undefined){PHOTOS[id]=h+'@'+res.same;fbSaveSync()}
+    else{PHOTOS[id]=h+'@'+res.up;fbSaveSync();if(res.confl)regConfl('foto',id,fotoNome(id),'aparelho')}
   }
   for(const id in PHOTOS){
-    if(!(id in want)){/* v104: foto de cliente que continua cadastrada nunca é podada da nuvem (ex.: restaurar cópia sem fotos antes da 1ª sincronização) — só some se a cliente saiu */if(id.indexOf('cliente_')==0&&(S.cl||[]).some(c=>'cliente_'+c.id==id))continue;DB.collection('fotos').doc(id).delete().catch(()=>{CLOUD.err='Falha ao sincronizar foto';syncDot()});delete PHOTOS[id]}
+    if(!(id in want)){if(id.indexOf('cliente_')==0&&(S.cl||[]).some(c=>'cliente_'+c.id==id))continue;DB.collection('fotos').doc(id).delete().catch(()=>{CLOUD.err='Falha ao sincronizar foto';syncDot()});delete PHOTOS[id]}
   }
   fbSaveSync();
 }
-function applySection(id,d){
+function applySection(id,d,auth){ /* v157: auth=resultado autoritativo do pull/push, sem re-mesclar com interpretacao de exclusao */
   if(!d)return;
   try{audFlush()}catch(e){} /* v95: edição local pendente entra na auditoria antes de a nuvem aplicar por cima */
   SYNC_QUIET=true;
   try{
     if(id=='nucleo'){
       /* v30 item 5b — mesmo merge 3 vias das outras seções: edição local ainda não enviada não se perde. */
-      const mg=mergeSec(id,buildSections()[id],d,lastSec(id));
+      const mg=(auth?d:mergeSec(id,buildSections()[id],d,lastSec(id)));
       if(mg.name!=null)S.name=mg.name;
       if(mg.user){S.user.n=mg.user.n!=null?mg.user.n:S.user.n;S.user.e=mg.user.e!=null?mg.user.e:S.user.e;S.user.w=mg.user.w!=null?mg.user.w:S.user.w}
       if(mg.icon)S.icon=mg.icon;if(mg.cat!=null)S.cat=mg.cat; /* v67: cor/glass/tema da nuvem são ignorados — valem os deste aparelho */
@@ -1803,15 +1859,15 @@ function applySection(id,d){
       if(mg.cfg)S.cfg=mg.cfg;if(mg.hr){S.hr=mg.hr;HRP=JSON.stringify(S.hr)} /* v57 R28 — HRP acompanha o horário que veio da nuvem; sem isso, uma edição inválida em hrs() restauraria os horários do boot, não os atuais */
       if(mg.lb!==undefined)S.lb=mg.lb;
     }
-    else if(id=='clientes'){captureSigs(d);const mg=mergeSec(id,buildSections()[id],d,lastSec(id));S.cl=(mg.cl||[]).map(c=>{const l=(S.cl||[]).find(x=>x.id==c.id);if(l&&l.pic)c.pic=l.pic;else if(PHOTOS_R['cliente_'+c.id])c.pic=PHOTOS_R['cliente_'+c.id];const sg=(l&&l.an&&l.an.sig)||(c.an&&c.an.sig)||PHOTOS_R['assinatura_'+c.id];if(sg){c.an=c.an||{q:[]};c.an.sig=sg}return c})}
-    else if(id=='agenda'){S.ap=mergeSec(id,buildSections()[id],d,lastSec(id)).ap||[]}
-    else if(id.indexOf('arquivo_')==0){const mg=mergeSec(id,buildSections()[id],d,lastSec(id)),y=id.slice(8);S.arq=(S.arq||[]).filter(a=>String(a.d||'').slice(0,4)!=y).concat(mg.arq||[])}
-    else if(id=='financeiro'){const mg=mergeSec(id,buildSections()[id],d,lastSec(id));S.pg=mg.pg||[];S.dp=mg.dp||[]}
-    else if(id=='estoque'){const mg=mergeSec(id,buildSections()[id],d,lastSec(id));S.pr=mg.pr||[];S.sm=mg.sm||[];if(mg.smCut)S.smCut=mg.smCut;pruneSm()}
-    else if(id=='equipe'){S.eq=mergeSec(id,buildSections()[id],d,lastSec(id)).eq||[]}
-    else if(id=='campanhas'){S.cp=mergeSec(id,buildSections()[id],d,lastSec(id)).cp||[]}
-    else if(id=='servicos'){const mg=mergeSec(id,buildSections()[id],d,lastSec(id));if(mg.svc){S.svc=mg.svc;rebuildSV()} /* v57 R7 — atribui mesmo vazio; mergeSec sempre devolve a chave svc, então só não atribui se a seção não veio no merge */}
-    else if(id=='sistema'){const mg=mergeSec(id,buildSections()[id],d,lastSec(id));S.bl=mg.bl||[];if(mg.nt)S.nt=mg.nt;if(mg.aud)S.aud=mg.aud}
+    else if(id=='clientes'){captureSigs(d);const mg=(auth?d:mergeSec(id,buildSections()[id],d,lastSec(id)));S.cl=(mg.cl||[]).map(c=>{const l=(S.cl||[]).find(x=>x.id==c.id);if(l&&l.pic)c.pic=l.pic;else if(PHOTOS_R['cliente_'+c.id])c.pic=PHOTOS_R['cliente_'+c.id];const sg=(l&&l.an&&l.an.sig)||(c.an&&c.an.sig)||PHOTOS_R['assinatura_'+c.id];if(sg){c.an=c.an||{q:[]};c.an.sig=sg}return c})}
+    else if(id=='agenda'){S.ap=(auth?d:mergeSec(id,buildSections()[id],d,lastSec(id))).ap||[]}
+    else if(id.indexOf('arquivo_')==0){const mg=(auth?d:mergeSec(id,buildSections()[id],d,lastSec(id))),y=id.slice(8);S.arq=(S.arq||[]).filter(a=>String(a.d||'').slice(0,4)!=y).concat(mg.arq||[])}
+    else if(id=='financeiro'){const mg=(auth?d:mergeSec(id,buildSections()[id],d,lastSec(id)));S.pg=mg.pg||[];S.dp=mg.dp||[]}
+    else if(id=='estoque'){const mg=(auth?d:mergeSec(id,buildSections()[id],d,lastSec(id)));S.pr=mg.pr||[];S.sm=mg.sm||[];if(mg.smCut)S.smCut=mg.smCut;pruneSm()}
+    else if(id=='equipe'){S.eq=(auth?d:mergeSec(id,buildSections()[id],d,lastSec(id))).eq||[]}
+    else if(id=='campanhas'){S.cp=(auth?d:mergeSec(id,buildSections()[id],d,lastSec(id))).cp||[]}
+    else if(id=='servicos'){const mg=(auth?{svc:svcEntries(d.svc)}:mergeSec(id,buildSections()[id],d,lastSec(id)));if(mg.svc){S.svc=mg.svc;rebuildSV()} /* v57 R7 — atribui mesmo vazio; mergeSec sempre devolve a chave svc, então só não atribui se a seção não veio no merge */}
+    else if(id=='sistema'){const mg=(auth?d:mergeSec(id,buildSections()[id],d,lastSec(id)));S.bl=mg.bl||[];if(mg.nt)S.nt=mg.nt;if(mg.aud)S.aud=mg.aud}
     try{reconcileCons()}catch(e){} /* v145: concluir x Falta concorrente devolve o estoque 1x */
     NM();try{audSnap()}catch(e){} /* v90: o que veio da nuvem já foi auditado no aparelho de origem */
     if(id=='agenda'||id=='sistema'||id=='estoque'||id=='clientes'||id.indexOf('arquivo_')==0)ntPrune();
@@ -1840,36 +1896,70 @@ function cloudUn(){SYNC_UN.forEach(u=>{try{u()}catch(e){}});SYNC_UN=[]}
 /* v30 item 5a — rebusca uma seção cuja mudança remota chegou durante o push. */
 async function revisaSec(id){
   if(!fbOK()||!CLOUD.on)return;
+  if(!PULL_OK){REVISAR[id]=1;return} /* v157: durante o pull, enfileira p/ depois */
   try{
     const snap=await DB.collection('estado').doc(id).get();
     if(!snap.exists)return;
     const d=snap.data(),ts=d.atualizadoEm||0;
-    if(ts<=(SEC_TS[id]||0))return;
+    if(id.indexOf('assinatura_')==0){
+      const c=(S.cl||[]).find(x=>'assinatura_'+x.id==id),loc=c&&c.an&&c.an.sig?c.an.sig:null;
+      if(loc!==null&&H(loc)!==H(d.data||'')&&phHash(PHOTOS[id])!==H(loc))return;
+      if(c&&c.an&&!c.an.sig&&PHOTOS[id]&&phHash(PHOTOS[id])!==H('')&&d.data)return;
+      applySig(id,d.data||'',ts);if(S.tab=='cl')R();return;
+    }
     if(PUSHING[id]){REVISAR[id]=1;return}
-    scanDirty();conflCheck(id,ts,canon(stripLocal(id,stripTs(d)))); /* v122: pendência local + remoto mudou desde a última sync */
-    applySection(id,d);SEC_TS[id]=ts;LASTSYNC[id]=canon(stripLocal(id,stripTs(d)));fbSaveSync();syncDot();
+    /* v157: decisão por CONTEÚDO/base, nunca por atualizadoEm (relógio do
+       outro aparelho pode estar atrasado). Eco próprio = canon igual à base. */
+    const rCanon=canon(stripLocal(id,stripTs(d)));
+    SEC_TS[id]=Math.max(SEC_TS[id]||0,ts);
+    if(rCanon===LASTSYNC[id])return;
+    const localCanon=canon(cloudSec(id,buildSections()[id]||{}));
+    if(localCanon===rCanon){LASTSYNC[id]=rCanon;delete DIRTY[id];delete DIRTY_TS[id];fbSaveSync();syncDot();return}
+    scanDirty();conflCheck(id,ts,rCanon);
+    applySection(id,d);LASTSYNC[id]=rCanon;fbSaveSync();syncDot();
+  }catch(e){}
+}
+async function revisaFoto(id){
+  if(!fbOK()||!CLOUD.on)return;
+  if(!PULL_OK){REVISAR_FOTO[id]=1;return}
+  try{
+    const snap=await DB.collection('fotos').doc(id).get();
+    if(!snap.exists){applyPhotoDel(id);return}
+    const d=snap.data();
+    if(d&&d.data){
+      const loc=id=='logo'?S.logo:((S.cl||[]).find(x=>'cliente_'+x.id==id)||{}).pic;
+      if(loc&&H(loc)!==H(d.data)&&phHash(PHOTOS[id])!==H(loc))return;
+      PHOTOS_R[id]=d.data;applyPhoto(id,d.data);PHOTOS[id]=H(d.data)+'@'+(d.atualizadoEm||Date.now());fbSaveSync();
+    }
   }catch(e){}
 }
 function cloudListen(){
   cloudUn();
   SYNC_UN.push(DB.collection('estado').onSnapshot(sn=>{
     if(!CLOUD.on||(CLOUD.role!='owner'&&CLOUD.role!='member'))return;
-    scanDirty();
+    if(PULL_OK)scanDirty();
     sn.docChanges().forEach(ch=>{
+      const id=ch.doc.id;
+      if(!PULL_OK){REVISAR[id]=1;return} /* v157: listener durante o pull enfileira, nao aplica fora de ordem */
       if(ch.type=='removed')return;
       if(ch.doc.metadata&&ch.doc.metadata.hasPendingWrites)return;
-      const id=ch.doc.id,d=ch.doc.data(),ts=d.atualizadoEm||0;
+      const d=ch.doc.data(),ts=d.atualizadoEm||0;
       if(id.indexOf('assinatura_')==0){ /* v70: assinatura em doc próprio */
         const c=(S.cl||[]).find(x=>'assinatura_'+x.id==id),loc=c&&c.an&&c.an.sig?c.an.sig:null;
         if(loc!==null&&H(loc)!==H(d.data||'')&&phHash(PHOTOS[id])!==H(loc))return; /* local não enviada vence via syncSigs */
         if(c&&c.an&&!c.an.sig&&PHOTOS[id]&&phHash(PHOTOS[id])!==H('')&&d.data)return; /* limpeza local ainda não enviada não ressuscita */
         applySig(id,d.data||'',ts);if(S.tab=='cl')R();return;
       }
-      if(PUSHING[id]){REVISAR[id]=1;return} /* v30 item 5a — envio no ar: não descarta o evento, revisa a seção quando o push terminar */
-      if(ts<=(SEC_TS[id]||0))return;
-      conflCheck(id,ts,canon(stripLocal(id,stripTs(d)))); /* v121: scanDirty() acima já carimbou a pendência local desta seção */
+      if(PUSHING[id]){REVISAR[id]=1;return}
+      /* v157: conteudo/base decidem, nao o relogio — remoto com atualizadoEm
+         menor mas conteudo diferente e aceito; eco proprio nao gera loop. */
+      const rCanon=canon(stripLocal(id,stripTs(d)));
+      SEC_TS[id]=Math.max(SEC_TS[id]||0,ts);
+      if(rCanon===LASTSYNC[id])return;
+      if(canon(cloudSec(id,buildSections()[id]||{}))===rCanon){LASTSYNC[id]=rCanon;delete DIRTY[id];delete DIRTY_TS[id];fbSaveSync();return}
+      conflCheck(id,ts,rCanon);
       applySection(id,d);
-      SEC_TS[id]=ts;LASTSYNC[id]=canon(stripLocal(id,stripTs(d)));fbSaveSync();
+      LASTSYNC[id]=rCanon;fbSaveSync();
     });
     syncDot();
   },()=>{if(CLOUD.role=='owner'||CLOUD.role=='member'){CLOUD.err='Sem conexão com a nuvem';syncDot()}})); /* v145: aguardando liberacao, a nuvem nega leitura — nao e erro de conexao */
@@ -1877,6 +1967,7 @@ function cloudListen(){
     if(!CLOUD.on||(CLOUD.role!='owner'&&CLOUD.role!='member'))return;
     sn.docChanges().forEach(ch=>{
       const id=ch.doc.id;
+      if(!PULL_OK){REVISAR_FOTO[id]=1;return} /* v157: idem fotos */
       if(ch.type=='removed'){applyPhotoDel(id);return}
       const d=ch.doc.data();
       if(d&&d.data){
@@ -1891,13 +1982,13 @@ function cloudListen(){
     if(!snap.exists)return;
     const a=snap.data();ACESSO_CACHE=a;
     if(CLOUD.role=='waiting'&&CLOUD.user&&a.membros&&a.membros[CLOUD.user.uid]&&acessoValido(a.membros[CLOUD.user.uid])){
-      CLOUD.role='member';CLOUD.waiting=false;CLOUD.waitLocal=false;CLOUD.migrated=false;
+      CLOUD.role='member';CLOUD.waiting=false;CLOUD.waitLocal=false;CLOUD.migrated=false;PULL_OK=false;PULL_FAIL_T=0;
       toast('Acesso liberado! Sincronizando dados…');
       firstSync();R();
     }else if(CLOUD.role=='member'&&CLOUD.user&&a.donoUid!=CLOUD.user.uid&&!(a.membros&&a.membros[CLOUD.user.uid]&&acessoValido(a.membros[CLOUD.user.uid]))){
       /* v90: validade venceu (ou acesso removido) com o app aberto — para de sincronizar, sem apagar dados */
       const vencido=!!(a.membros&&a.membros[CLOUD.user.uid]);
-      CLOUD.role='waiting';CLOUD.waiting=true;CLOUD.waitLocal=false;
+      CLOUD.role='waiting';CLOUD.waiting=true;CLOUD.waitLocal=false;PULL_OK=false;
       try{const up={};up['pedidos.'+CLOUD.user.uid]={nome:CLOUD.user.displayName||'',email:CLOUD.user.email||'',ts:Date.now(),motivo:vencido?'validade vencida':'acesso removido'};DB.collection('meta').doc('acesso').update(up).catch(()=>{})}catch(e){}
       toast(vencido?'Seu acesso venceu e voltou a aguardar liberação da dona do estúdio. Seus dados continuam neste aparelho.':'Seu acesso foi removido e voltou a aguardar liberação. Seus dados continuam neste aparelho.');
       R();syncDot();
@@ -1905,7 +1996,7 @@ function cloudListen(){
     valTimerArm(); /* v95 (média 5): validade nova/mudada re-arma o corte */
   },e=>{ /* v145: regras novas — validade vencida/remocao corta a leitura do meta/acesso */
     if(e&&e.code=='permission-denied'&&CLOUD.role=='member'&&CLOUD.user){
-      CLOUD.role='waiting';CLOUD.waiting=true;CLOUD.waitLocal=false;
+      CLOUD.role='waiting';CLOUD.waiting=true;CLOUD.waitLocal=false;PULL_OK=false;
       pedidoReg(CLOUD.user,'validade vencida ou acesso removido');
       toast('Seu acesso venceu ou foi removido e voltou a aguardar liberação da dona do estúdio. Seus dados continuam neste aparelho.');
       R();syncDot();
@@ -1926,7 +2017,7 @@ async function acessoRecheck(){try{
   if(a.donoUid==u.uid)CLOUD.role='owner';
   else if(a.membros&&a.membros[u.uid]&&acessoValido(a.membros[u.uid]))CLOUD.role='member';
   else return;
-  CLOUD.waiting=false;CLOUD.waitLocal=false;CLOUD.migrated=false;CLOUD.on=true;
+  CLOUD.waiting=false;CLOUD.waitLocal=false;CLOUD.migrated=false;CLOUD.on=true;PULL_OK=false;PULL_FAIL_T=0;
   toast('Acesso liberado! Sincronizando dados…');
   cloudListen();firstSync();R();syncDot();
 }catch(e){}}
@@ -1940,7 +2031,7 @@ function cloudAuth(u){
     let snap;
     try{snap=await Promise.race([ref.get(),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),10000))])}catch(e){
       if(e&&e.code=='permission-denied'){ /* v145: regras novas — sem acesso ainda (novo, vencido ou removido): registra pedido e aguarda, sem ler dados de ninguem */
-        CLOUD.role='waiting';CLOUD.waiting=true;CLOUD.on=true;
+        CLOUD.role='waiting';CLOUD.waiting=true;CLOUD.on=true;PULL_OK=false;
         pedidoReg(u,'aguardando liberação');
         cloudListen();R();syncDot();cloudAuth.p=null;return;
       }
@@ -1960,92 +2051,138 @@ function cloudAuth(u){
       else{
         CLOUD.role='waiting';CLOUD.waiting=true;
         try{const up={};up['pedidos.'+u.uid]={nome:String(u.displayName||'').slice(0,80),email:String(u.email||'').slice(0,120),ts:Date.now()};if(a.membros&&a.membros[u.uid])up['pedidos.'+u.uid].motivo='validade vencida';await ref.update(up)}catch(e){CLOUD.err='Não foi possível registrar o pedido de acesso';syncDot();toast('Sem conexão: o pedido de acesso não foi registrado. Saia e entre de novo com o Google quando houver internet.')}
-        CLOUD.on=true;cloudListen();R();syncDot();cloudAuth.p=null;return;
+        CLOUD.on=true;PULL_OK=false;cloudListen();R();syncDot();cloudAuth.p=null;return;
       }
     }
     CLOUD.on=true;CLOUD.waiting=false;
     if(CLOUD.fromLogin&&S.ob<5){S.ob=5;S.tab='ag'}
     CLOUD.fromLogin=false;
-    cloudListen();
-    if(!CLOUD.migrated){CLOUD.migrated=true;firstSync()}
+    cloudListen();R();syncDot();
+    if(!CLOUD.migrated){CLOUD.migrated=true;PULL_OK=false;PULL_FAIL_T=0;await firstSync()} /* v157: pull completo antes de qualquer push */
     R();syncDot();
     cloudAuth.p=null;
   })();
   return cloudAuth.p;
 }
-async function firstSync(){
-  if(!fbOK()||!CLOUD.on||(CLOUD.role!='owner'&&CLOUD.role!='member'))return;
+/* v157 — pull de uma seção em transação: lê o remoto ATUAL dentro da
+   transação e decide por conteúdo/base (nunca por atualizadoEm):
+   local==base → só baixa (aparelho desatualizado nunca empurra por relógio);
+   remoto==base → só envia a edição local genuína; os dois mudaram → merge
+   3 vias e grava só se o resultado difere do remoto. Escrita concorrente de
+   outro aparelho faz a transação repetir com o documento novo. */
+async function pullSec(id,localSec,hasLocal){
+  const csec=cloudSec(id,localSec||{}),localCanon=canon(csec),base=LASTSYNC[id],baseSec=lastSec(id);
+  const ref=DB.collection('estado').doc(id);
+  PUSHING[id]=1;
+  let res;
   try{
-    const es=await DB.collection('estado').get(),fs=await DB.collection('fotos').get();
-    const remote={};es.forEach(d=>{remote[d.id]=d.data()});
-    const fotosR={};fs.forEach(d=>{fotosR[d.id]=d.data()});
-    PHOTOS_R={};for(const id in fotosR)if(fotosR[id]&&fotosR[id].data)PHOTOS_R[id]=fotosR[id].data;
-    captureSigs(remote.clientes);Object.keys(remote).forEach(id=>{if(id.indexOf('assinatura_')==0&&remote[id]&&remote[id].data)PHOTOS_R[id]=remote[id].data});
-    try{await syncSigs()}catch(e){}
-    const local=buildSections();
-    const has={nucleo:!!(S.name||(S.user||{}).n||(S.cl||[]).length||(S.ap||[]).length),clientes:(S.cl||[]).length>0,agenda:(S.ap||[]).length>0,financeiro:(S.pg||[]).length>0||(S.dp||[]).length>0,estoque:(S.pr||[]).length>0||(S.sm||[]).length>0,equipe:(S.eq||[]).length>0,campanhas:(S.cp||[]).length>0,servicos:!!(S.svc&&S.svc.length),sistema:(S.bl||[]).length>0||!!(S.nt&&(((S.nt.list||[]).length>0)||S.nt.clr>0))};
-    const IDS=['nucleo','clientes','agenda','financeiro','estoque','equipe','campanhas','servicos','sistema'];
-    let up=[],down=[],won=[];
-    for(const id of IDS){
-      const sec=local[id],r=remote[id];
-      const rHas=secHas(id,r);
-      const rts=r?(r.atualizadoEm||0):0,lts=SEC_TS[id]||0;
-      /* v30 item 1 — aparelho que nunca sincronizou: o nucleo da nuvem vence;
-         o local só preenche o que falta nela (nunca empurra os padrões do dcfg()). */
-      if(id=='nucleo'&&!LASTSYNC['nucleo']&&rHas){
-        const merged=cloudSec(id,mergeNucleoFirst(cloudSec(id,sec),stripTs(r)));
-        const ts=Date.now();
-        await DB.collection('estado').doc(id).set(Object.assign({atualizadoEm:ts},merged));
-        applySection(id,merged);LASTSYNC[id]=canon(merged);SEC_TS[id]=ts;down.push(id);won.push(id+' (nuvem)');
-        continue;
+    res=await Promise.race([DB.runTransaction(async tx=>{
+      const snap=await tx.get(ref);
+      const rd=snap.exists?stripLocal(id,stripTs(snap.data())):null;
+      const rts=snap.exists?(snap.data().atualizadoEm||0):0;
+      const rCanon=rd?canon(rd):null;
+      if(id=='clientes'&&rd)captureSigs(rd);
+      let payload=null,ts=rts;
+      const write=p=>{payload=cloudSec(id,p);if(canon(payload)!==rCanon){ts=Date.now();tx.set(ref,Object.assign({atualizadoEm:ts},payload))}else payload=rd};
+      if(!rd){
+        if(hasLocal||(base&&localCanon!==base))write(csec);else payload=csec;
+      }else if(id=='nucleo'&&!base&&secHas(id,rd)){
+        write(mergeNucleoFirst(csec,rd));
+      }else if(base&&localCanon===base){
+        payload=rd; /* desatualizado sem edição: só pull, nuvem intacta */
+      }else if(_legacyPair&&base){
+        /* par legado possivelmente divergente: a nuvem manda no que conhece,
+           itens só locais ficam — nada volta, nada some nesta migração. */
+        write(id=='nucleo'?mergeNucleoFirst(csec,rd):mergeSec(id,csec,rd,{}));
+      }else if(base&&rCanon===base){
+        write(csec); /* edição local genuína, remoto parado */
+      }else if(localCanon===rCanon){
+        payload=rd;
+      }else if(!hasLocal&&secHas(id,rd)&&id!='servicos'){
+        payload=rd; /* aparelho novo/vazio: baixa */
+      }else{
+        write(mergeSec(id,csec,rd,baseSec));
       }
-      if(!rHas&&has[id]&&sec){
-        const ts=Date.now(),csec=cloudSec(id,sec);
-        await DB.collection('estado').doc(id).set(Object.assign({atualizadoEm:ts},csec));
-        LASTSYNC[id]=canon(csec);SEC_TS[id]=ts;up.push(id);
-      }else if(rHas&&!has[id]){
-        applySection(id,r);LASTSYNC[id]=canon(stripLocal(id,stripTs(r)));SEC_TS[id]=rts;down.push(id);
-      }else if(rHas&&has[id]){
-        const csec=cloudSec(id,sec),localDirty=canon(csec)!==LASTSYNC[id];
-        if(localDirty){if(LASTSYNC[id]){DIRTY[id]=1;conflCheck(id,rts,canon(stripLocal(id,stripTs(r))))}let merged=mergeSec(id,csec,r,lastSec(id));merged=cloudSec(id,merged);const ts=Date.now();await DB.collection('estado').doc(id).set(Object.assign({atualizadoEm:ts},merged));applySection(id,merged);LASTSYNC[id]=canon(merged);SEC_TS[id]=ts;delete DIRTY[id];delete DIRTY_TS[id];up.push(id);won.push(id+' (aparelho)')} /* v128: o resultado da fusao entra neste aparelho tambem (com foto de auditoria, sem log-eco) */
-        else if(lts>0&&rts>lts){applySection(id,r);LASTSYNC[id]=canon(stripLocal(id,stripTs(r)));SEC_TS[id]=rts;down.push(id);won.push(id+' (nuvem)')}
-        else if(lts==0&&rts>0){/* v57 R30 — LASTSYNC sem SEC_TS (ex.: zv3sync parcial): o remoto é mais novo, baixa em vez de empurrar o local por cima. */applySection(id,r);LASTSYNC[id]=canon(stripLocal(id,stripTs(r)));SEC_TS[id]=rts;down.push(id);won.push(id+' (nuvem)')}
-        else{const ts=Date.now();await DB.collection('estado').doc(id).set(Object.assign({atualizadoEm:ts},csec));LASTSYNC[id]=canon(csec);SEC_TS[id]=ts;up.push(id);won.push(id+' (aparelho)')}
+      if(id=='clientes')captureSigs(payload);
+      return{payload:payload,pj:canon(payload),ts:ts,rts:rts,rCanon:rCanon,localCanon:localCanon,base:base};
+    }),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),25000))]);
+  }finally{delete PUSHING[id]}
+  if(res.base&&res.localCanon!==res.base&&res.rCanon&&res.rCanon!==res.base&&res.rCanon!==res.localCanon){DIRTY[id]=1;conflCheck(id,res.rts,res.rCanon)}
+  const curCanon=canon(cloudSec(id,buildSections()[id]||{}));
+  if(res.pj!==curCanon)applySection(id,res.payload,curCanon===res.localCanon);
+  LASTSYNC[id]=res.pj;SEC_TS[id]=Math.max(SEC_TS[id]||0,res.ts||0,res.rts||0);
+  return res;
+}
+/* v157: firstSync idempotente (PULL_P) — abertura/login/reconexão passam por
+   aqui antes de qualquer push. Erro mantém PULL_OK=false: nada sai às cegas,
+   fica pendente e intervalo/online/visibilidade tentam de novo. */
+function firstSync(){
+  if(PULL_P)return PULL_P;
+  if(PULL_OK)return Promise.resolve(true);
+  if(!fbOK()||!CLOUD.on||(CLOUD.role!='owner'&&CLOUD.role!='member'))return Promise.resolve(false);
+  PULL_P=(async()=>{
+    try{
+      const _to=new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),25000));
+      const es=await Promise.race([DB.collection('estado').get(),_to]),fs=await Promise.race([DB.collection('fotos').get(),_to]);
+      const remote={};es.forEach(d=>{remote[d.id]=d.data()});
+      const fotosR={};fs.forEach(d=>{fotosR[d.id]=d.data()});
+      PHOTOS_R={};for(const id in fotosR)if(fotosR[id]&&fotosR[id].data)PHOTOS_R[id]=fotosR[id].data;
+      captureSigs(remote.clientes);Object.keys(remote).forEach(id=>{if(id.indexOf('assinatura_')==0&&remote[id]&&remote[id].data)PHOTOS_R[id]=remote[id].data});
+      const hasOf=()=>({nucleo:!!(S.name||(S.user||{}).n||(S.cl||[]).length||(S.ap||[]).length),clientes:(S.cl||[]).length>0,agenda:(S.ap||[]).length>0,financeiro:(S.pg||[]).length>0||(S.dp||[]).length>0,estoque:(S.pr||[]).length>0||(S.sm||[]).length>0,equipe:(S.eq||[]).length>0,campanhas:(S.cp||[]).length>0,servicos:!!(S.svc&&S.svc.length),sistema:(S.bl||[]).length>0||(S.aud||[]).length>0||!!(S.nt&&(((S.nt.list||[]).length>0)||S.nt.clr>0))});
+      const IDS=['nucleo','clientes','agenda','financeiro','estoque','equipe','campanhas','servicos','sistema'];
+      for(const id of IDS){
+        const local=buildSections();
+        await pullSec(id,local[id],hasOf()[id]);
       }
-    }
-    /* arquivo: anos vindos do local (S.arq) ou da nuvem (docs estado/arquivo_YYYY) —
-       mesma lógica das seções fixas (envia se só o local tem, baixa se só a
-       nuvem tem, merge 3 vias se os dois têm). */
-    const AY=new Set();(S.arq||[]).forEach(a=>{const y=String(a.d||'').slice(0,4);if(/^\d{4}$/.test(y))AY.add('arquivo_'+y)});Object.keys(remote).forEach(id=>{if(/^arquivo_\d{4}$/.test(id))AY.add(id)});
-    for(const id of AY){
-      const sec=local[id],r=remote[id],rHas=secHas(id,r),rts=r?(r.atualizadoEm||0):0,lts=SEC_TS[id]||0;
-      if(!rHas&&sec){const ts=Date.now(),csec=cloudSec(id,sec);await DB.collection('estado').doc(id).set(Object.assign({atualizadoEm:ts},csec));LASTSYNC[id]=canon(csec);SEC_TS[id]=ts;up.push(id)}
-      else if(rHas&&!sec){applySection(id,r);LASTSYNC[id]=canon(stripLocal(id,stripTs(r)));SEC_TS[id]=rts;down.push(id)}
-      else if(rHas&&sec){const csec=cloudSec(id,sec),localDirty=canon(csec)!==LASTSYNC[id];if(localDirty){let merged=mergeSec(id,csec,r,lastSec(id));merged=cloudSec(id,merged);const ts=Date.now();await DB.collection('estado').doc(id).set(Object.assign({atualizadoEm:ts},merged));applySection(id,merged);LASTSYNC[id]=canon(merged);SEC_TS[id]=ts;up.push(id);won.push(id+' (aparelho)')} /* v128: idem arquivo */else if(lts>0&&rts>lts){applySection(id,r);LASTSYNC[id]=canon(stripLocal(id,stripTs(r)));SEC_TS[id]=rts;down.push(id);won.push(id+' (nuvem)')}else if(lts==0&&rts>0){/* v57 R30 — LASTSYNC sem SEC_TS (ex.: zv3sync parcial): o remoto é mais novo, baixa em vez de empurrar o local por cima. */applySection(id,r);LASTSYNC[id]=canon(stripLocal(id,stripTs(r)));SEC_TS[id]=rts;down.push(id);won.push(id+' (nuvem)')}
-        else{const ts=Date.now();await DB.collection('estado').doc(id).set(Object.assign({atualizadoEm:ts},csec));LASTSYNC[id]=canon(csec);SEC_TS[id]=ts;up.push(id);won.push(id+' (aparelho)')}}
-    }
-    const want={};(S.cl||[]).forEach(c=>{if(c.pic)want['cliente_'+c.id]=c.pic});if(S.logo)want['logo']=S.logo;
-    let fotoUp=0,fotoDown=0;
-    for(const id in want){
-      const rd=fotosR[id];
-      if(!rd||!rd.data){await DB.collection('fotos').doc(id).set({data:want[id],atualizadoEm:Date.now()});PHOTOS[id]=H(want[id])+'@'+Date.now();continue}
-      if(H(rd.data)==H(want[id])){PHOTOS[id]=H(want[id])+'@'+(rd.atualizadoEm||Date.now());continue}
-      /* v30 item 17 — os dois lados têm foto diferente: vence a mais recente por atualizadoEm. */
-      const rts=rd.atualizadoEm||0,lts=phTs(PHOTOS[id],H(want[id]));
-      if(rts>lts){applyPhoto(id,rd.data);PHOTOS[id]=H(rd.data)+'@'+rts;fotoDown++;regConfl('foto',id,fotoNome(id),'nuvem')}
-      else{await DB.collection('fotos').doc(id).set({data:want[id],atualizadoEm:Date.now()});PHOTOS[id]=H(want[id])+'@'+Date.now();fotoUp++;regConfl('foto',id,fotoNome(id),'aparelho')}
-    }
-    for(const id in fotosR){if(fotosR[id]&&fotosR[id].data&&!want[id]){applyPhoto(id,fotosR[id].data);PHOTOS[id]=H(fotosR[id].data)+'@'+(fotosR[id].atualizadoEm||Date.now())}}
-    fbSaveSync();
-    const fm=(fotoUp||fotoDown)?' · fotos em conflito: '+(fotoDown?fotoDown+' da nuvem':'')+(fotoDown&&fotoUp?' + ':'')+(fotoUp?fotoUp+' deste aparelho':'')+' (venceu a mais recente)':'';
-    /* v150: sucesso de sincronizacao nao mostra toast (pedido do Bruno) —
-       o status fica so no pontinho ao lado do sino: amarelo enviando,
-       verde enviado, vermelho erro, cinza sem internet/nao conectado.
-       Tocar no pontinho mostra o status (syncInfo). Erros e conflitos
-       importantes continuam avisando (sino/toast de erro). */
-    try{reconcileCons()}catch(e){} /* v145 */
-    flushDiscard();try{bkAfterSync()}catch(e){}try{cbkAfterSync()}catch(e){} /* v151: copia diaria na nuvem apos sincronizar */R();syncDot(); /* v95 (média 4): cópia de hoje refeita já sincronizada */
-  }catch(e){CLOUD.err='Falha ao sincronizar';syncDot()}
+      const AY=new Set();(S.arq||[]).forEach(a=>{const y=String(a.d||'').slice(0,4);if(/^\d{4}$/.test(y))AY.add('arquivo_'+y)});Object.keys(remote).forEach(id=>{if(/^arquivo_\d{4}$/.test(id))AY.add(id)});Object.keys(LASTSYNC||{}).forEach(id=>{if(/^arquivo_\d{4}$/.test(id))AY.add(id)});
+      for(const id of AY){
+        const local=buildSections(),sec=local[id]||{arq:[]};
+        await pullSec(id,sec,(sec.arq||[]).length>0);
+      }
+      /* fotos: transação por foto; na migração legada a nuvem manda. */
+      const want={};(S.cl||[]).forEach(c=>{if(c.pic)want['cliente_'+c.id]=c.pic});if(S.logo)want['logo']=S.logo;
+      for(const id in want){
+        const h=H(want[id]);
+        if(phHash(PHOTOS[id])===h&&fotosR[id]&&H(fotosR[id].data||'')===h)continue;
+        const ref=DB.collection('fotos').doc(id);
+        const res=await DB.runTransaction(async tx=>{
+          const snap=await tx.get(ref),rd=snap.exists?snap.data():null;
+          if(rd&&rd.data&&H(rd.data)!==h){
+            const rts=rd.atualizadoEm||0,lts=phTs(PHOTOS[id],h);
+            if(_legacyPair||phHash(PHOTOS[id])===h||rts>lts)return{down:rd.data,rts:rts}; /* v157: foto local limpa (== base) nunca reverte foto nova da nuvem, nem com relogio atrasado */
+            const ts=Date.now();tx.set(ref,cleanUndef({data:want[id],atualizadoEm:ts}));return{up:ts,confl:1};
+          }
+          if(rd&&rd.data)return{same:rd.atualizadoEm||0};
+          const ts=Date.now();tx.set(ref,cleanUndef({data:want[id],atualizadoEm:ts}));return{up:ts};
+        });
+        if(res.down!==undefined){applyPhoto(id,res.down);PHOTOS[id]=H(res.down)+'@'+res.rts;regConfl('foto',id,fotoNome(id),'nuvem')}
+        else if(res.same!==undefined)PHOTOS[id]=h+'@'+res.same;
+        else{PHOTOS[id]=h+'@'+res.up;if(res.confl)regConfl('foto',id,fotoNome(id),'aparelho')}
+      }
+      for(const id in fotosR){if(fotosR[id]&&fotosR[id].data&&!want[id]){applyPhoto(id,fotosR[id].data);PHOTOS[id]=H(fotosR[id].data)+'@'+(fotosR[id].atualizadoEm||Date.now())}}
+      try{await syncSigs(true)}catch(e){}
+      _legacyPair=false; /* migração concluída: par atômico daqui em diante */
+      PULL_OK=true;PULL_FAIL_T=0;
+      if(CLOUD.err=='Falha ao sincronizar'){CLOUD.err='';CLOUD.errSec='';CLOUD.errMsg=''}
+      CLOUD.lastSync=Date.now();
+      fbSaveSync();
+      /* eventos do listener enfileirados durante o pull, agora em ordem */
+      const rq=Object.keys(REVISAR);REVISAR={};
+      for(const id of rq)await revisaSec(id);
+      const fq=Object.keys(REVISAR_FOTO);REVISAR_FOTO={};
+      for(const id of fq)await revisaFoto(id);
+      try{reconcileCons()}catch(e){}
+      flushDiscard();try{bkAfterSync()}catch(e){}try{cbkAfterSync()}catch(e){}
+      scanDirty();CLOUD.pend=Object.keys(DIRTY).length>0;
+      R();syncDot();
+      if(CLOUD.pend)syncPushSoon(); /* edição feita durante o pull sai agora */
+      return true;
+    }catch(e){
+      PULL_OK=false;PULL_FAIL_T=Date.now();CLOUD.err='Falha ao sincronizar';setErrSec('',e);CLOUD.pend=true;syncDot();
+      return false;
+    }finally{PULL_P=null}
+  })();
+  return PULL_P;
 }
 async function gLogin(){
   if(!fbOK()){fbLoad();return toast('Conectando à nuvem… tente de novo em instantes')}
@@ -2067,7 +2204,7 @@ function gLogout(){
   cloudOff();toast('Conta Google desconectada. Os dados continuam só neste aparelho.');R();
 }
 function cloudOff(){
-  cloudUn();CLOUD.on=false;CLOUD.role=null;CLOUD.user=null;CLOUD.waiting=false;CLOUD.waitLocal=false;CLOUD.fromLogin=false;CLOUD.migrated=false;CLOUD.err='';CLOUD.errSec='';CLOUD.errMsg='';CLOUD.pend=false;DIRTY={};
+  cloudUn();CLOUD.on=false;CLOUD.role=null;CLOUD.user=null;CLOUD.waiting=false;CLOUD.waitLocal=false;CLOUD.fromLogin=false;CLOUD.migrated=false;CLOUD.err='';CLOUD.errSec='';CLOUD.errMsg='';CLOUD.pend=false;DIRTY={};PULL_OK=false;PULL_P=null;REVISAR={};REVISAR_FOTO={};
   try{if(fbOK())firebase.auth().signOut()}catch(e){}
   syncDot();
 }
@@ -2122,9 +2259,9 @@ function acessoRem(uid){
   const upd={};upd['membros.'+uid]=firebase.firestore.FieldValue.delete();
   DB.collection('meta').doc('acesso').update(upd).then(()=>toast('Acesso removido')).catch(()=>toast('Não foi possível remover'));
 }
-setInterval(()=>{if(CLOUD.on&&(CLOUD.role=='owner'||CLOUD.role=='member')){scanDirty();if(Object.keys(DIRTY).length)syncPush()}else if(CLOUD.role=='waiting')acessoRecheck();else if(!CLOUD.on)tryReconnect()},20000); /* v145: percebe a liberacao mesmo sem ler meta/acesso */
+setInterval(()=>{if(CLOUD.on&&(CLOUD.role=='owner'||CLOUD.role=='member')){scanDirty();if(!PULL_OK||Object.keys(DIRTY).length)syncPush()}else if(CLOUD.role=='waiting')acessoRecheck();else if(!CLOUD.on)tryReconnect()},20000); /* v157: pull que falhou tenta de novo aqui */ /* v145: percebe a liberacao mesmo sem ler meta/acesso */
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(CLOUD.on)syncPush();else tryReconnect()});
-window.addEventListener('online',()=>{syncDot();toast('Internet voltou — sincronizando…');if(CLOUD.on)syncPush();else tryReconnect()});
+window.addEventListener('online',()=>{syncDot();toast('Internet voltou — sincronizando…');PULL_OK=false;PULL_FAIL_T=0;if(CLOUD.on)syncPush();else tryReconnect()}); /* v157: reconexão = pull antes do push */
 window.addEventListener('offline',()=>{scanDirty();syncDot();toast('Sem internet — a agenda continua funcionando neste aparelho')}); /* v69 */
 /* ===== fim da sincronização na nuvem ===== */
 
@@ -2339,6 +2476,7 @@ function lookInit(){let v=null;try{v=JSON.parse(localStorage.getItem(LOOK_KEY)||
   else lookSave(); /* migração v66→v67: o visual atual deste aparelho vira o local dele */}
 /* Novidades por versão (aviso de atualização, 1 vez por versão, por aparelho) */
 const NOVIDADES={
+ 157:['Sincronização mais segura 🔒: ao abrir o app, ele primeiro recebe as alterações mais recentes dos outros aparelhos e só depois envia as deste aparelho — um aparelho desatualizado não volta mais as movimentações feitas em outro. O relógio diferente entre aparelhos não atrapalha mais, e se um aparelho excluiu um item que o outro editou ao mesmo tempo, a edição é mantida.'],
  156:['Ficha na cor do estúdio 🎨: a prévia da ficha da cliente e o PDF agora saem na cor definida neste aparelho (cabeçalho, títulos, bordas e resumo), em vez do verde fixo. Se trocar a cor do app em Configurações › Aparência, a ficha acompanha.'],
  155:['Prévia da ficha antes do PDF 👀📄: na Ficha da cliente, o botão agora é “Visualizar ficha” e abre o relatório completo na tela, rolável e igual ao PDF — estúdio, cliente, WhatsApp, código discreto, período, resumo de total/pago/falta/sinal e as tabelas de serviços feitos, agendados e faltas/cancelados. Na prévia você escolhe Compartilhar PDF, Baixar PDF ou Voltar, e voltar não perde a cliente, o período nem a busca.'],
  154:['Buscar cliente na ficha 🔍: na Ficha da cliente (PDF), a escolha da cliente é a mesma busca da tela de Clientes — campo de busca e lista com foto, nome e telefone, procurando por nome, serviço, telefone ou código. Se ainda aparecia a lista antiga, esta atualização troca de vez.'],
@@ -2563,7 +2701,7 @@ function SAN(){try{
 }catch(e){}}
 function NM(){S.aud=Array.isArray(S.aud)?S.aud.slice(0,200):[];try{S.aud=mergeAud(S.aud,[])}catch(e){} /* v128: log sem codigo ganha chave estavel e duplicado por pkid une, autor original preservado */S.bk=(S.bk&&typeof S.bk=='object')?S.bk:{auto:0,ts:0};S.nt=(S.nt&&typeof S.nt=='object')?S.nt:DNT();S.nt.on=(S.nt.on&&typeof S.nt.on=='object')?S.nt.on:DNT().on;{const _dn=DNT().on;for(const k in _dn)if(S.nt.on[k]===undefined)S.nt.on[k]=_dn[k]}S.nt.list=Array.isArray(S.nt.list)?S.nt.list:[];if(!(S.nt.clr>=0))S.nt.clr=0;if(!(S.nt.lead>0))S.nt.lead=30;S.nav=(S.nav&&typeof S.nav=='object')?S.nav:DN();S.nav.order=Array.isArray(S.nav.order)?S.nav.order.filter(x=>x!='wa'):DN().order;S.nav.hide=Array.isArray(S.nav.hide)?S.nav.hide:[];if(!['Loja','Horários'].includes(S.cfgTab))S.cfgTab='Loja';if(['left','right'].includes(S.nav.pos))S.nav.pos='bottom';if(!['Agendados','Concluídos','Confirmados','Pendentes','Faltas','Semana','Todos'].includes(S.flt))S.flt='Todos';S.cp=Array.isArray(S.cp)?S.cp:[];S.cfg=(S.cfg&&typeof S.cfg=='object'&&!Array.isArray(S.cfg))?S.cfg:{};{const _dc=dcfg();S.cfg=Object.assign(_dc,S.cfg);S.cfg.tp=Array.isArray(S.cfg.tp)?[0,1,2].map(i=>S.cfg.tp[i]==null?_dc.tp[i]:S.cfg.tp[i]):_dc.tp.slice();S.cfg.pg=Array.isArray(S.cfg.pg)?[0,1,2,3,4].map(i=>S.cfg.pg[i]==null?_dc.pg[i]:S.cfg.pg[i]):_dc.pg.slice();S.cfg.tx=(S.cfg.tx&&typeof S.cfg.tx=='object'&&!Array.isArray(S.cfg.tx))?S.cfg.tx:{};['deb','cred'].forEach(k=>{const v=+S.cfg.tx[k];S.cfg.tx[k]=v>0&&v<=30?Math.round(v*100)/100:0})}S.theme=S.theme||'auto';if(typeof S.color!=='string'||!S.color)S.color='#a78bfa';delete S.wa;delete S.chat;['pg','dp','bl','pr','sm','eq','cl','ap','arq'].forEach(k=>S[k]=Array.isArray(S[k])?S[k]:[]);S.hr=(!S.hr||typeof S.hr!='object'||!Array.isArray(S.hr.days))?{open:'08:00',close:'19:00',days:[1,2,3,4,5,6]}:S.hr;S.hr.ex=Array.isArray(S.hr.ex)?S.hr.ex.filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.d||'')):[];SAN();if(Array.isArray(S.svc))rebuildSV() /* v57 R7 — reconstrói mesmo vazio, senão o SV de demonstração volta no reload */}
 /* tela de erro do boot (dados locais corrompidos) em vez de tela branca */
-function bootErr(e){try{document.getElementById('app').innerHTML='<div class="ob"><h1>Não consegui abrir o app</h1><p class="c">Os dados salvos neste aparelho parecem estar corrompidos.</p><p class="c mu">'+E((e&&e.message)||'Erro ao carregar')+'</p><button class="btn" onclick="location.reload()">Tentar de novo</button><div style="height:8px"></div><button class="btn o" style="color:var(--rt)" onclick="if(confirm(\'Apagar todos os dados deste aparelho e recomeçar?\')){try{localStorage.removeItem(\'zv3\')}catch(x){}location.reload()}">Apagar dados e recomeçar</button></div>'}catch(x){}}
+function bootErr(e){try{document.getElementById('app').innerHTML='<div class="ob"><h1>Não consegui abrir o app</h1><p class="c">Os dados salvos neste aparelho parecem estar corrompidos.</p><p class="c mu">'+E((e&&e.message)||'Erro ao carregar')+'</p><button class="btn" onclick="location.reload()">Tentar de novo</button><div style="height:8px"></div><button class="btn o" style="color:var(--rt)" onclick="if(confirm(\'Apagar todos os dados deste aparelho e recomeçar?\')){try{localStorage.removeItem(\'zv3all\');localStorage.removeItem(\'zv3\');localStorage.removeItem(\'zv3sync\')}catch(x){}location.reload()}">Apagar dados e recomeçar</button></div>'}catch(x){}}
 const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
 function sv2(n,bl,quiet){const a=document.createElement('a'),u=URL.createObjectURL(bl);a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>{try{URL.revokeObjectURL(u)}catch(e){}},4000);if(!quiet)toast('Arquivo gerado');return 'download'}
 async function out(n,bl,mode){if(mode=='download')return sv2(n,bl);if((IOS||mode=='share')&&navigator.share){try{const f=new File([bl],n,{type:bl.type});let can=false;try{can=!!(navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){can=false}if(can){await navigator.share({files:[f],title:n});return 'shared'}}catch(e){if(e&&e.name=='AbortError')return 'cancel'}}return sv2(n,bl)}
@@ -2672,7 +2810,7 @@ async function lkk(k){if(lkBlock()){LP='';$('#app').innerHTML=LOCK();return}if(k
 async function lkp(r){if(lkBlock())return;if(r.length>=4){const v=await verH(r,S.lock.h);if(v.ok){lkOk();if(v.next){S.lock.h=v.next;sv()}LK=false;R();return}}lkFailToast('Padrão incorreto')}
 function forg(){om(`<h3 style="margin-top:0">Desbloquear</h3>${S.user&&S.user.h?'<label>Senha da conta</label><input id="fp" type="password"><button class="btn" onclick="fpo()">Desbloquear</button><div style="height:8px"></div>':'<p class="mu">Esta conta não tem senha cadastrada.</p>'}<button class="btn o" style="color:var(--rt)" onclick="fpx()">Apagar todos os dados e remover o bloqueio</button>`)}
 async function fpo(){if(lkBlock())return;const r=await verH($('#fp').value,S.user.h);if(!r.ok)return lkFailToast('Senha incorreta');lkOk();if(r.next){S.user.h=r.next;sv()}LK=false;S.lock=null;cm();R();toast('Bloqueio removido. Defina um novo em Configurações.')}
-function fpx(){if(!confirm('Apagar TODOS os dados deste aparelho?'))return;const lk={color:S.color,glass:S.glass,theme:S.theme,natal:ntMode()};cloudOff();try{localStorage.removeItem(POS_KEY)}catch(e){};S=blank();S.color=lk.color;S.glass=lk.glass;S.theme=lk.theme;S.natal=lk.natal;lookSave();rsv();LK=false;cm();R()}
+function fpx(){if(!confirm('Apagar TODOS os dados deste aparelho?'))return;const lk={color:S.color,glass:S.glass,theme:S.theme,natal:ntMode()};cloudOff();try{localStorage.removeItem(POS_KEY)}catch(e){};S=blank();S.color=lk.color;S.glass=lk.glass;S.theme=lk.theme;S.natal=lk.natal;LASTSYNC={};SEC_TS={};PHOTOS={};_legacyPair=false;lookSave();rsv();LK=false;cm();R();svFlush(1)} /* v157: reset grava o registro atomico com base limpa */
 const _EM={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'},E=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>_EM[c]),P=x=>{const d=(x||'').replace(/\D/g,'');return d.length<=11?'55'+d:d};
 const _nzC=new Map(),nz=x=>{const s=String(x==null?'':x);let r=_nzC.get(s);if(r===undefined){r=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();if(_nzC.size>3000)_nzC.clear();_nzC.set(s,r)}return r}; /* v119: busca não renormaliza todo mundo a cada tecla */
 const phKey=x=>{let d=String(x||'').replace(/\D/g,'');if(d.length>11&&d.startsWith('55'))d=d.slice(2);return d};
@@ -2683,7 +2821,7 @@ const LG=()=>S.logo?`<img src="${E(S.logo)}">`:E(S.icon);
 const TH=c=>`<div class="cd"><b>Aparência</b><div class="pills">${[['auto','🌗 Automático'],['light','☀️ Claro'],['dark','🌙 Noturno']].map(x=>`<span class="pill ${(S.theme||'auto')==x[0]?'on':''}" onclick="setTheme('${x[0]}',event)">${x[1]}</span>`).join('')}</div>${c?`<b>Cor do app</b><div class="sw" style="align-items:center">${COL.map(k=>`<i style="background:${k}" class="${S.color==k?'on':''}" onclick="setCol('${k}')">${S.color==k?'✓':''}</i>`).join('')}<input type="color" value="${S.color}" onchange="setCol(this.value)" style="width:48px;height:40px;padding:2px;margin:0"></div><div class="ck"><input type="checkbox" ${S.glass?'checked':''} onchange="setGlass(this.checked)"><span>Menu em vidro (Glass)</span></div><b>🎄 Clima de Natal e Ano Novo</b><div class="pills" style="margin-top:6px">${[['auto','Automático'],['on','Ligado'],['off','Desligado']].map(x=>`<span class="pill ${ntMode()==x[0]?'on':''}" onclick="setNatal('${x[0]}')">${x[1]}</span>`).join('')}</div><p class="mu" style="margin:0 0 14px">Automático: Natal de 1 a 30 de dezembro, Ano Novo (branco/prata) de 31 de dezembro a 30 de janeiro; depois desliga sozinho. Só enfeite, vale só para este aparelho.</p><b>Fundo / papel de parede</b><div style="margin-top:6px">${wpPrev()}</div><div class="row" style="gap:8px;margin-top:10px"><button class="btn o" style="flex:1" onclick="wpPick()">🖼️ Galeria</button><button class="btn o" style="flex:1" onclick="wpLink()">🔗 Link</button>${WP.get()?`<button class="btn o" style="flex:1;color:var(--rt)" onclick="wpRm()">Remover</button>`:''}</div><p class="mu" style="margin:8px 0 0">O visual vale só para este aparelho.</p>`:''}</div>`;
 function pickLogo(){const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=()=>{const fl=f.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),z=256,s=Math.min(im.width,im.height);c.width=c.height=z;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,z,z);S.logo=c.toDataURL('image/png');R();toast('Logo atualizada')};im.onerror=()=>toast('Imagem inválida');im.src=r.result};r.readAsDataURL(fl)};f.click()}
 function rst(){om(`<h3 style="margin-top:0">Zerar dados do app</h3><p class="mu">Escolha o que apagar. Isso não pode ser desfeito.</p><button class="btn o" onclick="rsc(1)">Zerar clientes, agenda e financeiro</button><div style="height:8px"></div><button class="btn" style="background:var(--rt)" onclick="rsc(2)">Apagar tudo e recomeçar do zero</button><div style="height:8px"></div><button class="btn o" onclick="cm()">Cancelar</button>`)}
-function rs(n){const lk={color:S.color,glass:S.glass,theme:S.theme,natal:ntMode()};cloudOff();try{localStorage.removeItem(POS_KEY)}catch(e){};if(n==1){S.cl=[];S.ap=[];S.arq=[];S.pg=[];S.dp=[];S.bl=[];S.pr=[];S.sm=[];S.tab='in'}else{S=blank();S.color=lk.color;S.glass=lk.glass;S.theme=lk.theme;S.natal=lk.natal;lookSave();rsv()}S.aud=[];try{audSnap()}catch(e){}cm();R();toast('Dados zerados')}
+function rs(n){const lk={color:S.color,glass:S.glass,theme:S.theme,natal:ntMode()};cloudOff();try{localStorage.removeItem(POS_KEY)}catch(e){};if(n==1){S.cl=[];S.ap=[];S.arq=[];S.pg=[];S.dp=[];S.bl=[];S.pr=[];S.sm=[];S.tab='in'}else{S=blank();S.color=lk.color;S.glass=lk.glass;S.theme=lk.theme;S.natal=lk.natal;lookSave();rsv()}S.aud=[];LASTSYNC={};SEC_TS={};PHOTOS={};_legacyPair=false;try{audSnap()}catch(e){}cm();R();svFlush(1);toast('Dados zerados')} /* v157: idem reset */
 function _capF(){try{const a=document.activeElement,ap=document.getElementById('app');if(a&&(a.tagName=='INPUT'||a.tagName=='TEXTAREA')&&ap&&ap.contains(a)){let s=null,e=null;try{s=a.selectionStart;e=a.selectionEnd}catch(x){}return{id:a.id||'',ix:Array.prototype.indexOf.call(ap.querySelectorAll('input,textarea'),a),s:s,e:e}}}catch(x){}return null}
 function _rf(f){try{if(!f)return;let el=f.id?document.getElementById(f.id):null;if(!el){const l=document.querySelectorAll('#app input,#app textarea');el=l[f.ix]||null}if(!el)return;el.focus();try{if(f.s!=null&&el.setSelectionRange)el.setSelectionRange(f.s,f.e==null?f.s:f.e)}catch(x){}}catch(x){}}
 /* ===== v74 — barra Liquid Glass: bola de vidro + arrastar entre telas =====
@@ -3336,7 +3474,7 @@ function bkTrimForSpace(j){try{
     if(idx<0)idx=st.list.length-1;
     st.list.splice(idx,1);apagou++;
     if(!bkSave(st))continue;
-    try{localStorage.setItem('zv3',j);
+    try{localStorage.setItem(ALL_KEY,j);
       BK_ERR='Para salvar seus dados, apaguei '+apagou+' cópia(s) antiga(s) guardada(s) neste aparelho (armazenamento cheio). Restaram '+st.list.length+'. Exporte um backup para fora do aparelho.';
       try{st.aviso={ts:Date.now(),txt:BK_ERR};bkSave(st)}catch(e){}
       setTimeout(()=>{try{toast('⚠ Armazenamento cheio: apaguei cópias antigas para salvar seus dados. Exporte um backup.')}catch(e){}},700);

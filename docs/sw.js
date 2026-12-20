@@ -1,4 +1,5 @@
 /* Meu Estúdio — service worker.
+   v151: backup automatico na nuvem separado da sincronizacao (colecao backups, 1 doc/dia AAAA-MM-DD create-only — nao sobrescreve a copia do dia de outro aparelho, ultimas 7 diarias + 3 de seguranca, sem fotos/logo/assinatura igual ao backup local; criada apos sincronizar por dona/membro, so dona+Bruno (segundo dono, e-mail dele no meta/acesso) lista/restaura/apaga na interface e nas regras; restaurar guarda copia de seguranca na nuvem antes e sincroniza depois; outro membro so ve backup ativo). firestore.rules v151 no repo: publicar no console (ordem segura no arquivo; aditivo, nao tranca ninguem). Backup v150 antes md5 0 divergencias. Cache meu-estudio-v151.
    v150: sucesso de sincronizacao sem toast (sem 'dados enviados para a nuvem' ao entrar); status so no pontinho do sino (amarelo enviando, verde enviado, vermelho erro, cinza sem internet/nao conectado), tocar mostra status; erros/conflitos continuam. Backup v149 antes md5 0 divergencias. Cache meu-estudio-v150.
    v149: swipe Agenda ocupa todo o campo abaixo do total ate perto do menu, mesmo 0/1 atendimento/espaco vazio (mwrap.agfill flex coluna + #agList flex:1); vertical/clique/tela fixa intactos. Backup v148 antes md5 0 divergencias. Cache meu-estudio-v149.
    v148: arrastar na lista da Agenda (abaixo do total) troca o dia — esquerda proximo, direita anterior; tela fixa (cabecalho/tira/menu nao deslizam), lista acompanha leve + fade, data/tira/total atualizam; bem lateral + distancia minima, vertical/clique intactos, 1 dedo. Backup v147 antes md5 0 divergencias. Cache meu-estudio-v148.
@@ -75,7 +76,7 @@
    que falhe não derruba o cache inteiro); respostas de erro nunca entram no
    cache; as fontes do Google são guardadas em cache próprio para abrir igual
    offline. A página de apresentação continua com fallback próprio. */
-const APP_V=150;
+const APP_V=151;
 const CACHE = 'meu-estudio-v' + APP_V;
 const FONT_CACHE = 'meu-estudio-fontes-v1'; /* sobrevive às trocas de versão */
 const CORE = ['./', './index.html', './apresentacao.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];

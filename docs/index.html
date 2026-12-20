@@ -997,7 +997,7 @@ main{overflow-anchor:none}
 </style></head><body><div id="app"></div><div id="m" onclick="if(event.target==this)updOut()"></div><div id="t"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=150;
+const APP_V=151;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const _MNF=new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});const money=v=>'R$ '+_MNF.format(v); /* v119: formatador criado 1 vez (era criado a cada valor na tela) */
@@ -1729,7 +1729,7 @@ async function syncPushRun(){
   try{await syncSigs()}catch(e){}
   flushDiscard();
   if(!any)CLOUD.pend=false;
-  try{bkAfterSync()}catch(e){} /* v95 (média 4) */
+  try{bkAfterSync()}catch(e){}try{cbkAfterSync()}catch(e){} /* v151: copia diaria na nuvem apos sincronizar */ /* v95 (média 4) */
   syncDot();
 }
 /* v30 item 17 — foto divergente resolve por atualizadoEm (a mais recente vence);
@@ -2016,7 +2016,7 @@ async function firstSync(){
        Tocar no pontinho mostra o status (syncInfo). Erros e conflitos
        importantes continuam avisando (sino/toast de erro). */
     try{reconcileCons()}catch(e){} /* v145 */
-    flushDiscard();try{bkAfterSync()}catch(e){}R();syncDot(); /* v95 (média 4): cópia de hoje refeita já sincronizada */
+    flushDiscard();try{bkAfterSync()}catch(e){}try{cbkAfterSync()}catch(e){} /* v151: copia diaria na nuvem apos sincronizar */R();syncDot(); /* v95 (média 4): cópia de hoje refeita já sincronizada */
   }catch(e){CLOUD.err='Falha ao sincronizar';syncDot()}
 }
 async function gLogin(){
@@ -2311,6 +2311,7 @@ function lookInit(){let v=null;try{v=JSON.parse(localStorage.getItem(LOOK_KEY)||
   else lookSave(); /* migração v66→v67: o visual atual deste aparelho vira o local dele */}
 /* Novidades por versão (aviso de atualização, 1 vez por versão, por aparelho) */
 const NOVIDADES={
+ 151:['Backup automático na nuvem ☁️🛡️: todo dia, ao abrir e sincronizar, o app guarda uma cópia dos dados na nuvem (últimas 7 cópias diárias), separada da sincronização do dia a dia e sem fotos, logo nem assinaturas — igual às cópias automáticas deste aparelho. Se outro aparelho já fez a cópia do dia, ela não é sobrescrita. Só a dona do estúdio e o Bruno veem a lista e restauram, em Configurações › Dados e backup; os outros membros só veem que o backup automático está ativo. Antes de restaurar, o app guarda uma cópia de segurança de como os dados estão agora, e depois de restaurar sincroniza normalmente para os outros aparelhos.'],
  150:['Sem aviso repetido ao entrar 🤫☁️: aquela mensagem “Seus dados foram enviados para a nuvem” não aparece mais ao abrir o app nem ao sincronizar. O status fica só no pontinho ao lado do sino — amarelo enviando, verde enviado, vermelho se der erro e cinza sem internet. Tocando no pontinho você vê o status na hora. Erros importantes continuam avisando.'],
  149:['Arrastar para trocar o dia funciona no campo todo 👆📅: na Agenda, abaixo do cartão com o total do dia, agora dá para arrastar para o lado em qualquer ponto da área de baixo — em cima de um agendamento ou no espaço vazio, mesmo em dia com um atendimento só ou nenhum — para ir ao próximo dia ou voltar ao anterior. A tela continua fixa, e rolar para cima/baixo e tocar num agendamento seguem normais.'],
  148:['Arrastar na lista da Agenda troca o dia 👆📅: na área dos agendamentos, abaixo do cartão com o total do dia, arraste o dedo para a esquerda para ir ao próximo dia e para a direita para voltar ao dia anterior. A tela não desliza — cabeçalho, tira de dias e menu ficam fixos; só a lista acompanha levemente o dedo e troca com um fade, atualizando a data, o dia selecionado na tira e o total. Só troca com arrasto bem de lado e distância mínima, então rolar para cima/baixo e tocar num agendamento continuam normais, sem deixar o app lento.'],
@@ -3181,7 +3182,7 @@ const keep={h:S.user&&S.user.h,w:S.user&&S.user.w,lock:S.lock,pix:S.cfg&&S.cfg.p
 (S.cl||[]).forEach(c=>{if(c&&(c.pic||(c.an&&c.an.sig)))keep.media[c.id]={pic:c.pic||null,sig:(c.an&&c.an.sig)||null}});
 const recolocaMidia=()=>{if(!S.logo&&keep.logo)S.logo=keep.logo;if(!S.logo&&PHOTOS_R.logo)S.logo=PHOTOS_R.logo;(S.cl||[]).forEach(c=>{const k=keep.media[c.id];if(!c.pic&&k&&k.pic)c.pic=k.pic;if(!c.pic&&PHOTOS_R['cliente_'+c.id])c.pic=PHOTOS_R['cliente_'+c.id];const sig=(k&&k.sig)||PHOTOS_R['assinatura_'+c.id];if(sig&&!(c.an&&c.an.sig)){c.an=(c.an&&typeof c.an=='object')?c.an:{q:[]};c.an.sig=sig}})};
 if(d.user)delete d.user.h;delete d.lock;if(d.cfg)delete d.cfg.pix;if(sub){rsv();if(!d.svc)demoSv();S=d;if(!S.svc)S.svc=Object.entries(SV);delete S._app;delete S._v;delete S._at;delete S._semFotos;recolocaMidia();NM();LK=false}else{['cl','ap','arq','pg','dp','bl','pr','sm','eq','cp'].forEach(k=>{S[k]=S[k]||[];(d[k]||[]).forEach(x=>{if(!S[k].some(y=>y.id==x.id))S[k].push(x)})});(d.svc||[]).forEach(x=>{if(!SV[x[0]]){const n=normSvc(x);if(n)SV[n[0]]=n[1]}});S.svc=Object.entries(SV);['cfg','hr','nt','nav'].forEach(k=>{if(d[k]&&typeof d[k]=='object'){S[k]=S[k]||{};for(const f in d[k])if(S[k][f]===undefined||S[k][f]===''||S[k][f]===null)S[k][f]=d[k][f]}});if(d.nt&&d.nt.list){S.nt.list=S.nt.list||[];const clr=S.nt.clr||0,clrIds=new Set(S.nt.clrIds||[]);d.nt.list.forEach(x=>{if(x&&!clrIds.has(x.id)&&(x.ts||0)>clr&&!S.nt.list.some(y=>y.id==x.id))S.nt.list.push(x)})}if(!S.name&&d.name)S.name=d.name;if(!S.logo&&d.logo)S.logo=d.logo;if(S.user){if(!S.user.n&&d.user&&d.user.n)S.user.n=d.user.n;if(!S.user.e&&d.user&&d.user.e)S.user.e=d.user.e;if(!S.user.w&&d.user&&d.user.w)S.user.w=d.user.w}if(!S.theme&&d.theme)S.theme=d.theme;if(!S.color&&d.color)S.color=d.color;if(S.glass===undefined&&d.glass!=null)S.glass=d.glass;if(!S.icon&&d.icon)S.icon=d.icon;if(S.cat===undefined&&d.cat!==undefined)S.cat=d.cat;recolocaMidia()}if(keep.h){S.user=S.user||{};S.user.h=keep.h}if(keep.w&&!(S.user&&S.user.w)){S.user=S.user||{};S.user.w=keep.w}if(keep.lock)S.lock=keep.lock;if(keep.pix){S.cfg=S.cfg||{};S.cfg.pix=keep.pix}if(keep.pixn&&!(S.cfg&&S.cfg.pixn)){S.cfg=S.cfg||{};S.cfg.pixn=keep.pixn}(S.eq||[]).forEach(e=>{if(e&&!e.pix&&keep.eqPix[e.id])e.pix=keep.eqPix[e.id]});S.color=keep.look.color;S.glass=keep.look.glass;S.theme=keep.look.theme;S.natal=keep.look.natal;lookSave();BKI=null;NM();try{audAdd('sistema','restaurou','Backup '+(sub?'substituindo os dados':'mesclando com os dados'));audSnap()}catch(e){}cm();R();{const np=confPairs().pairs.length;toast(sub?(semFotos?'Backup restaurado — fotos, logo e assinaturas mantidos':'Backup restaurado'):'Backup mesclado'+(np?' — ⚠ '+np+' conflito(s) de horário na Agenda':''))}}
-const BK=()=>{const A=window.Android&&Android.bkName,nm=A?Android.bkName():'';return`<div class="cd"><b>Dados e backup</b><p class="mu" style="margin:4px 0 10px">Dados neste aparelho: ${Math.round(JSON.stringify(S).length/1024)} KB · último backup manual: ${S.lb?fm(S.lb):'nunca'}.</p><div class="row"><button class="btn o" onclick="ebk()">Exportar</button><button class="btn o" onclick="rbk()">Importar</button></div><div class="row" style="margin-top:8px"><button class="btn o" onclick="bkVerifyFile()">✅ Verificar backup</button><button class="btn o" onclick="bkManual()">📸 Criar cópia agora</button></div>${bkListHtml()}<div class="row" style="margin-top:8px"><button class="btn o" onclick="arqBtn()">Arquivar agendamentos antigos</button></div><p class="mu" style="margin:8px 0 0">${(S.arq||[]).length} arquivado(s) · +90 dias saem da agenda, ficam nos relatórios.</p><p class="mu" style="margin:8px 0 0">Não inclui senha, PIN nem chaves Pix/WhatsApp.</p><p class="mu" style="margin:8px 0 0"><b>Atenção:</b> o backup tem dados das clientes (incl. saúde). Guarde em local seguro.</p><div class="ck"><input type="checkbox" id="bkAn" ${S.bk.an!==0?'checked':''} onchange="S.bk.an=this.checked?1:0;sv()"><span>Incluir anamnese (dados de saúde) no backup</span></div>${A?`<div style="margin-top:14px"><b>Backup automático</b><p class="mu" style="margin:4px 0 8px">${nm?'Local: '+E(nm):'Nenhum local escolhido.'}${S.bk.ts?' · último: '+new Date(S.bk.ts).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):''}</p><div class="row"><button class="btn o" onclick="Android.pickBk()">${nm?'Trocar local':'Escolher local'}</button>${nm?`<button class="btn o" onclick="Android.clearBk();S.bk.auto=0;R()">Remover</button>`:''}</div>${nm?`<div class="ck"><input type="checkbox" ${S.bk.auto?'checked':''} onchange="S.bk.auto=this.checked?1:0;sv()"><span>Salvar automaticamente ao sair do app</span></div>`:''}</div>`:''}</div>`};
+const BK=()=>{const A=window.Android&&Android.bkName,nm=A?Android.bkName():'';return`<div class="cd"><b>Dados e backup</b><p class="mu" style="margin:4px 0 10px">Dados neste aparelho: ${Math.round(JSON.stringify(S).length/1024)} KB · último backup manual: ${S.lb?fm(S.lb):'nunca'}.</p><div class="row"><button class="btn o" onclick="ebk()">Exportar</button><button class="btn o" onclick="rbk()">Importar</button></div><div class="row" style="margin-top:8px"><button class="btn o" onclick="bkVerifyFile()">✅ Verificar backup</button><button class="btn o" onclick="bkManual()">📸 Criar cópia agora</button></div>${bkListHtml()}${cbkHtml()}<div class="row" style="margin-top:8px"><button class="btn o" onclick="arqBtn()">Arquivar agendamentos antigos</button></div><p class="mu" style="margin:8px 0 0">${(S.arq||[]).length} arquivado(s) · +90 dias saem da agenda, ficam nos relatórios.</p><p class="mu" style="margin:8px 0 0">Não inclui senha, PIN nem chaves Pix/WhatsApp.</p><p class="mu" style="margin:8px 0 0"><b>Atenção:</b> o backup tem dados das clientes (incl. saúde). Guarde em local seguro.</p><div class="ck"><input type="checkbox" id="bkAn" ${S.bk.an!==0?'checked':''} onchange="S.bk.an=this.checked?1:0;sv()"><span>Incluir anamnese (dados de saúde) no backup</span></div>${A?`<div style="margin-top:14px"><b>Backup automático</b><p class="mu" style="margin:4px 0 8px">${nm?'Local: '+E(nm):'Nenhum local escolhido.'}${S.bk.ts?' · último: '+new Date(S.bk.ts).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):''}</p><div class="row"><button class="btn o" onclick="Android.pickBk()">${nm?'Trocar local':'Escolher local'}</button>${nm?`<button class="btn o" onclick="Android.clearBk();S.bk.auto=0;R()">Remover</button>`:''}</div>${nm?`<div class="ck"><input type="checkbox" ${S.bk.auto?'checked':''} onchange="S.bk.auto=this.checked?1:0;sv()"><span>Salvar automaticamente ao sair do app</span></div>`:''}</div>`:''}</div>`};
 
 /* ===== v90 — pacote de segurança =====
    1) Backup automático local (1/dia, últimas 7 cópias automáticas + até 3
@@ -3244,7 +3245,7 @@ function bkAuto(force,rotulo){try{
   else if(st.aviso||BK_ERR){delete st.aviso;BK_ERR='';bkSave(st)}
   return true;
 }catch(e){return false}}
-function bkAutoInit(){try{const st=bkStore();if(!st.firstSeen){st.firstSeen=Date.now();bkSave(st)}}catch(e){}bkAuto(false);setInterval(()=>bkAuto(false),3600e3)}
+function bkAutoInit(){try{const st=bkStore();if(!st.firstSeen){st.firstSeen=Date.now();bkSave(st)}}catch(e){}bkAuto(false);setInterval(()=>{bkAuto(false);try{cbkMaybe()}catch(e){}},3600e3) /* v151: virada do dia com app aberto */}
 /* v95 (média 4): a cópia do dia nasce ao abrir (antes de sincronizar, para não
    ficar sem cópia se fechar logo) e é REFEITA uma vez após a primeira
    sincronização da sessão — aparelho que ficou dias desligado não gera cópia
@@ -3304,7 +3305,7 @@ function bkBanner(){try{
   if(S.ob<5||(!(S.cl||[]).length&&!(S.ap||[]).length))return '';
   const dias=bkRemindDays();if(dias<BK_REMIND_DAYS)return '';
   const st=bkStore();if(st.remindDismiss&&Date.now()-st.remindDismiss<BK_REMIND_DAYS*864e5)return '';
-  return `<div class="cd" style="border:1px solid var(--wt)"><b>🛡️ Faz ${dias} dias sem backup fora do aparelho</b><p class="mu" style="margin:4px 0 10px">As cópias automáticas ficam só neste aparelho. Exporte um backup para o Drive ou outro lugar seguro — se o aparelho quebrar ou for perdido, é ele que salva os dados do estúdio.</p><div class="row"><button class="btn" onclick="ebk()">Exportar backup agora</button><button class="btn o" onclick="bkRemindDismiss()">Lembrar depois</button></div></div>`;
+  return `<div class="cd" style="border:1px solid var(--wt)"><b>🛡️ Faz ${dias} dias sem backup fora do aparelho</b><p class="mu" style="margin:4px 0 10px">As cópias automáticas (neste aparelho e na nuvem) não têm fotos, e só a dona e o Bruno restauram as da nuvem. Exporte um backup completo para o Drive ou outro lugar seguro — se o aparelho quebrar ou for perdido, é ele que salva os dados do estúdio.</p><div class="row"><button class="btn" onclick="ebk()">Exportar backup agora</button><button class="btn o" onclick="bkRemindDismiss()">Lembrar depois</button></div></div>`;
 }catch(e){return ''}}
 function bkRemindDismiss(){let ok=false;try{const st=bkStore();st.remindDismiss=Date.now();ok=bkSave(st)}catch(e){}R();toast(ok?'Tudo bem — lembro de novo daqui a '+BK_REMIND_DAYS+' dias se ainda não exportar':'Não consegui guardar essa escolha: armazenamento cheio. O lembrete pode voltar.')}
 function bkValidate(txt){const r={ok:false,erros:[],avisos:[],cont:{},d:null};
@@ -3329,6 +3330,144 @@ function bkShowVerify(v,titulo){const c=v.cont||{};
   om(`<h3 style="margin-top:0">${v.ok?'✅ Backup válido':'❌ Backup com problema'}</h3><p class="mu">${E(titulo||'Verificação de backup')}${v.d&&v.d._at?' · gerado em '+E(String(v.d._at).slice(0,10).split('-').reverse().join('/')):''}</p>${v.erros.map(e=>'<p style="color:var(--rt)"><b>'+E(e)+'</b></p>').join('')}${linha('Clientes','clientes')}${linha('Agendamentos','agendamentos')}${linha('Arquivados','arquivados')}${linha('Pagamentos','pagamentos')}${linha('Despesas','despesas')}${v.avisos.map(a=>'<p class="mu">⚠️ '+E(a)+'</p>').join('')}<p class="mu">Verificar não altera nada.</p><button class="btn" onclick="cm()">Entendi</button>`)}
 function bkVerifyFile(){const f=document.createElement('input');f.type='file';f.accept='.json,application/json,text/plain';f.onchange=()=>{const fl=f.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>bkShowVerify(bkValidate(String(r.result||'')),'Arquivo: '+fl.name);r.onerror=()=>toast('Não consegui ler o arquivo');r.readAsText(fl)};f.click()}
 function bkVerifyItem(id){const x=bkStore().list.find(y=>y.id==id);if(!x)return toast('Cópia não encontrada');bkShowVerify(bkValidate(x.data),'Cópia de '+bkFmtTs(x.ts))}
+
+/* ===== v151 — backup automático na nuvem, separado da sincronização =====
+   Coleção própria "backups": 1 documento por dia (id = AAAA-MM-DD, data
+   local) com a mesma cópia sem fotos/logo/assinatura do backup local
+   (bkDataStr: também sem senha/PIN/chaves Pix-WhatsApp). Criada ao
+   abrir/sincronizar (cbkAfterSync, depois do firstSync/syncPushRun, para
+   não guardar estado velho de aparelho que ficou dias desligado), por
+   dona ou membro válido — quem sincronizar primeiro no dia cria.
+   Idempotência entre aparelhos: as regras só permitem CREATE em
+   backups/* (update sempre negado), então a cópia do dia nunca é
+   sobrescrita: o segundo aparelho tenta criar, recebe permission-denied
+   e trata como "já existe" (sem erro na tela, sem toast). A dona, que
+   pode ler, confere a existência antes e nem tenta de novo.
+   Só a dona e o Bruno (segundo dono; identificado pelo e-mail dele
+   no acesso) listam/leem/restauram/apagam (interface + regras):
+   os outros membros só veem "backup automático ativo", sem lista.
+   Rotação das últimas 7 diárias (+ últimas 3 de segurança) é feita
+   pelo aparelho da dona ou do Bruno ao criar/listar — membro comum
+   nunca apaga; se só ele abrir por dias, as cópias extras esperam a
+   próxima abertura da dona/Bruno para sair.
+   Restaurar (só dona/Bruno): confirmação com o efeito, cópia de segurança do
+   estado atual na nuvem (backups/seguranca-<ms>) ANTES de mexer — se
+   ela falhar, nada é restaurado — e também neste aparelho (bkAuto);
+   a restauração substitui os dados (bki(1): fotos/logo/assinaturas e
+   Pix/senha/PIN atuais são mantidos) e sincroniza normalmente depois.
+   A cópia diária de hoje NÃO é sobrescrita pela restauração.
+   Limite: documento do Firestore tem teto de 1 MiB; a cópia é limitada
+   a 900 KB (se passar, os logs de auditoria são cortados para 50; se
+   ainda passar, a cópia do dia não é criada e a dona/Bruno veem o aviso em
+   Configurações — exportar backup continua sendo o caminho).
+   Sem as regras v151 publicadas, a criação é negada em silêncio e a
+   sincronização segue normal (ver firestore.rules: publicar as regras
+   antes ou depois do app não tranca ninguém; backup só nasce com os
+   dois no ar). */
+const CBK_MAX=7,CBK_SEG_MAX=3,CBK_LIM=900000;
+let CBK={list:null,loading:false,loadedAt:0,err:'',busy:false,restoring:false,synced:false,lastTry:0,doneDia:''};
+function cbkDia(){return ds(new Date())}
+function cbkBytes(s){try{return new TextEncoder().encode(String(s||'')).length}catch(e){return String(s||'').length}}
+function cbkPayload(){let data=bkDataStr(),semLogs=0;if(cbkBytes(data)>CBK_LIM){try{const d=JSON.parse(data);if(d.aud&&d.aud.length>50){d.aud=d.aud.slice(0,50);semLogs=1;data=JSON.stringify(d)}}catch(e){}}return{data:data,semLogs:semLogs,tamanho:cbkBytes(data)}}
+function cbkDoc(tipo,rotulo){const p=cbkPayload(),now=Date.now();return{dia:cbkDia(),tipo:tipo,rotulo:String(rotulo||'').slice(0,80),criadoEm:now,atualizadoEm:now,porUid:(CLOUD.user&&CLOUD.user.uid)||'',porEmail:String((CLOUD.user&&CLOUD.user.email)||'').slice(0,120),versao:APP_V,clientes:(S.cl||[]).length,agendamentos:(S.ap||[]).length,tamanho:p.tamanho,semFotos:1,semLogs:p.semLogs,data:p.data}}
+function cbkReady(){return fbOK()&&CLOUD.on&&(CLOUD.role=='owner'||CLOUD.role=='member')&&navigator.onLine!==false&&S.ob>=5&&((S.cl||[]).length||(S.ap||[]).length)}
+/* v151: dona + Bruno (segundo dono, pelo e-mail dele) listam/restauram/apagam; regras conferem o mesmo e-mail no meta/acesso */
+function cbkAdmin(){return CLOUD.role=='owner'||(CLOUD.role=='member'&&!!CLOUD.user&&String(CLOUD.user.email||'').toLowerCase()=='brunoplimapa@gmail.com')}
+function cbkAfterSync(){CBK.synced=true;cbkMaybe()}
+async function cbkMaybe(force){
+  if(CBK.busy||!cbkReady())return 'indisponivel';
+  if(!CBK.synced&&!force)return 'aguardando-sync';
+  const dia=cbkDia(),now=Date.now();
+  if(CBK.doneDia===dia&&!force)return 'ja-feita';
+  if(!force&&now-CBK.lastTry<3600e3)return 'aguardando'; /* negada/falha: tenta de novo em 1 h (ex.: regras publicadas no meio do dia) */
+  CBK.busy=true;CBK.lastTry=now;
+  try{
+    const ref=DB.collection('backups').doc(dia);
+    if(cbkAdmin()){
+      const snap=await ref.get();
+      if(snap.exists){CBK.doneDia=dia;CBK.err='';cbkLoadList();return 'ja-existe'}
+    }
+    const doc=cbkDoc('diario','Cópia automática');
+    if(doc.tamanho>CBK_LIM){CBK.err='A cópia de hoje ficou grande demais para guardar na nuvem ('+Math.round(doc.tamanho/1024)+' KB, sem fotos). Exporte um backup para fora do aparelho.';return 'grande'}
+    try{await ref.set(doc)}
+    catch(e){
+      if(e&&e.code=='permission-denied')return 'ja-existe-ou-sem-permissao'; /* create-only: outro aparelho já fez a de hoje (ou regras v151 ainda não publicadas) — nunca sobrescreve */
+      throw e;
+    }
+    CBK.doneDia=dia;CBK.err='';
+    if(cbkAdmin())cbkLoadList(true);
+    return 'criada';
+  }catch(e){
+    if(cbkAdmin())CBK.err='Não consegui criar a cópia de hoje na nuvem. A sincronização continua normal; tento de novo na próxima abertura.';
+    return 'erro';
+  }finally{CBK.busy=false}
+}
+async function cbkLoadList(force){
+  if(!cbkAdmin()||!fbOK()||CBK.loading)return CBK.list;
+  if(!force&&CBK.loadedAt&&Date.now()-CBK.loadedAt<300000)return CBK.list;
+  CBK.loading=true;
+  try{
+    let q=DB.collection('backups');
+    if(q.select)q=q.select('dia','tipo','rotulo','criadoEm','clientes','agendamentos','tamanho','porEmail'); /* lista sem baixar o conteúdo das cópias */
+    const snap=await q.get(),items=[];
+    snap.forEach(d=>{const x=d.data()||{};items.push({id:d.id,dia:x.dia||d.id,tipo:x.tipo||'diario',rotulo:x.rotulo||'',criadoEm:+x.criadoEm||0,clientes:x.clientes,agendamentos:x.agendamentos,tamanho:x.tamanho,porEmail:x.porEmail||''})});
+    items.sort((a,b)=>(b.criadoEm-a.criadoEm)||String(b.id).localeCompare(String(a.id)));
+    /* rotação: últimas 7 diárias + últimas 3 de segurança (só dona/Bruno apagam) */
+    const apagar=items.filter(x=>x.tipo!='seguranca').slice(CBK_MAX).concat(items.filter(x=>x.tipo=='seguranca').slice(CBK_SEG_MAX));
+    const apagados=new Set();
+    for(const x of apagar){try{await DB.collection('backups').doc(x.id).delete();apagados.add(x.id)}catch(e){}}
+    CBK.list=items.filter(x=>!apagados.has(x.id));CBK.loadedAt=Date.now();CBK.err=CBK.err&&CBK.doneDia!==cbkDia()?CBK.err:'';
+  }catch(e){
+    CBK.list=CBK.list||[];CBK.loadedAt=Date.now();
+    CBK.err=(e&&e.code=='permission-denied')?'Sem permissão para ver as cópias da nuvem ainda — as regras v151 do Firestore precisam ser publicadas no console do Firebase. A sincronização continua normal.':'Não consegui carregar as cópias da nuvem agora. A sincronização continua normal.';
+  }finally{CBK.loading=false;if(S.tab=='cf')try{R()}catch(e){}}
+  return CBK.list;
+}
+function cbkHtml(){
+  let h='<div style="margin-top:14px"><b>☁️ Backup automático na nuvem</b>';
+  if(!fbOK()||!CLOUD.user||(CLOUD.role!='owner'&&CLOUD.role!='member'))
+    return h+'<p class="mu" style="margin:4px 0 0">Ao sincronizar com o Google, o app guarda 1 cópia por dia na nuvem (últimas '+CBK_MAX+'), sem fotos, logo nem assinaturas. Só a dona do estúdio e o Bruno veem a lista e restauram.</p></div>';
+  if(!cbkAdmin())
+    return h+'<p class="mu" style="margin:4px 0 0">✅ Backup automático ativo — 1 cópia por dia na nuvem (últimas '+CBK_MAX+'), sem fotos, logo nem assinaturas. Só a dona do estúdio e o Bruno veem a lista e restauram as cópias.</p></div>';
+  if(!CBK.loading&&(!CBK.loadedAt||Date.now()-CBK.loadedAt>=300000))cbkLoadList();
+  h+='<p class="mu" style="margin:4px 0 8px">1 cópia por dia ao sincronizar (últimas '+CBK_MAX+' diárias), sem fotos, logo nem assinaturas. Só a dona do estúdio e o Bruno veem e restauram.</p>';
+  if(CBK.err)h+='<p style="color:var(--rt);margin:0 0 8px">⚠️ '+E(CBK.err)+'</p>';
+  if(!CBK.list)h+='<p class="mu" style="margin:0">Carregando cópias da nuvem…</p>';
+  else if(!CBK.list.length)h+='<p class="mu" style="margin:0">Nenhuma cópia na nuvem ainda — a de hoje é criada ao sincronizar.</p>';
+  else h+=CBK.list.map(x=>`<div class="li" style="align-items:flex-start"><div style="flex:1"><b>${x.tipo=='seguranca'?'🛡️ Cópia de segurança':'Cópia de '+E(fm(x.dia))}${x.dia===cbkDia()&&x.tipo!='seguranca'?' (hoje)':''}</b><div class="mu">${E(x.rotulo||'')}${x.rotulo?' · ':''}${x.criadoEm?bkFmtTs(x.criadoEm):E(fm(x.dia))}${x.clientes!=null?' · '+x.clientes+' clientes':''}${x.agendamentos!=null?' · '+x.agendamentos+' agendamentos':''}${x.tamanho?' · '+Math.max(1,Math.round(x.tamanho/1024))+' KB':''} · sem fotos</div><div style="margin-top:4px"><a class="lk" data-b="${E(x.id)}" onclick="cbkRestore(this.dataset.b)">Restaurar</a></div></div></div>`).join('');
+  return h+'</div>';
+}
+let CBK_RESTORE=null;
+async function cbkRestore(id){
+  if(!cbkAdmin())return toast('Só a dona do estúdio ou o Bruno podem restaurar cópias da nuvem.');
+  if(!fbOK())return toast('Sem conexão com a nuvem agora.');
+  let x=null;
+  try{const snap=await DB.collection('backups').doc(String(id)).get();if(!snap.exists)return toast('Cópia não encontrada na nuvem');x=snap.data()||{}}
+  catch(e){return toast('Não consegui baixar a cópia da nuvem. Nada foi alterado.')}
+  const v=bkValidate(String(x.data||''));
+  if(!v.ok)return bkShowVerify(v,'Cópia da nuvem de '+fm(x.dia||String(id)));
+  CBK_RESTORE={id:String(id),x:x,d:v.d};
+  om(`<h3 style="margin-top:0">Restaurar cópia da nuvem?</h3><p class="mu">Cópia de <b>${E(fm(x.dia||String(id)))}</b>${x.criadoEm?' · feita em '+E(bkFmtTs(x.criadoEm)):''} · ${v.d.cl.length} clientes · ${v.d.ap.length} agendamentos · sem fotos.</p><p><b>O que acontece:</b> os dados atuais são <b>substituídos</b> pelos desta cópia neste aparelho e, ao sincronizar, nos outros aparelhos também. Dados criados depois desta cópia e que não estão nela serão apagados.</p><p class="mu">Antes, o app guarda uma <b>cópia de segurança de como os dados estão agora</b> (na nuvem e neste aparelho) — se a cópia de segurança falhar, nada é restaurado. Fotos das clientes, logo, assinaturas, chave Pix, senha e PIN atuais são mantidos. A cópia automática de hoje não é sobrescrita.</p><button class="btn" style="background:var(--rt);color:#fff" onclick="cbkRestoreConfirm()">Sim, restaurar esta cópia</button><div style="height:8px"></div><button class="btn o" onclick="CBK_RESTORE=null;cm()">Cancelar</button>`);
+}
+async function cbkRestoreConfirm(){
+  const r=CBK_RESTORE;
+  if(!r||CBK.restoring)return;
+  if(!cbkAdmin()){CBK_RESTORE=null;cm();return toast('Só a dona do estúdio ou o Bruno podem restaurar cópias da nuvem.')}
+  CBK.restoring=true;
+  try{
+    const seg=cbkDoc('seguranca','Antes de restaurar cópia de '+fm(r.x.dia||r.id));
+    if(seg.tamanho>CBK_LIM){om(`<h3 style="margin-top:0">⚠ Cópia de segurança grande demais</h3><p>Os dados atuais ficaram grandes demais para guardar a cópia de segurança na nuvem antes de restaurar, então <b>nada foi restaurado</b>.</p><p class="mu">Exporte um backup para fora do aparelho primeiro e tente de novo.</p><button class="btn" onclick="ebk()">Exportar backup agora</button><div style="height:8px"></div><button class="btn o" onclick="cm()">Cancelar</button>`);return}
+    try{await DB.collection('backups').doc('seguranca-'+Date.now()).set(seg)}
+    catch(e){om(`<h3 style="margin-top:0">⚠ Não consegui guardar a cópia de segurança</h3><p>Antes de restaurar, o app guarda uma cópia de como os dados estão agora na nuvem — mas ela não foi aceita agora, então <b>nada foi restaurado</b>.</p><p class="mu">Confira a internet e tente de novo. Se continuar, as regras v151 do Firestore podem ainda não ter sido publicadas no console do Firebase.</p><button class="btn o" onclick="cm()">Entendi</button>`);return}
+    try{bkAuto(true,'Antes de restaurar ('+new Date().toLocaleDateString('pt-BR')+')')}catch(e){} /* cópia prévia também neste aparelho (a da nuvem acima já garantiu a segurança) */
+    CBK_RESTORE=null;BKI=r.d;
+    bki(1,1); /* substitui; semCopia=1 porque a cópia de segurança já foi guardada acima; fotos/logo/assinaturas/Pix mantidos pelo bki */
+    CBK.list=null;CBK.loadedAt=0;
+    try{syncPush()}catch(e){} /* sincroniza normalmente depois de restaurar */
+    toast('Cópia restaurada — cópia de segurança dos dados anteriores guardada na nuvem');
+  }finally{CBK.restoring=false}
+}
+
 /* logs do sistema (v127: registros claros em linguagem simples, agrupados por dia) */
 function audWho(){try{if(CLOUD&&CLOUD.user)return String(CLOUD.user.displayName||CLOUD.user.email||'Conta Google').slice(0,60)}catch(e){}return String((S.user&&S.user.n)||'Este aparelho').slice(0,60)}
 function audDev(){const ua=navigator.userAgent||'';return /iPhone|iPad/.test(ua)?'iPhone/iPad':/Android/.test(ua)?'Android':/Macintosh/.test(ua)?'Mac':/Windows/.test(ua)?'Windows':'este aparelho'}

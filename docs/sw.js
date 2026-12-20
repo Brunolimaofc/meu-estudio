@@ -1,6 +1,6 @@
 /* Meu Estúdio — service worker.
-   v159: abertura animada (pétalas agrupando na logo, sem gorro),
-   leve e sem travar; cache meu-estudio-v159.
+   v160: abertura aprovada (pétalas em círculo girando, agrupam na logo roxa sem gorro),
+   leve e sem travar; cache meu-estudio-v160.
    v158: correções da verificação pesada (sync sem ping-pong de ordem,
    foto/logo/assinatura por base, backup/acessos protegidos, domínio e
    segurança) — detalhe nas novidades do app; cache meu-estudio-v158.
@@ -12,7 +12,7 @@
    segurança/estoque; navegação network-first com timeout e fallback
    offline (v69), checagem de versão ?check= a cada 45 s visível,
    skipWaiting + claim. */
-const APP_V=159;
+const APP_V=160;
 const CACHE = 'meu-estudio-v' + APP_V;
 const FONT_CACHE = 'meu-estudio-fontes-v2'; /* sobrevive às trocas de versão */
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];

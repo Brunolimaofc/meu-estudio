@@ -1023,25 +1023,11 @@ main{overflow-anchor:none}
 .fprev-actions .btn{padding:13px 8px;font-size:14px}
 @media(max-width:420px){.fprev-actions{grid-template-columns:1.2fr 1fr .65fr}.fprev-actions .btn{font-size:13px;padding:12px 5px}.fprev-body{padding:15px}.fprev-head{padding:15px}}
 
-/* v160 — abertura aprovada (GIF): 6 pétalas ovais em círculo girando,
-   agrupam pro centro e viram a logo roxa SEM gorro. Só transform/opacity,
-   pointer-events none, app abre por baixo, some sozinha. */
-#splash160{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none;background:#fff;animation:spOut .4s ease 3.4s forwards}
-#splash160.go{animation:spOut .4s ease 2.15s forwards}
-#splash160 svg{width:min(62vw,250px);height:min(46.5vw,188px);flex:none;overflow:visible}
-#splash160 .sp-ring{transform-box:fill-box;transform-origin:center;opacity:0}
-#splash160.go .sp-ring{animation:spRing 1.55s cubic-bezier(.3,.7,.3,1) both}
-#splash160 .sp-logo{transform-box:fill-box;transform-origin:center;opacity:0}
-#splash160.go .sp-logo{animation:spLogo .65s cubic-bezier(.22,1,.36,1) 1.28s both}
-@keyframes spRing{0%{opacity:0;transform:rotate(-140deg) scale(.55)}22%{opacity:1}58%{opacity:1;transform:rotate(38deg) scale(1)}82%{opacity:1;transform:rotate(72deg) scale(.62)}100%{opacity:0;transform:rotate(96deg) scale(.18)}}
-@keyframes spLogo{0%{opacity:0;transform:scale(.55) translateY(14px)}100%{opacity:1;transform:scale(1) translateY(0)}}
-@keyframes spNm{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-@keyframes spOut{to{opacity:0;visibility:hidden}}
-@media(prefers-reduced-motion:reduce){#splash160,#splash160.go{animation:spOut .01s linear .05s forwards}#splash160.go .sp-ring{display:none}#splash160.go .sp-logo{animation:none;opacity:1}}
-</style></head><body><div id="splash160" aria-hidden="true"><svg viewBox="0 0 200 150"><g class="sp-ring"><ellipse class="sp-oval" cx="100.0" cy="40.0" rx="13" ry="19" fill="#c026d3" transform="rotate(18 100.0 40.0)"/><ellipse class="sp-oval" cx="136.4" cy="61.0" rx="13" ry="19" fill="#a855f7" transform="rotate(78 136.4 61.0)"/><ellipse class="sp-oval" cx="136.4" cy="103.0" rx="13" ry="19" fill="#8b5cf6" transform="rotate(138 136.4 103.0)"/><ellipse class="sp-oval" cx="100.0" cy="124.0" rx="13" ry="19" fill="#7c3aed" transform="rotate(198 100.0 124.0)"/><ellipse class="sp-oval" cx="63.6" cy="103.0" rx="13" ry="19" fill="#4f46e5" transform="rotate(258 63.6 103.0)"/><ellipse class="sp-oval" cx="63.6" cy="61.0" rx="13" ry="19" fill="#d946ef" transform="rotate(318 63.6 61.0)"/></g><g class="sp-logo"><path fill="#c4b5fd" d="M96 126C60 124 30 108 22 88c22-6 56 8 74 38Z"/><path fill="#c4b5fd" d="M104 126c36-2 66-18 74-38-22-6-56 8-74 38Z"/><path fill="#a78bfa" d="M97 127C72 118 54 92 58 62c20 8 38 34 39 65Z"/><path fill="#a78bfa" d="M103 127c25-9 43-35 39-65-20 8-38 34-39 65Z"/><ellipse cx="100" cy="84" rx="17" ry="42" fill="#6d28d9"/><rect x="34" y="132" width="132" height="9" rx="4.5" fill="#6d28d9"/></g></svg></div><div id="app"></div><div id="m" role="dialog" aria-modal="true" onclick="if(event.target==this)updOut()"></div><div id="t" role="status" aria-live="polite"></div>
+/* v161: entrada animada de abertura removida por completo (pedido do Bruno). */
+</style></head><body><div id="app"></div><div id="m" role="dialog" aria-modal="true" onclick="if(event.target==this)updOut()"></div><div id="t" role="status" aria-live="polite"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=160;
+const APP_V=161;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const _MNF=new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});const money=v=>'R$ '+_MNF.format(v); /* v119: formatador criado 1 vez (era criado a cada valor na tela) */
@@ -2562,6 +2548,7 @@ function lookInit(){let v=null;try{v=JSON.parse(localStorage.getItem(LOOK_KEY)||
   else lookSave(); /* migração v66→v67: o visual atual deste aparelho vira o local dele */}
 /* Novidades por versão (aviso de atualização, 1 vez por versão, por aparelho) */
 const NOVIDADES={
+ 161:['Entrada animada removida 🚪: ao abrir o app, ele vai direto para a tela principal, sem a animação das pétalas. O restante continua igual.'],
  160:['Abertura do jeitinho do vídeo 🪷✨: ao abrir o app, as pétalas em círculo giram, agrupam no centro e viram a logo roxa do estúdio — sem gorro no final. Leve e rapidinha, não trava a abertura nem o toque.'],
  159:['Abertura nova 🪷✨: ao abrir o app, as pétalas roxas voam e se agrupam formando a logo do estúdio — sem gorro no final, para não quebrar o efeito. É rapidinha (some sozinha em cerca de 1 segundo e meio), não trava a abertura nem o toque: o app já abre por baixo dela.'],
  158:['Sincronização e segurança reforçadas 🔒☁️: dois aparelhos abertos ao mesmo tempo não ficam mais se reenviando a mesma lista sem parar; foto de cliente e logo removidos agora somem também dos outros aparelhos (e não voltam); assinatura da anamnese não é mais sobrescrita por cópia antiga; estoque não desconta em dobro quando os dois aparelhos fazem a mesma baixa; aparelho novo não traz de volta serviços que o estúdio já tinha apagado.','Backup e acessos mais protegidos 🛡️: a cópia diária da nuvem só nasce nos aparelhos da dona e do Bruno, no dia certo e só depois de sincronizar tudo — ninguém consegue plantar uma cópia falsa para amanhã; pedido de acesso só vale com o e-mail real da conta Google. Membro continua trabalhando normalmente (agenda, clientes, financeiro, fotos das clientes), mas não troca mais logo, serviços, equipe nem configurações do estúdio.','Ajustes de uso ✨: com mais de um profissional, agendar sem escolher profissional usa quem estiver livre no horário; duplicar atendimento recalcula preço de campanha vencida; sinal já estornado não trava sinal novo; comissão de atendimento concluído fica com o % da época; clientes ativos igual na Gestão e em Clientes; ocupação da agenda conta bloqueios/folgas e só profissionais ativos.'],
@@ -4689,7 +4676,7 @@ function ATEN(){
   </div>`;
 }
 
-try{pruneSm()}catch(e){}try{lookInit()}catch(e){}try{reconcileCons()}catch(e){}try{audSnap()}catch(e){}try{R()}catch(e){bootErr(e)}try{valWatchInit()}catch(e){}/* v119: cópia automática e arquivamento de antigos esperam um momento ocioso (não travam a abertura); continuam no mesmo dia */const _bootIdle=()=>{try{bkAutoInit()}catch(e){}try{arqOld()}catch(e){}};if(window.requestIdleCallback)requestIdleCallback(_bootIdle,{timeout:4000});else setTimeout(_bootIdle,800);WP.apply();setTimeout(verNov,900);requestAnimationFrame(()=>{const _sp=document.getElementById('splash160');if(_sp){_sp.classList.add('go');setTimeout(()=>_sp.remove(),2650)}});
+try{pruneSm()}catch(e){}try{lookInit()}catch(e){}try{reconcileCons()}catch(e){}try{audSnap()}catch(e){}try{R()}catch(e){bootErr(e)}try{valWatchInit()}catch(e){}/* v119: cópia automática e arquivamento de antigos esperam um momento ocioso (não travam a abertura); continuam no mesmo dia */const _bootIdle=()=>{try{bkAutoInit()}catch(e){}try{arqOld()}catch(e){}};if(window.requestIdleCallback)requestIdleCallback(_bootIdle,{timeout:4000});else setTimeout(_bootIdle,800);WP.apply();setTimeout(verNov,900);
 let UPD_TRY=0,UPD_ASK_BUSY=false,UPD_REG=null,UPD_LAST=0;
 /* v83: com o app ABERTO ele identifica a versão nova sozinho, rápido e sem
    precisar fechar/reabrir. Diagnóstico do que atrasava/impedia antes:

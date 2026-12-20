@@ -997,7 +997,7 @@ main{overflow-anchor:none}
 </style></head><body><div id="app"></div><div id="m" onclick="if(event.target==this)updOut()"></div><div id="t"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=153;
+const APP_V=154;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const _MNF=new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});const money=v=>'R$ '+_MNF.format(v); /* v119: formatador criado 1 vez (era criado a cada valor na tela) */
@@ -2311,6 +2311,7 @@ function lookInit(){let v=null;try{v=JSON.parse(localStorage.getItem(LOOK_KEY)||
   else lookSave(); /* migração v66→v67: o visual atual deste aparelho vira o local dele */}
 /* Novidades por versão (aviso de atualização, 1 vez por versão, por aparelho) */
 const NOVIDADES={
+ 154:['Buscar cliente na ficha 🔍: na Ficha da cliente (PDF), a escolha da cliente é a mesma busca da tela de Clientes — campo de busca e lista com foto, nome e telefone, procurando por nome, serviço, telefone ou código. Se ainda aparecia a lista antiga, esta atualização troca de vez.'],
  153:['Ícone novo de Natal 🎅💜: o ícone do app na tela inicial agora é a logo toda roxa padrão do estúdio vestindo o gorro de Noel, com a calda e o pompom caindo na lateral — do jeitinho aprovado na foto. No Android o ícone atualiza sozinho ao abrir o app conectado (pode demorar um pouco); no iPhone, para trocar, apague o atalho da tela inicial e adicione de novo pelo Safari — os dados não se perdem, ficam na nuvem e no aparelho.','Buscar cliente na ficha 🔍: na Ficha da cliente (PDF), a escolha da cliente virou a mesma busca da tela de Clientes — campo de busca e lista com foto, nome e telefone, procurando por nome, serviço, telefone ou código. Toque na cliente para selecionar e gerar a ficha dela.'],
  152:['Ficha da cliente em PDF 📄: em Gestão › Relatórios entrou “Ficha da cliente (PDF)” e no Histórico da cliente entrou o botão “Exportar ficha (PDF)”. Escolha a cliente e o período (tudo, este mês, últimos 3 meses ou este ano) e o app gera na hora um PDF com nome, WhatsApp, código discreto, serviços concluídos, agendados, faltas e cancelados, e os valores de total, pago, falta e sinal, com o resumo no topo. O PDF não fica guardado no app — é só baixar ou compartilhar. Cliente sem atendimentos no período gera a ficha avisando que está vazia, sem travar.'],
  151:['Backup automático na nuvem ☁️🛡️: todo dia, ao abrir e sincronizar, o app guarda uma cópia dos dados na nuvem (últimas 7 cópias diárias), separada da sincronização do dia a dia e sem fotos, logo nem assinaturas — igual às cópias automáticas deste aparelho. Se outro aparelho já fez a cópia do dia, ela não é sobrescrita. Só a dona do estúdio e o Bruno veem a lista e restauram, em Configurações › Dados e backup; os outros membros só veem que o backup automático está ativo. Antes de restaurar, o app guarda uma cópia de segurança de como os dados estão agora, e depois de restaurar sincroniza normalmente para os outros aparelhos.'],

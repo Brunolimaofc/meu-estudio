@@ -2,26 +2,24 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Meu Estúdio — regras v151 (backup automático na nuvem, 20/12/2026).
-    // Base: regras v145 (auditoria 19/12/2026, itens 1, 2, 4 e 5), já
-    // publicadas no console. A v151 só ACRESCENTA a coleção "backups"
-    // (match no fim); meta/estado/fotos ficam idênticos à v145.
-    //
-    // IMPORTANTE — ordem de publicação (v151):
-    // 1) Publicar ESTAS regras no console do Firebase (projeto
-    //    meu-estudio-dd7fb › Firestore Database › Regras › colar este
-    //    arquivo inteiro › Publicar). É aditivo: aparelho ainda na v150
-    //    nem conhece "backups" e continua sincronizando igual — ninguém
-    //    fica trancado (dona e Bruno seguem como na v145).
-    // 2) Depois atualizar o app para a v151 nos aparelhos; a cópia do
-    //    dia nasce na primeira sincronização de cada um.
-    // Se o app v151 chegar antes das regras, também não tranca ninguém:
-    // a criação da cópia é negada em silêncio, a sincronização segue
-    // normal e o backup passa a nascer quando as regras forem
-    // publicadas. A ordem regras-primeiro é só para o backup já nascer
-    // no primeiro dia.
-    // (Histórico v145: validade de membro na nuvem, schema/allowlist,
-    // meta/acesso privado, Pix só da dona — tudo mantido abaixo.)
+    // Meu Estúdio — regras v158 (verificação pesada 20/12/2026).
+    // Correções: pedido de acesso com e-mail conferido contra a conta
+    // Google (não dá mais para se passar pelo Bruno); backup diário só
+    // nasce nos aparelhos da dona/Bruno (membro não planta cópia falsa
+    // de amanhã); admin de backup identificado pelo token, não pelo
+    // registro editável; membro não troca logo/serviços/equipe/config
+    // do estúdio nem zera listas grandes de uma vez; foto/logo/
+    // assinatura só data:image. Dona (Poliane) e Bruno (admin pelo
+    // e-mail da conta) seguem sem trava; membro segue com agenda,
+    // clientes, financeiro, estoque, campanhas, sistema e fotos das
+    // clientes no dia a dia.
+    // ORDEM: publicar estas regras no console (projeto
+    // meu-estudio-dd7fb > Firestore Database > Regras > colar o arquivo
+    // inteiro > Publicar) ANTES ou junto da v158. Aparelho antigo da
+    // dona/Bruno continua sincronizando; membro em versão antiga pode
+    // ver erro ao tentar mexer em serviços/equipe/logo (é a trava).
+    // (Base v151/v145 mantida: validade na nuvem, allowlist, meta
+    // privado, Pix do estúdio só da dona, backup create-only.)
 
     function acessoPath() {
       return /databases/$(database)/documents/meta/acesso;
@@ -58,6 +56,13 @@ service cloud.firestore {
     }
     function isMember() {
       return isOwner() || membroValido();
+    }
+    // v158: dona ou Bruno (segundo dono) pelo e-mail REAL da conta Google
+    // (token), nunca pelo e-mail gravado no registro de membro.
+    function isAdmin() {
+      return isOwner()
+        || (membroValido()
+          && request.auth.token.email == 'brunoplimapa@gmail.com');
     }
 
     // ---------- validação de forma (item 2) ----------
@@ -110,7 +115,9 @@ service cloud.firestore {
             && soChaves(d, ['arq', 'atualizadoEm']) && lista(d, 'arq', 30000))
         || (doc.matches('^assinatura_.+$')
             && soChaves(d, ['data', 'atualizadoEm'])
-            && d.get('data', '') is string && d.get('data', '').size() <= 700000)
+            && d.get('data', '') is string && d.get('data', '').size() <= 700000
+            && (d.get('data', '') == ''
+              || d.get('data', '').matches('^data:image/(jpeg|png|webp);base64,.+')))
       );
     }
     // Item 5: só a dona troca a chave Pix do estúdio (cfg.pix/pixn no nucleo).
@@ -125,6 +132,38 @@ service cloud.firestore {
                   : resource.data.get('cfg', {}).get('pixn', '')));
     }
 
+    // v158: membro não escreve serviços/equipe e, no nucleo, só o carimbo
+    // de último backup (lb). Config do estúdio é da dona/Bruno.
+    function secaoPermitida(doc) {
+      return isAdmin()
+        || (doc != 'servicos' && doc != 'equipe'
+          && (doc != 'nucleo'
+            || (resource != null
+              && request.resource.data.diff(resource.data)
+                   .affectedKeys().hasOnly(['lb', 'atualizadoEm']))));
+    }
+    // v158: membro não zera lista grande de uma vez (apagar >20 de uma vez
+    // é restauração/importação — só dona/Bruno). Dia a dia segue livre.
+    function listaNaoZera(k) {
+      return resource == null || isAdmin()
+        || !(k in resource.data)
+        || !(resource.data[k] is list)
+        || resource.data[k].size() <= 20
+        || (k in request.resource.data
+          && request.resource.data[k] is list
+          && request.resource.data[k].size() >= resource.data[k].size() - 20);
+    }
+    function semZerar(doc) {
+      return (doc != 'clientes' || listaNaoZera('cl'))
+        && (doc != 'agenda' || listaNaoZera('ap'))
+        && (doc != 'financeiro' || (listaNaoZera('pg') && listaNaoZera('dp')))
+        && (doc != 'estoque' || (listaNaoZera('pr') && listaNaoZera('sm')))
+        && (doc != 'equipe' || listaNaoZera('eq'))
+        && (doc != 'campanhas' || listaNaoZera('cp'))
+        && (doc != 'sistema' || (listaNaoZera('bl') && listaNaoZera('aud')))
+        && (!doc.matches('^arquivo_[0-9]{4}$') || listaNaoZera('arq'));
+    }
+
     // ---------- controle de acesso ----------
     match /meta/acesso {
       // Item 4: nomes/e-mails de dona/membros/pedidos não são mais legíveis
@@ -133,6 +172,9 @@ service cloud.firestore {
       // Primeiro login cria o documento como dono, já no formato exato e
       // sem membros/pedidos pré-preenchidos.
       allow create: if isGoogleUser() && !acessoExiste()
+        && request.resource.data.donoEmail == request.auth.token.email
+        && (request.auth.token.email == 'polianneosouza@gmail.com'
+          || request.auth.token.email == 'brunoplimapa@gmail.com')
         && soChaves(request.resource.data,
              ['donoUid', 'donoEmail', 'donoNome', 'membros', 'pedidos', 'criadoEm'])
         && request.resource.data.donoUid == request.auth.uid
@@ -167,30 +209,41 @@ service cloud.firestore {
           && texto(request.resource.data.pedidos[request.auth.uid], 'nome', 80)
           && texto(request.resource.data.pedidos[request.auth.uid], 'email', 120)
           && texto(request.resource.data.pedidos[request.auth.uid], 'motivo', 40)
-          && request.resource.data.pedidos[request.auth.uid].get('ts', 0) is number);
+          && request.resource.data.pedidos[request.auth.uid].email
+               == request.auth.token.email
+          && (resource.data.get('pedidos', {}).size() < 50
+            || request.auth.uid in resource.data.get('pedidos', {}))
+          && request.resource.data.pedidos[request.auth.uid].get('ts', 0) is number
+          && request.resource.data.pedidos[request.auth.uid].get('ts', 0)
+               <= request.time.toMillis() + 300000
+          && request.resource.data.pedidos[request.auth.uid].get('ts', 0)
+               >= request.time.toMillis() - 86400000);
       allow delete: if false;
     }
 
     // ---------- dados do estúdio ----------
     match /estado/{doc} {
       allow read: if isMember();
-      allow create, update: if isMember() && estadoValido(doc) && pixIntacto(doc);
+      allow create, update: if isMember() && estadoValido(doc) && pixIntacto(doc)
+        && secaoPermitida(doc) && semZerar(doc);
       // Apagar documento de seção: só a dona. Assinatura de cliente o
       // membro pode limpar (é o comportamento normal do app).
-      allow delete: if isOwner()
+      allow delete: if isAdmin()
         || (membroValido() && doc.matches('^assinatura_.+$'));
     }
 
     match /fotos/{doc} {
       allow read: if isMember();
       allow create, update: if isMember()
-        && (doc == 'logo' || doc.matches('^cliente_.+$'))
+        && (doc == 'logo' ? isAdmin() : doc.matches('^cliente_.+$'))
         && soChaves(request.resource.data, ['data', 'atualizadoEm'])
         && request.resource.data.get('data', '') is string
         && request.resource.data.get('data', '').size() <= 900000
+        && request.resource.data.get('data', '')
+             .matches('^data:image/(jpeg|png|webp);base64,.+')
         && carimbo(request.resource.data);
-      // Logo: só a dona apaga. Foto de cliente: membro válido pode limpar.
-      allow delete: if isOwner()
+      // Logo: só dona/Bruno apaga. Foto de cliente: membro pode limpar.
+      allow delete: if isAdmin()
         || (membroValido() && doc.matches('^cliente_.+$'));
     }
 
@@ -200,8 +253,7 @@ service cloud.firestore {
     // fotos/logo/assinatura (campo "data", mesmo formato do backup
     // local). Cópia de segurança antes de restaurar: id
     // "seguranca-<ms>", tipo "seguranca".
-    // - Criar a cópia do dia: dona ou membro válido (quem sincronizar
-    //   primeiro no dia cria). CREATE apenas: update é sempre negado,
+    // - Criar a cópia do dia: só dona/Bruno (v158). CREATE apenas: update é sempre negado,
     //   então a cópia do dia NUNCA é sobrescrita por outro aparelho —
     //   a segunda tentativa de criar o mesmo dia é negada.
     // - Ler/listar (ver a lista e restaurar): só a dona e o Bruno
@@ -215,14 +267,10 @@ service cloud.firestore {
     //   documento (diária), autor == quem está criando, carimbo perto
     //   do horário do servidor e conteúdo com teto de 900 mil
     //   caracteres (documento do Firestore tem teto de 1 MiB).
-    // Dona + Bruno (segundo dono do backup): membro válido cujo e-mail
-    // registrado no meta/acesso é o do Bruno. Se o acesso dele for
-    // removido ou vencer, ele perde também o backup (a dona nunca).
+    // Dona + Bruno (segundo dono do backup): e-mail da conta Google.
+    // Se o acesso dele for removido ou vencer, perde também o backup.
     function isBackupAdmin() {
-      return isOwner()
-        || (membroValido()
-          && membros()[request.auth.uid].get('email', '')
-               == 'brunoplimapa@gmail.com');
+      return isAdmin(); // v158: token, não registro editável
     }
     function backupValido(doc) {
       let d = request.resource.data;
@@ -235,16 +283,19 @@ service cloud.firestore {
         && ((d.tipo == 'diario' && doc == d.dia)
           || (d.tipo == 'seguranca' && doc.matches('^seguranca-[0-9]+$')))
         && texto(d, 'rotulo', 80)
-        && texto(d, 'porEmail', 120)
+        && d.porEmail == request.auth.token.email
         && d.porUid == request.auth.uid
         && d.criadoEm is number
         && d.criadoEm <= request.time.toMillis() + 300000
         && d.criadoEm >= request.time.toMillis() - 86400000
         && d.atualizadoEm is number
-        && d.versao is number
-        && d.clientes is number
-        && d.agendamentos is number
+        && d.versao is number && d.versao >= 100 && d.versao <= 9999
+        && d.clientes is number && d.clientes >= 0 && d.clientes <= 10000
+        && d.agendamentos is number && d.agendamentos >= 0
+        && d.agendamentos <= 60000
         && d.tamanho is number
+        && d.tamanho >= d.data.size()
+        && d.tamanho <= d.data.size() * 4 + 1024
         && d.semFotos == 1
         && (d.semLogs == 0 || d.semLogs == 1)
         && d.data is string
@@ -255,8 +306,9 @@ service cloud.firestore {
       allow get, list: if isBackupAdmin();
       // Diária: dona ou membro válido. Segurança: só dona/Bruno (é
       // criada no ato de restaurar, que só eles fazem).
-      allow create: if isMember() && backupValido(doc)
-        && (request.resource.data.tipo == 'diario' || isBackupAdmin());
+      // v158: diária E segurança só dona/Bruno — membro não planta cópia
+      // falsa (nem de dia futuro) que bloquearia a legítima.
+      allow create: if isBackupAdmin() && backupValido(doc);
       allow update: if false;
       allow delete: if isBackupAdmin();
     }

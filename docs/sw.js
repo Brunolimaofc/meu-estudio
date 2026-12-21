@@ -1,7 +1,6 @@
 /* Meu Estúdio — service worker.
-   v166: tema claro normalizado em todas as telas (resíduo do splash); cache meu-estudio-v166.
-   v165: abertura com logo roxa original; cache meu-estudio-v165.
-   v163: abertura ameixa escuro (logo sem fundo, barrinha, zoom entra no app); manifesto fundo unificado; cache meu-estudio-v163.
+   v167: reversão ao conteúdo seguro da v162 (antes das mudanças de
+   abertura/tema v163–v166); cache meu-estudio-v167.
    v162: correções da verificação de 21/12 (XSS, PIN, logs, arquivamento, ficha, sinal, backup); cache meu-estudio-v162.
    v161: entrada animada de abertura removida por completo.
    v158: correções da verificação pesada (sync sem ping-pong de ordem,
@@ -15,10 +14,10 @@
    segurança/estoque; navegação network-first com timeout e fallback
    offline (v69), checagem de versão ?check= a cada 45 s visível,
    skipWaiting + claim. */
-const APP_V=166;
+const APP_V=167;
 const CACHE = 'meu-estudio-v' + APP_V;
 const FONT_CACHE = 'meu-estudio-fontes-v2'; /* sobrevive às trocas de versão */
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192-v164.png', './icon-512-v164.png', './icon-180-v164.png', './icon-maskable-512-v164.png'];
+const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
 
 function fetchT(req, ms) {
   const c = new AbortController();

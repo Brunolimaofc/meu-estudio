@@ -2,7 +2,13 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Meu Estúdio — regras v158 (verificação pesada 20/12/2026).
+    // Meu Estúdio — regras v162 (verificação diária 21/12/2026).
+    // v162: lb (carimbo de backup no nucleo) só data AAAA-MM-DD ou
+    // número; cópia diária amarrada ao dia real do servidor (±1 dia,
+    // cobre fuso); logs (aud) não encolhem por membro (só dona/Bruno
+    // reduzem — rotação no teto mantém o tamanho). Publicar junto da
+    // v162; aparelho antigo da dona/Bruno segue sincronizando.
+    // (v158: verificação pesada 20/12/2026.)
     // Correções: pedido de acesso com e-mail conferido contra a conta
     // Google (não dá mais para se passar pelo Bruno); backup diário só
     // nasce nos aparelhos da dona/Bruno (membro não planta cópia falsa
@@ -91,7 +97,8 @@ service cloud.firestore {
           && (!('cfg' in d) || d.cfg is map)
           && (!('hr' in d) || d.hr is map)
           && (!('cat' in d) || d.cat is number)
-          && (!('lb' in d) || d.lb == null || d.lb is number || d.lb is string))
+          && (!('lb' in d) || d.lb == null || d.lb is number
+              || (d.lb is string && d.lb.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'))))
         || (doc == 'clientes' && soChaves(d, ['cl', 'atualizadoEm'])
             && lista(d, 'cl', 10000))
         || (doc == 'agenda' && soChaves(d, ['ap', 'atualizadoEm'])
@@ -153,6 +160,17 @@ service cloud.firestore {
           && request.resource.data[k] is list
           && request.resource.data[k].size() >= resource.data[k].size() - 20);
     }
+    // v162: histórico de logs não encolhe por membro (apagar em lotes
+    // de 20 era possível). No teto de 200 a rotação mantém o tamanho;
+    // reduzir de verdade é só dona/Bruno.
+    function audNaoEncolhe() {
+      return resource == null || isAdmin()
+        || !('aud' in resource.data)
+        || !(resource.data.aud is list)
+        || ('aud' in request.resource.data
+          && request.resource.data.aud is list
+          && request.resource.data.aud.size() >= resource.data.aud.size());
+    }
     function semZerar(doc) {
       return (doc != 'clientes' || listaNaoZera('cl'))
         && (doc != 'agenda' || listaNaoZera('ap'))
@@ -160,7 +178,7 @@ service cloud.firestore {
         && (doc != 'estoque' || (listaNaoZera('pr') && listaNaoZera('sm')))
         && (doc != 'equipe' || listaNaoZera('eq'))
         && (doc != 'campanhas' || listaNaoZera('cp'))
-        && (doc != 'sistema' || (listaNaoZera('bl') && listaNaoZera('aud')))
+        && (doc != 'sistema' || (listaNaoZera('bl') && audNaoEncolhe()))
         && (!doc.matches('^arquivo_[0-9]{4}$') || listaNaoZera('arq'));
     }
 
@@ -272,6 +290,15 @@ service cloud.firestore {
     function isBackupAdmin() {
       return isAdmin(); // v158: token, não registro editável
     }
+    // v162: a cópia diária só nasce para hoje ±1 dia do servidor
+    // (UTC; o ±1 cobre o fuso America/Belem). Relógio adiantado do
+    // aparelho não planta mais a cópia "de amanhã" bloqueando a real.
+    function diaPertoDoServidor(dia) {
+      let p = dia.split('-');
+      let alvo = timestamp.date(int(p[0]), int(p[1]), int(p[2]));
+      return alvo >= (request.time - duration.value(1, 'd')).date()
+        && alvo <= (request.time + duration.value(1, 'd')).date();
+    }
     function backupValido(doc) {
       let d = request.resource.data;
       return soChaves(d, ['dia', 'tipo', 'rotulo', 'criadoEm',
@@ -280,7 +307,7 @@ service cloud.firestore {
                           'semFotos', 'semLogs', 'data'])
         && d.dia is string
         && d.dia.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')
-        && ((d.tipo == 'diario' && doc == d.dia)
+        && ((d.tipo == 'diario' && doc == d.dia && diaPertoDoServidor(d.dia))
           || (d.tipo == 'seguranca' && doc.matches('^seguranca-[0-9]+$')))
         && texto(d, 'rotulo', 80)
         && d.porEmail == request.auth.token.email

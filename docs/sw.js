@@ -1,4 +1,5 @@
 /* Meu Estúdio — service worker.
+   v164: ícones fundo ameixa unificado (sem tela branca nativa); cache meu-estudio-v164.
    v163: abertura ameixa escuro (logo sem fundo, barrinha, zoom entra no app); manifesto fundo unificado; cache meu-estudio-v163.
    v162: correções da verificação de 21/12 (XSS, PIN, logs, arquivamento, ficha, sinal, backup); cache meu-estudio-v162.
    v161: entrada animada de abertura removida por completo.
@@ -13,10 +14,10 @@
    segurança/estoque; navegação network-first com timeout e fallback
    offline (v69), checagem de versão ?check= a cada 45 s visível,
    skipWaiting + claim. */
-const APP_V=163;
+const APP_V=164;
 const CACHE = 'meu-estudio-v' + APP_V;
 const FONT_CACHE = 'meu-estudio-fontes-v2'; /* sobrevive às trocas de versão */
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
+const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192-v164.png', './icon-512-v164.png', './icon-180-v164.png', './icon-maskable-512-v164.png'];
 
 function fetchT(req, ms) {
   const c = new AbortController();

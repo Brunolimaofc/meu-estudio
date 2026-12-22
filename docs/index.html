@@ -1090,7 +1090,7 @@ html[data-anonovo="1"] #app .fab{color:#334155}
 </style></head><body><div id="app"><div aria-hidden="true" style="position:fixed;inset:0;background:var(--bg)"></div></div><noscript><div style="position:fixed;inset:0;background:var(--bg);color:var(--tx);display:grid;place-items:center;padding:24px;text-align:center;font:15px/1.5 system-ui,sans-serif"><p>O Meu Estúdio precisa do JavaScript ligado para abrir.<br>Ligue o JavaScript neste navegador e recarregue a página.</p></div></noscript><div id="m" role="dialog" aria-modal="true" onclick="if(event.target==this)updOut()"></div><div id="t" role="status" aria-live="polite"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=178;
+const APP_V=179;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const IMG_OK=v=>typeof v=='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(v)&&v.length<=900000;
@@ -2198,11 +2198,11 @@ function cloudListen(){
   SYNC_UN.push(DB.collection('meta').doc('acesso').onSnapshot(snap=>{
     if(!snap.exists)return;
     const a=snap.data();ACESSO_CACHE=a;
-    if(CLOUD.role=='waiting'&&CLOUD.user&&a.membros&&a.membros[CLOUD.user.uid]&&acessoValido(a.membros[CLOUD.user.uid])){
+    if(CLOUD.role=='waiting'&&CLOUD.user&&papelAcesso(a,CLOUD.user)){
       SESSION_GEN++;PULL_P=null;CLOUD.role='member';CLOUD.waiting=false;CLOUD.waitLocal=false;CLOUD.migrated=false;PULL_OK=false;PULL_FAIL_T=0; /* v168 */
       toast('Acesso liberado! Sincronizando dados…');
       firstSync();R();
-    }else if(CLOUD.role=='member'&&CLOUD.user&&a.donoUid!=CLOUD.user.uid&&!(a.membros&&a.membros[CLOUD.user.uid]&&acessoValido(a.membros[CLOUD.user.uid]))){
+    }else if(CLOUD.role=='member'&&CLOUD.user&&!papelAcesso(a,CLOUD.user)){
       /* v90: validade venceu (ou acesso removido) com o app aberto — para de sincronizar, sem apagar dados */
       const vencido=!!(a.membros&&a.membros[CLOUD.user.uid]);
       SESSION_GEN++;PULL_P=null;CLOUD.role='waiting';CLOUD.waiting=true;CLOUD.waitLocal=false;PULL_OK=false; /* v168: pull em voo nao reabre o gate */
@@ -2233,14 +2233,16 @@ async function acessoRecheck(){try{
   const snap=await raceTO(DB.collection('meta').doc('acesso').get(),10000);
   if(gen!==SESSION_GEN||!CLOUD.user||CLOUD.user.uid!==uid||CLOUD.role!='waiting')return; /* v168: logout/troca no meio nao ressuscita */
   if(!snap.exists)return;const a=snap.data();ACESSO_CACHE=a;const u=CLOUD.user;
-  if(a.donoUid==u.uid)CLOUD.role='owner';
-  else if(a.membros&&a.membros[u.uid]&&acessoValido(a.membros[u.uid]))CLOUD.role='member';
-  else return;
+  const papel=papelAcesso(a,u);if(!papel)return;CLOUD.role=papel;
   SESSION_GEN++;PULL_P=null;
   CLOUD.waiting=false;CLOUD.waitLocal=false;CLOUD.migrated=false;CLOUD.on=true;PULL_OK=false;PULL_FAIL_T=0;
   toast('Acesso liberado! Sincronizando dados…');
   cloudListen();firstSync();R();syncDot();
 }catch(e){}}
+/* v179: dona/Bruno reconhecidos tambem pelo e-mail da conta Google —
+   se o registro membros falhar/nao vier, nao caem em aguardando. */
+function emailConhecido(u){const e=String((u&&u.email)||'').toLowerCase();return e=='polianneosouza@gmail.com'||e=='brunoplimapa@gmail.com'}
+function papelAcesso(a,u){if(!a||!u)return null;if(a.donoUid==u.uid||String(u.email||'').toLowerCase()=='polianneosouza@gmail.com')return 'owner';if((a.membros&&a.membros[u.uid]&&acessoValido(a.membros[u.uid]))||emailConhecido(u))return 'member';return null}
 function cloudAuth(u){
   if(!u)return Promise.resolve();
   if(CLOUD.user&&CLOUD.user.uid==u.uid&&CLOUD.on)return Promise.resolve();
@@ -2275,8 +2277,8 @@ function cloudAuth(u){
       CLOUD.role='owner';
     }else{
       const a=snap.data();ACESSO_CACHE=a;
-      if(a.donoUid==u.uid)CLOUD.role='owner';
-      else if(a.membros&&a.membros[u.uid]&&acessoValido(a.membros[u.uid]))CLOUD.role='member'; /* v90: validade vencida volta a aguardar liberação */
+      const papel=papelAcesso(a,u);
+      if(papel)CLOUD.role=papel; /* v179: dona/Bruno pelo e-mail; membro pela validade */
       else{
         CLOUD.role='waiting';CLOUD.waiting=true;
         try{const up={};up['pedidos.'+u.uid]={nome:String(u.displayName||'').slice(0,80),email:String(u.email||'').slice(0,120),ts:Date.now()};if(a.membros&&a.membros[u.uid])up['pedidos.'+u.uid].motivo='validade vencida';await raceTO(ref.update(up),10000)}catch(e){if(alive()){CLOUD.err='Não foi possível registrar o pedido de acesso';syncDot();toast('Sem conexão: o pedido de acesso não foi registrado. Saia e entre de novo com o Google quando houver internet.')}}
@@ -2882,6 +2884,7 @@ function lookInit(){let v=null;try{v=JSON.parse(localStorage.getItem(LOOK_KEY)||
   else lookSave(); /* migração v66→v67: o visual atual deste aparelho vira o local dele */}
 /* Novidades por versão (aviso de atualização, 1 vez por versão, por aparelho) */
 const NOVIDADES={
+ 179:['Acesso corrigido 🔑: a dona e o Bruno voltam a entrar e sincronizar normalmente — o app e as regras da nuvem agora reconhecem os dois também pelo e-mail da conta Google, sem depender só do registro de membros.'],
  178:['Faixa de atrasados mais limpa ⚠️: os botões Concluir, Falta e Remarcar saíram da faixa vermelha da Agenda — ela continua reduzindo e expandindo tocando no título, e tocando no nome você vai direto ao agendamento (ele abre expandido no dia certo), onde resolve com os botões do cartão.'],
  177:['Correções da verificação de 22/12 🔧: editar atendimento concluído trocando o profissional agora acerta a comissão pelo % do novo profissional; ocupação de período já encerrado não muda mais ao cadastrar profissional novo; produto excluído volta ao estoque ao editar o concluído; atendimento atrasado (inclusive “Em andamento” vencido) também aparece na Atenção e no contador; remarcar pela faixa não vem mais com hora já passada; espera de profissional inativa confirma com quem está ativa e realiza o serviço.','Tela inicial e Configurações ✨: saiu um texto de código que aparecia no Início; as abas Estúdio/Horários/Backup subiram para logo abaixo do título das Configurações (Backup fácil de achar, sem rolar); textos sobre a cor do app ficaram legíveis em todas as cores, sem mudar as tonalidades; nomes das clientes no calendário do mês aparecem mais inteiros; áreas de toque da linhinha do calendário e dos botões da faixa ficaram maiores sem crescer o visual.','Sincronização, backup e offline mais seguros ☁️🛡️: sem internet após uma atualização interrompida, o app abre pela versão guardada anterior; trocar de conta não mistura notificações da conta antiga; cópia de backup danificada avisa em vez de quebrar em silêncio; e os Logs do sistema ganharam registro protegido na nuvem — ninguém cria log em nome de outra pessoa.'],
  176:['Backup em aba separada 🛡️: a parte de Dados e backup saiu da tela principal das Configurações e ganhou aba própria — Configurações › Backup. Assim ela não fica visível no meio das outras opções nem corre risco de toque por engano; exportar, importar, cópias automáticas e da nuvem continuam iguais, só mudaram de lugar.'],

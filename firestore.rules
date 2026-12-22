@@ -2,7 +2,17 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Meu Estúdio — regras v177 (sync/segurança/offline 22/12/2026).
+    // Meu Estúdio — regras v179 (acesso dona/Bruno 22/12/2026).
+    // v179 URGENTE: apos publicar as regras v177 coladas no console,
+    // Bruno (brunoplimapa@gmail.com, segundo dono) caiu em
+    // "Aguardando liberacao" — a leitura de meta/acesso foi negada.
+    // O arquivo v177 do repo so adicionava a colecao logs; o texto
+    // publicado divergiu do arquivo. Correcao: republicar ESTE
+    // arquivo exato (copiar do repo, nao redigitar) e, como trava de
+    // seguranca, dona/Bruno sao reconhecidos tambem pelo e-mail REAL
+    // da conta Google (token), sem depender so do registro membros.
+    // Membro comum continua dependendo de membros + validade.
+    // (v177: sync/segurança/offline 22/12/2026.)
     // v177: colecao "logs" create-only — cada log do sistema tambem nasce
     // como documento logs/<pkid> com porUid/quemUid == uid do token e
     // porEmail/quemEmail == e-mail do token; update/delete negados para
@@ -66,9 +76,17 @@ service cloud.firestore {
       return request.auth != null
         && request.auth.token.firebase.sign_in_provider == 'google.com';
     }
+    // v179: e-mails conhecidos da dona e do segundo dono, conferidos
+    // no token da conta Google (nunca em campo editavel).
+    function emailConhecido() {
+      return isGoogleUser()
+        && (request.auth.token.email == 'polianneosouza@gmail.com'
+          || request.auth.token.email == 'brunoplimapa@gmail.com');
+    }
     function isOwner() {
       return isGoogleUser() && acessoExiste()
-        && acessoDoc().data.donoUid == request.auth.uid;
+        && (acessoDoc().data.donoUid == request.auth.uid
+          || request.auth.token.email == 'polianneosouza@gmail.com');
     }
     // Item 1: validade checada NA NUVEM. Membro sem campo "val" (ou val=0)
     // é sem prazo; com val (ms desde epoch) só acessa enquanto não venceu.
@@ -82,14 +100,13 @@ service cloud.firestore {
             && membros()[request.auth.uid].get('val', 0) > request.time.toMillis()));
     }
     function isMember() {
-      return isOwner() || membroValido();
+      return isOwner() || membroValido()
+        || (emailConhecido() && acessoExiste());
     }
     // v158: dona ou Bruno (segundo dono) pelo e-mail REAL da conta Google
     // (token), nunca pelo e-mail gravado no registro de membro.
     function isAdmin() {
-      return isOwner()
-        || (membroValido()
-          && request.auth.token.email == 'brunoplimapa@gmail.com');
+      return isOwner() || (emailConhecido() && acessoExiste());
     }
 
     // ---------- validação de forma (item 2) ----------

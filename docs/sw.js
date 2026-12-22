@@ -1,4 +1,6 @@
 /* Meu Estúdio — service worker.
+   v177: correcoes verificacao 22/12 (dominio, visual, sync/logs,
+   offline cache antigo); cache v177.
    v176: backup em aba separada nas Configuracoes; cache v176.
    v175: calendario do mes arrastando a tira de dias pra baixo
    (alcina fina, icone do topo saiu); cache v175.
@@ -26,10 +28,10 @@
    segurança/estoque; navegação network-first com timeout e fallback
    offline (v69), checagem de versão ?check= a cada 45 s visível,
    skipWaiting + claim. */
-const APP_V=176;
+const APP_V=177;
 const CACHE = 'meu-estudio-v' + APP_V;
 const FONT_CACHE = 'meu-estudio-fontes-v2'; /* sobrevive às trocas de versão */
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './icon-maskable-512.png', './apresentacao.html']; /* v168: maskable e apresentacao tambem no precache (offline sem depender de visita anterior) */
+const CORE = ['./index.html', /* v177 (B6): sem './' — o shell fica guardado 1x (index.html); navegar para '/' offline cai no mesmo shell */ './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './icon-maskable-512.png', './apresentacao.html']; /* v168: maskable e apresentacao tambem no precache (offline sem depender de visita anterior) */
 
 const CORE_PATHS = CORE.map(u => new URL(u, self.location.href).pathname);
 // v168: teto do cache em tempo de execucao — guarda os mais recentes e apaga
@@ -54,6 +56,35 @@ function offlineFallback(req) {
     return new Response(png, { headers: { 'Content-Type': 'image/png' } });
   }
   return new Response('Sem internet e este arquivo ainda não foi guardado neste aparelho.', { status: 504, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+}
+
+// v177 (offline): o activate preserva os caches antigos quando o shell novo
+// nao foi guardado (precache falhou no meio da atualizacao) — o fallback de
+// navegacao/GET precisa PROCURAR neles antes de desistir, senao a preservacao
+// nao serve para nada. So caches de versao do app (meu-estudio-v*), do mais
+// novo para o mais antigo; o cache atual continua tendo prioridade e, nos
+// GETs comuns, o antigo so entra se a rede falhar (nunca mistura versao com
+// internet disponivel).
+async function matchOldCaches(reqOrUrl) {
+  try {
+    const ks = (await caches.keys())
+      .filter(k => k !== CACHE && k !== FONT_CACHE && k.indexOf('meu-estudio-v') === 0)
+      .reverse();
+    const path = typeof reqOrUrl === 'string'
+      ? new URL(reqOrUrl, self.location.href).pathname
+      : new URL(reqOrUrl.url).pathname;
+    const isShell = path.endsWith('/') || path.endsWith('/index.html');
+    for (const k of ks) {
+      const c = await caches.open(k);
+      const hit = await c.match(reqOrUrl);
+      if (hit) return hit;
+      if (isShell) {
+        const shell = await c.match('./index.html') || await c.match('./');
+        if (shell) return shell;
+      }
+    }
+  } catch (e) {}
+  return null;
 }
 
 function fetchT(req, ms) {
@@ -87,7 +118,7 @@ self.addEventListener('activate', e => {
       const ks = await caches.keys();
       await Promise.all(ks.filter(k => k !== CACHE && k !== FONT_CACHE).map(k => caches.delete(k)));
       const reqs = await c.keys();
-      await Promise.all(reqs.filter(r => r.url.includes('index.html?v=')).map(r => c.delete(r)));
+      await Promise.all(reqs.filter(r => r.url.includes('index.html?v=') || new URL(r.url).pathname.endsWith('/')).map(r => c.delete(r))); /* v177 (B6): duplicatas do shell fora */
     }
     await self.clients.claim();
   })());
@@ -134,19 +165,22 @@ self.addEventListener('fetch', e => {
         const r = await fetchT(e.request, ms);
         if (r && r.ok) {
           const c = await caches.open(CACHE);
-          c.put(e.request, r.clone()).catch(() => {});
-          const isShell = u.pathname.endsWith('/') || u.pathname.endsWith('/index.html');
-          if (isShell) c.put('./index.html', r.clone()).catch(() => {});
+          /* v177 (B6): so a copia canonica de cada pagina — guardar tambem
+             a URL pedida ('/', 'index.html?v=N') triplicava o shell. */
+          if (isPres) c.put('./apresentacao.html', r.clone()).catch(() => {});
+          else if (u.pathname.endsWith('/') || u.pathname.endsWith('/index.html')) c.put('./index.html', r.clone()).catch(() => {});
           return r;
         }
         throw new Error('http ' + (r && r.status));
       } catch (err) {
-        const cAtual = await caches.open(CACHE); /* v168: so o cache da versao atual, nunca mistura ativo de versao antiga */
+        const cAtual = await caches.open(CACHE);
         if (isPres) {
-          const pres = await cAtual.match('./apresentacao.html');
+          const pres = await cAtual.match('./apresentacao.html')
+            || await matchOldCaches('./apresentacao.html'); /* v177: apresentacao do cache antigo preservado */
           if (pres) return pres;
         }
-        const shell = await cAtual.match('./index.html') || await cAtual.match('./');
+        const shell = await cAtual.match('./index.html') || await cAtual.match('./')
+          || await matchOldCaches('./index.html'); /* v177: shell antigo preservado abre o app offline */
         if (shell) return shell;
         // Sem cache nenhum (nunca abriu online neste aparelho): avisa em vez
         // de mostrar o erro do navegador.
@@ -159,15 +193,21 @@ self.addEventListener('fetch', e => {
 
   // Demais GETs do mesmo domínio: cache primeiro, rede atualiza em segundo plano.
   e.respondWith((async () => {
-    const cAtual = await caches.open(CACHE); /* v168: match so no cache atual */
+    const cAtual = await caches.open(CACHE);
     const hit = await cAtual.match(e.request);
     const net = fetch(e.request).then(r => {
-      if (r && r.ok) {
+      const ehShell = u.pathname.endsWith('/') || u.pathname.endsWith('/index.html');
+      if (r && r.ok && !ehShell) { /* v177 (B6): shell so na copia canonica */
         const c = cAtual.put(e.request, r.clone()).then(() => trimCache(cAtual, 40)).catch(() => {}); /* v168: teto de 40 itens */
         e.waitUntil(c);
       }
       return r;
     }).catch(() => null);
-    return hit || (await net) || offlineFallback(e.request);
+    if (hit) return hit;
+    const r = await net;
+    if (r) return r;
+    /* v177: sem rede e sem o arquivo no cache atual, o cache antigo
+       preservado ainda pode ter (ex.: icone/manifest da versao anterior). */
+    return (await matchOldCaches(e.request)) || offlineFallback(e.request);
   })());
 });

@@ -2,7 +2,19 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Meu Estúdio — regras v168 (etapa sync/segurança 21/12/2026).
+    // Meu Estúdio — regras v177 (sync/segurança/offline 22/12/2026).
+    // v177: colecao "logs" create-only — cada log do sistema tambem nasce
+    // como documento logs/<pkid> com porUid/quemUid == uid do token e
+    // porEmail/quemEmail == e-mail do token; update/delete negados para
+    // todos (membro nao cria log em nome de outro nem reescreve o que
+    // existe). A lista aud na secao sistema continua como antes
+    // (compatibilidade/offline). Nome do estudio (120) e hr.ex (1000)
+    // ja estavam nestas regras; o app v177 passou a cortar igual.
+    // Publicar no console junto da v177: antes de publicar, o app tenta
+    // ler/gravar logs, recebe negado em silencio e o sync segue igual;
+    // depois de publicar, os logs novos (e os proprios dos ultimos 29
+    // dias ainda nao confirmados) entram na colecao sozinhos.
+    // (v168: etapa sync/segurança 21/12/2026.)
     // v168: arquivo só de ano 2000-2099 (era 0000-9999: membro podia
     // criar até 10 mil documentos de arquivo); assinatura/foto só de
     // cliente com id numérico (o app sempre gera id numérico) e corpo
@@ -352,6 +364,51 @@ service cloud.firestore {
       allow create: if isBackupAdmin() && backupValido(doc);
       allow update: if false;
       allow delete: if isBackupAdmin();
+    }
+
+    // ---------- logs do sistema create-only (v177) ----------
+    // 1 documento por log, id = pkid (codigo numerico que nasce no
+    // aparelho do autor). CREATE apenas, com o autor conferido contra o
+    // token: porUid/quemUid == uid e porEmail/quemEmail == e-mail da
+    // conta Google — membro nao planta log em nome da dona/Bruno.
+    // Update/delete: negados para todos, inclusive dona/Bruno (o
+    // historico nao e reescrito nem apagado por esta via; a lista aud
+    // da secao sistema segue com a rotacao de 200 de sempre).
+    // Ler/listar: dona e membro valido (o mesmo publico que ja le a
+    // lista aud). Forma: so as chaves que o app envia, textos com os
+    // mesmos tetos do audAdd, criadoEm perto do relogio do servidor e
+    // ts do log no maximo 30 dias antes da criacao (cobre log feito
+    // offline e enviado no proximo firstSync; nao aceita log "antigo"
+    // plantado hoje nem data futura alem de 5 min de relogio adiantado).
+    function logValido(doc) {
+      let d = request.resource.data;
+      return soChaves(d, ['id', 'pkid', 'ts', 'quem', 'quemUid',
+                          'quemEmail', 'dev', 'tipo', 'acao', 'rotulo',
+                          'ref', 'cref', 'porUid', 'porEmail',
+                          'criadoEm', 'atualizadoEm'])
+        && doc.matches('^[0-9]{1,20}$')
+        && d.pkid == doc
+        && d.id is number && d.id == int(doc)
+        && d.porUid == request.auth.uid
+        && d.quemUid == request.auth.uid
+        && d.porEmail == request.auth.token.email
+        && d.quemEmail == request.auth.token.email
+        && texto(d, 'quem', 60) && texto(d, 'dev', 30)
+        && texto(d, 'tipo', 20) && texto(d, 'acao', 20)
+        && texto(d, 'rotulo', 120) && texto(d, 'ref', 40)
+        && texto(d, 'cref', 40)
+        && d.ts is number && d.ts > 0
+        && d.ts <= request.time.toMillis() + 300000
+        && d.criadoEm is number
+        && d.criadoEm <= request.time.toMillis() + 300000
+        && d.criadoEm >= request.time.toMillis() - 86400000
+        && d.ts >= d.criadoEm - 2592000000
+        && d.atualizadoEm == d.criadoEm;
+    }
+    match /logs/{doc} {
+      allow get, list: if isMember();
+      allow create: if isMember() && logValido(doc);
+      allow update, delete: if false;
     }
 
     // Qualquer outra coleção/documento: negado (sem match = sem acesso).

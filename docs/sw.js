@@ -1,4 +1,6 @@
 /* Meu Estúdio — service worker.
+   v173: Horários livres virou ícone de relógio no topo da Agenda
+   (mesmo padrão .ib dos demais); cache v173.
    v172: faixa de atrasados reduz/expande pelo título (escolha neste
    aparelho); cache v172.
    v170: faixa de atenção de atendimento atrasado na Agenda (Concluir/
@@ -20,7 +22,7 @@
    segurança/estoque; navegação network-first com timeout e fallback
    offline (v69), checagem de versão ?check= a cada 45 s visível,
    skipWaiting + claim. */
-const APP_V=172;
+const APP_V=173;
 const CACHE = 'meu-estudio-v' + APP_V;
 const FONT_CACHE = 'meu-estudio-fontes-v2'; /* sobrevive às trocas de versão */
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './icon-maskable-512.png', './apresentacao.html']; /* v168: maskable e apresentacao tambem no precache (offline sem depender de visita anterior) */

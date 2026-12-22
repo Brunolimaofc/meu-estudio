@@ -2,7 +2,16 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Meu Estúdio — regras v162 (verificação diária 21/12/2026).
+    // Meu Estúdio — regras v168 (etapa sync/segurança 21/12/2026).
+    // v168: arquivo só de ano 2000-2099 (era 0000-9999: membro podia
+    // criar até 10 mil documentos de arquivo); assinatura/foto só de
+    // cliente com id numérico (o app sempre gera id numérico) e corpo
+    // base64 de verdade; nt/hr/cfg/user com tamanho de mapa limitado e
+    // lista de notificações/horários especiais com teto igual ao app.
+    // Uso normal da dona/Bruno/membro não muda: o app já grava assim.
+    // Publicar no console junto da v168 (o app funciona com as regras
+    // v162 até lá; os limites novos só valem depois de publicar).
+    // (v162: verificação diária 21/12/2026.)
     // v162: lb (carimbo de backup no nucleo) só data AAAA-MM-DD ou
     // número; cópia diária amarrada ao dia real do servidor (±1 dia,
     // cobre fuso); logs (aud) não encolhem por membro (só dona/Bruno
@@ -93,9 +102,10 @@ service cloud.firestore {
           && soChaves(d, ['name', 'user', 'icon', 'cat', 'cfg', 'hr', 'lb',
                           'color', 'glass', 'theme', 'natal', 'atualizadoEm'])
           && texto(d, 'name', 120) && texto(d, 'icon', 16)
-          && (!('user' in d) || d.user is map)
-          && (!('cfg' in d) || d.cfg is map)
-          && (!('hr' in d) || d.hr is map)
+          && (!('user' in d) || (d.user is map && d.user.size() <= 10))
+          && (!('cfg' in d) || (d.cfg is map && d.cfg.size() <= 30))
+          && (!('hr' in d) || (d.hr is map && d.hr.size() <= 10
+              && (!('ex' in d.hr) || (d.hr.ex is list && d.hr.ex.size() <= 1000))))
           && (!('cat' in d) || d.cat is number)
           && (!('lb' in d) || d.lb == null || d.lb is number
               || (d.lb is string && d.lb.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'))))
@@ -117,14 +127,18 @@ service cloud.firestore {
             && (!('svc' in d) || (d.svc is map && d.svc.size() <= 1000)))
         || (doc == 'sistema' && soChaves(d, ['bl', 'nt', 'aud', 'atualizadoEm'])
             && lista(d, 'bl', 5000) && lista(d, 'aud', 200)
-            && (!('nt' in d) || d.nt == null || d.nt is map))
-        || (doc.matches('^arquivo_[0-9]{4}$')
+            && (!('nt' in d) || d.nt == null || (d.nt is map && d.nt.size() <= 20
+                && soChaves(d.nt, ['on', 'lead', 'sys', 'list', 'clr', 'keep',
+                                   'asked', 'hint', 'iosAsked', 'clrIds'])
+                && (!('list' in d.nt) || (d.nt.list is list && d.nt.list.size() <= 100))
+                && (!('clrIds' in d.nt) || (d.nt.clrIds is list && d.nt.clrIds.size() <= 200)))))
+        || (doc.matches('^arquivo_20[0-9]{2}$')
             && soChaves(d, ['arq', 'atualizadoEm']) && lista(d, 'arq', 30000))
-        || (doc.matches('^assinatura_.+$')
+        || (doc.matches('^assinatura_[0-9]{1,20}$')
             && soChaves(d, ['data', 'atualizadoEm'])
             && d.get('data', '') is string && d.get('data', '').size() <= 700000
             && (d.get('data', '') == ''
-              || d.get('data', '').matches('^data:image/(jpeg|png|webp);base64,.+')))
+              || d.get('data', '').matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$')))
       );
     }
     // Item 5: só a dona troca a chave Pix do estúdio (cfg.pix/pixn no nucleo).
@@ -179,7 +193,7 @@ service cloud.firestore {
         && (doc != 'equipe' || listaNaoZera('eq'))
         && (doc != 'campanhas' || listaNaoZera('cp'))
         && (doc != 'sistema' || (listaNaoZera('bl') && audNaoEncolhe()))
-        && (!doc.matches('^arquivo_[0-9]{4}$') || listaNaoZera('arq'));
+        && (!doc.matches('^arquivo_20[0-9]{2}$') || listaNaoZera('arq'));
     }
 
     // ---------- controle de acesso ----------
@@ -247,22 +261,22 @@ service cloud.firestore {
       // Apagar documento de seção: só a dona. Assinatura de cliente o
       // membro pode limpar (é o comportamento normal do app).
       allow delete: if isAdmin()
-        || (membroValido() && doc.matches('^assinatura_.+$'));
+        || (membroValido() && doc.matches('^assinatura_[0-9]{1,20}$'));
     }
 
     match /fotos/{doc} {
       allow read: if isMember();
       allow create, update: if isMember()
-        && (doc == 'logo' ? isAdmin() : doc.matches('^cliente_.+$'))
+        && (doc == 'logo' ? isAdmin() : doc.matches('^cliente_[0-9]{1,20}$'))
         && soChaves(request.resource.data, ['data', 'atualizadoEm'])
         && request.resource.data.get('data', '') is string
         && request.resource.data.get('data', '').size() <= 900000
         && request.resource.data.get('data', '')
-             .matches('^data:image/(jpeg|png|webp);base64,.+')
+             .matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$')
         && carimbo(request.resource.data);
       // Logo: só dona/Bruno apaga. Foto de cliente: membro pode limpar.
       allow delete: if isAdmin()
-        || (membroValido() && doc.matches('^cliente_.+$'));
+        || (membroValido() && doc.matches('^cliente_[0-9]{1,20}$'));
     }
 
     // ---------- backup automático na nuvem (v151) ----------

@@ -1,4 +1,6 @@
 /* Meu Estúdio — service worker.
+   v168: correções da verificação geral (domínio, sync/segurança,
+   acessibilidade/offline) sem mudar cor/tonalidade; cache meu-estudio-v168.
    v167: reversão ao conteúdo seguro da v162 (antes das mudanças de
    abertura/tema v163–v166); cache meu-estudio-v167.
    v162: correções da verificação de 21/12 (XSS, PIN, logs, arquivamento, ficha, sinal, backup); cache meu-estudio-v162.
@@ -14,10 +16,35 @@
    segurança/estoque; navegação network-first com timeout e fallback
    offline (v69), checagem de versão ?check= a cada 45 s visível,
    skipWaiting + claim. */
-const APP_V=167;
+const APP_V=168;
 const CACHE = 'meu-estudio-v' + APP_V;
 const FONT_CACHE = 'meu-estudio-fontes-v2'; /* sobrevive às trocas de versão */
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
+const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './icon-maskable-512.png', './apresentacao.html']; /* v168: maskable e apresentacao tambem no precache (offline sem depender de visita anterior) */
+
+const CORE_PATHS = CORE.map(u => new URL(u, self.location.href).pathname);
+// v168: teto do cache em tempo de execucao — guarda os mais recentes e apaga
+// o excesso, sem nunca apagar o precache (CORE) nem o shell.
+async function trimCache(c, max) {
+  try {
+    const reqs = await c.keys();
+    if (reqs.length <= max) return;
+    const extras = reqs.filter(r => {
+      const p = new URL(r.url).pathname;
+      return !CORE_PATHS.includes(p) && !p.endsWith('/index.html') && !p.endsWith('/');
+    });
+    const excess = reqs.length - max;
+    await Promise.all(extras.slice(0, excess).map(r => c.delete(r)));
+  } catch (e) {}
+}
+// v168: offline sem cache nao devolve mais 504 vazio — imagem vira pixel
+// transparente (sem icone quebrado) e o resto explica em texto.
+function offlineFallback(req) {
+  if (req.destination === 'image') {
+    const png = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII='), ch => ch.charCodeAt(0));
+    return new Response(png, { headers: { 'Content-Type': 'image/png' } });
+  }
+  return new Response('Sem internet e este arquivo ainda não foi guardado neste aparelho.', { status: 504, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+}
 
 function fetchT(req, ms) {
   const c = new AbortController();
@@ -70,10 +97,10 @@ self.addEventListener('fetch', e => {
       const c = await caches.open(FONT_CACHE);
       const hit = await c.match(e.request);
       const net = fetch(e.request).then(r => {
-        if (r && (r.ok || r.type === 'opaque')) c.put(e.request, r.clone()).catch(() => {});
+        if (r && (r.ok || r.type === 'opaque')) c.put(e.request, r.clone()).then(() => trimCache(c, 30)).catch(() => {}); /* v168: teto no cache de fontes */
         return r;
       }).catch(() => null);
-      return hit || (await net) || new Response('', { status: 504 });
+      return hit || (await net) || offlineFallback(e.request);
     })());
     return;
   }
@@ -104,11 +131,12 @@ self.addEventListener('fetch', e => {
         }
         throw new Error('http ' + (r && r.status));
       } catch (err) {
+        const cAtual = await caches.open(CACHE); /* v168: so o cache da versao atual, nunca mistura ativo de versao antiga */
         if (isPres) {
-          const pres = await caches.match('./apresentacao.html');
+          const pres = await cAtual.match('./apresentacao.html');
           if (pres) return pres;
         }
-        const shell = await caches.match('./index.html') || await caches.match('./');
+        const shell = await cAtual.match('./index.html') || await cAtual.match('./');
         if (shell) return shell;
         // Sem cache nenhum (nunca abriu online neste aparelho): avisa em vez
         // de mostrar o erro do navegador.
@@ -121,14 +149,15 @@ self.addEventListener('fetch', e => {
 
   // Demais GETs do mesmo domínio: cache primeiro, rede atualiza em segundo plano.
   e.respondWith((async () => {
-    const hit = await caches.match(e.request);
+    const cAtual = await caches.open(CACHE); /* v168: match so no cache atual */
+    const hit = await cAtual.match(e.request);
     const net = fetch(e.request).then(r => {
       if (r && r.ok) {
-        const c = caches.open(CACHE).then(cc => cc.put(e.request, r.clone())).catch(() => {});
+        const c = cAtual.put(e.request, r.clone()).then(() => trimCache(cAtual, 40)).catch(() => {}); /* v168: teto de 40 itens */
         e.waitUntil(c);
       }
       return r;
     }).catch(() => null);
-    return hit || (await net) || new Response('', { status: 504 });
+    return hit || (await net) || offlineFallback(e.request);
   })());
 });

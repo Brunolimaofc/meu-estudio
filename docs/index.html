@@ -659,6 +659,7 @@ main>h3.v68h::after,.mwrap>h3.v68h::after{display:none}
 .atb.ok{background:var(--pr);border-color:var(--pr);color:var(--on)}
 /* v84 — desfazer no toast + contador da Atenção */
 #t button{margin-left:12px;border:0;background:transparent;color:inherit;font:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:2px 0}
+#t.sync{background:var(--cd);color:var(--tx);border:1px solid var(--bd);border-radius:16px;padding:12px 14px;width:min(360px,calc(100vw - 32px));text-align:left;box-shadow:0 12px 32px rgba(0,0,0,.35)}#t.sync .st{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}#t.sync .sd{width:10px;height:10px;border-radius:50%;flex:none}#t.sync .ss{color:var(--mu);font-size:12.5px;font-weight:500;margin-top:3px;margin-left:18px;overflow-wrap:anywhere;line-height:1.45}
 .atcnt{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--rt);color:#fff;font-size:12px;font-weight:800;vertical-align:2px;margin-left:6px}
 nav.lg a:focus-visible{outline:3px solid var(--pr);outline-offset:2px}
 #app .fab{display:grid!important}
@@ -1090,7 +1091,7 @@ html[data-anonovo="1"] #app .fab{color:#334155}
 </style></head><body><div id="app"><div aria-hidden="true" style="position:fixed;inset:0;background:var(--bg)"></div></div><noscript><div style="position:fixed;inset:0;background:var(--bg);color:var(--tx);display:grid;place-items:center;padding:24px;text-align:center;font:15px/1.5 system-ui,sans-serif"><p>O Meu Estúdio precisa do JavaScript ligado para abrir.<br>Ligue o JavaScript neste navegador e recarregue a página.</p></div></noscript><div id="m" role="dialog" aria-modal="true" onclick="if(event.target==this)updOut()"></div><div id="t" role="status" aria-live="polite"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=180;
+const APP_V=181;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const IMG_OK=v=>typeof v=='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(v)&&v.length<=900000;
@@ -2475,12 +2476,15 @@ function syncDot(){
 }
 /* guarda qual seção falhou e por quê, para mostrar ao tocar na bolinha */
 function setErrSec(id,e){CLOUD.errSec=id||'';const c=e&&e.code?String(e.code):'';const m=e&&e.message?String(e.message):(e?String(e):'');CLOUD.errMsg=(c?c:'')+(c&&m?' — ':'')+(m?m.slice(0,140):'')}
+function syncToast(tit,sub,cor){const t=$('#t');t.className='sync';t.innerHTML='<div class="st"><span class="sd" style="background:'+cor+'"></span>'+E(tit)+'</div>'+(sub?'<div class="ss">'+E(sub)+'</div>':'');t.style.display='block';clearTimeout(toast.i);toast.i=setTimeout(()=>t.style.display='none',4500);t.onmouseenter=t.onfocusin=()=>clearTimeout(toast.i);t.onmouseleave=t.onfocusout=()=>{clearTimeout(toast.i);toast.i=setTimeout(()=>t.style.display='none',4500)}} /* v181: aviso de sync no padrao do app (cartao do tema, nao caixa branca) */
 function syncInfo(){
-  if(navigator.onLine===false)return toast('Sem internet — alterações salvas neste aparelho e enviadas quando a internet voltar.');
-  if(!CLOUD.on)return toast('Não sincronizado — os dados ficam só neste aparelho. Conecte com o Google em Configurações.');
-  if(CLOUD.role=='waiting')return toast('Aguardando liberação do dono do estúdio.');
-  if(CLOUD.err)return toast(CLOUD.err+(CLOUD.err=='Falha ao sincronizar'&&CLOUD.errSec?' · '+CLOUD.errSec+(CLOUD.errMsg?' — '+CLOUD.errMsg:''):'')+(CLOUD.lastSync?' · última sync '+new Date(CLOUD.lastSync).toLocaleTimeString('pt-BR'):''));
-  toast((Object.keys(DIRTY).length?'Enviando alterações… · ':'Enviado ✓ · sincronizado como ')+(CLOUD.user&&CLOUD.user.email||'')+(CLOUD.lastSync?' · última sync '+new Date(CLOUD.lastSync).toLocaleTimeString('pt-BR'):'')+((S.confl&&S.confl.length)?' · '+S.confl.length+' conflito(s) resolvido(s) (valeu a nuvem)':''));
+  const hora=CLOUD.lastSync?new Date(CLOUD.lastSync).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'';
+  if(navigator.onLine===false)return syncToast('Sem internet','Alterações salvas neste aparelho — enviam quando a internet voltar.','#9ca3af');
+  if(!CLOUD.on)return syncToast('Não sincronizado','Os dados ficam só neste aparelho. Conecte com o Google em Configurações.','#9ca3af');
+  if(CLOUD.role=='waiting')return syncToast('Aguardando liberação','O dono do estúdio precisa aprovar seu acesso.','#f59e0b');
+  if(CLOUD.err)return syncToast(CLOUD.err,(CLOUD.err=='Falha ao sincronizar'&&CLOUD.errSec?CLOUD.errSec+(CLOUD.errMsg?' — '+CLOUD.errMsg:''):'')+(hora?' · última sync às '+hora:''),'#ef4444');
+  const pend=Object.keys(DIRTY).length>0,confl=(S.confl&&S.confl.length)?S.confl.length:0;
+  syncToast(pend?'Enviando alterações…':'Tudo sincronizado ✓',((CLOUD.user&&CLOUD.user.email)||'')+(hora?' · última sync às '+hora:'')+(confl?' · '+confl+' conflito(s) resolvido(s) (valeu a nuvem)':''),pend?'#f59e0b':'#22c55e');
 }
 function WAIT(){const u=CLOUD.user||{};return`<div class="ob" style="text-align:center">${ntLogo('🪷','margin:40px auto 10px;width:64px;height:64px;font-size:30px')}<h1>Aguardando liberação</h1><p class="c">Você entrou com <b>${E(u.email||'')}</b>.<br>O dono do estúdio precisa aprovar seu acesso para sincronizar os dados.</p><p class="c mu">Enquanto isso, você pode continuar usando o app só neste aparelho.</p><button class="btn" onclick="CLOUD.waitLocal=true;R()">Continuar sem sincronizar</button><div style="height:8px"></div><button class="btn o" onclick="gLogout()">Sair da conta Google</button></div>`}
 function SYNC_(){
@@ -2668,7 +2672,7 @@ function _pcBuild(){const all=[],seen=new Set();(S.ap||[]).concat(S.arq||[]).for
 const cn=id=>_PC?((_PC.clById.get(_pcK(id))||{n:'Cliente'}).n):(S.cl.find(c=>c.id==id)||{n:'Cliente'}).n;
 let _ldCache=null;
 const LD=c=>{if(_ldCache&&_ldCache.has(c.id))return _ldCache.get(c.id);let r=null;const ult=_PC?_PC.ldMax.get(_pcK(c.id)):(()=>{const L=allAp().filter(a=>a.c==c.id&&a.st=='Concluído'&&a.d<=TD).map(a=>a.d).sort();return L.length?L[L.length-1]:null})();if(ult)r=Math.max(0,Math.floor((new Date(TD+'T12:00')-new Date(ult+'T12:00'))/864e5));if(_ldCache)_ldCache.set(c.id,r);return r};
-function toast(x,undo){if(typeof _svT!=='undefined'&&(_svT||_svI))svFlush();if(typeof _svFail!=='undefined'&&_svFail&&x.indexOf('armazenamento cheio')<0)x='⚠ Não foi possível salvar neste aparelho (armazenamento cheio) — '+x; /* v77: nenhum toast finge sucesso sem salvar */const t=$('#t');t.textContent=x;if(undo){const b=document.createElement('button');b.type='button';b.textContent='Desfazer';b.onclick=()=>{clearTimeout(toast.i);t.style.display='none';undo()};t.appendChild(b)}t.style.display='block';clearTimeout(toast.i);const _ms=undo?10000:4000;toast.i=setTimeout(()=>t.style.display='none',_ms);t.onmouseenter=t.onfocusin=()=>clearTimeout(toast.i);t.onmouseleave=t.onfocusout=()=>{clearTimeout(toast.i);toast.i=setTimeout(()=>t.style.display='none',4000)}} /* v168: toast fica mais tempo e pausa com foco/hover */ /* v84: desfazer nas marcações da Atenção */
+function toast(x,undo){if(typeof _svT!=='undefined'&&(_svT||_svI))svFlush();if(typeof _svFail!=='undefined'&&_svFail&&x.indexOf('armazenamento cheio')<0)x='⚠ Não foi possível salvar neste aparelho (armazenamento cheio) — '+x; /* v77: nenhum toast finge sucesso sem salvar */const t=$('#t');t.className='';t.textContent=x;if(undo){const b=document.createElement('button');b.type='button';b.textContent='Desfazer';b.onclick=()=>{clearTimeout(toast.i);t.style.display='none';undo()};t.appendChild(b)}t.style.display='block';clearTimeout(toast.i);const _ms=undo?10000:4000;toast.i=setTimeout(()=>t.style.display='none',_ms);t.onmouseenter=t.onfocusin=()=>clearTimeout(toast.i);t.onmouseleave=t.onfocusout=()=>{clearTimeout(toast.i);toast.i=setTimeout(()=>t.style.display='none',4000)}} /* v168: toast fica mais tempo e pausa com foco/hover */ /* v84: desfazer nas marcações da Atenção */
 window.__updV=null; /* v58: versão do modal de atualização aberto (null = modal comum, 0 = versão desconhecida) */
 const om=h=>{if(window.__novV)NOV_PEND=true;if(window.__updV!=null&&UPD_CUR&&window.__updV===UPD_CUR.v){UPD_PEND=Object.assign({since:Date.now()},UPD_CUR);UPD_SHOWN=false} /* v83: aviso de atualização substituído volta ao fechar o outro */ /* v77: novidades substituídas voltam ao fechar o outro aviso */ /* v77: outro aviso por cima não apaga as novidades da sessão */ window.__updV=null;window.__novV=null;const _o=$('#m'),_was=_o.className=='on',_s=_was?((_o.querySelector('.sh')||{}).scrollTop||0):0,_aid=_was&&document.activeElement&&_o.contains(document.activeElement)?document.activeElement.id:'';_o.innerHTML='<div class="sh">'+h+'</div>';_o.className='on';const _n=_o.querySelector('.sh');if(_n&&_s)_n.scrollTop=_s;try{_mOpen(_o,_was,_aid)}catch(e){}try{ntSnowSync()}catch(e){}},cm=()=>{window.__rhTok=(window.__rhTok||0)+1;window.__updV=null;window.__novV=null;UPD_SHOWN=false;const _wasM=$('#m').className=='on';$('#m').className='';try{_mClose(_wasM,'m')}catch(e){}try{ntSnowSync()}catch(e){}if(NOV_PEND){NOV_PEND=false;setTimeout(()=>{try{verNov()}catch(e){}},350)}if(UPD_PEND)setTimeout(()=>{try{updTryShow()}catch(e){}},350)}; /* v83: fechou o que segurava o aviso -> ele aparece */
 /* v58: tocar fora / botão voltar. Modal comum: só fecha, como sempre. Modal de
@@ -2894,6 +2898,7 @@ function lookInit(){let v=null;try{v=JSON.parse(localStorage.getItem(LOOK_KEY)||
   else lookSave(); /* migração v66→v67: o visual atual deste aparelho vira o local dele */}
 /* Novidades por versão (aviso de atualização, 1 vez por versão, por aparelho) */
 const NOVIDADES={
+ 181:['Aviso de sincronização no padrão do app ☁️: ao tocar na bolinha ao lado do sino, o status agora aparece num cartão compacto do tema (escuro no modo escuro), com bolinha colorida, título e detalhe — sem aquela caixa branca grande fora do padrão.'],
  180:['Sincronização corrigida 🔄: a dona e o Bruno não caem mais em acesso vencido por engano, uma seção com problema não trava as outras, o aviso de falha some quando volta a sincronizar e dados antigos fora do padrão não bloqueiam mais o envio.'],
  179:['Acesso corrigido 🔑: a dona e o Bruno voltam a entrar e sincronizar normalmente — o app e as regras da nuvem agora reconhecem os dois também pelo e-mail da conta Google, sem depender só do registro de membros.'],
  178:['Faixa de atrasados mais limpa ⚠️: os botões Concluir, Falta e Remarcar saíram da faixa vermelha da Agenda — ela continua reduzindo e expandindo tocando no título, e tocando no nome você vai direto ao agendamento (ele abre expandido no dia certo), onde resolve com os botões do cartão.'],

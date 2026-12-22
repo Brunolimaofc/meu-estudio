@@ -16,7 +16,7 @@
    segurança/estoque; navegação network-first com timeout e fallback
    offline (v69), checagem de versão ?check= a cada 45 s visível,
    skipWaiting + claim. */
-const APP_V=168;
+const APP_V=169;
 const CACHE = 'meu-estudio-v' + APP_V;
 const FONT_CACHE = 'meu-estudio-fontes-v2'; /* sobrevive às trocas de versão */
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './icon-maskable-512.png', './apresentacao.html']; /* v168: maskable e apresentacao tambem no precache (offline sem depender de visita anterior) */

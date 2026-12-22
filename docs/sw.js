@@ -1,4 +1,5 @@
 /* Meu Estúdio — service worker.
+   v176: backup em aba separada nas Configuracoes; cache v176.
    v175: calendario do mes arrastando a tira de dias pra baixo
    (alcina fina, icone do topo saiu); cache v175.
    v174: circulo verde da logo removido (guirlanda), gorro fica; cache v174.
@@ -25,7 +26,7 @@
    segurança/estoque; navegação network-first com timeout e fallback
    offline (v69), checagem de versão ?check= a cada 45 s visível,
    skipWaiting + claim. */
-const APP_V=175;
+const APP_V=176;
 const CACHE = 'meu-estudio-v' + APP_V;
 const FONT_CACHE = 'meu-estudio-fontes-v2'; /* sobrevive às trocas de versão */
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './icon-maskable-512.png', './apresentacao.html']; /* v168: maskable e apresentacao tambem no precache (offline sem depender de visita anterior) */

@@ -2,7 +2,15 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Meu Estúdio — regras v179 (acesso dona/Bruno 22/12/2026).
+    // Meu Estúdio — regras v180 (sync dona/Bruno 22/12/2026).
+    // v180 URGENTE: avaliacao endurecida sem ampliar acesso — dona/Bruno
+    // reconhecidos pelo e-mail do token ANTES de donoUid/membros (campo
+    // ausente/malformado nao erra a avaliacao), token sem claim email nao
+    // quebra, meta/acesso legivel p/ dona/Bruno se o doc nao existir
+    // (bootstrap), pedido so com doc existente, cfg nao-mapa nao erra o
+    // Pix, backup confere data string antes do tamanho. Publicar ESTE
+    // arquivo exato do repo, sem redigitar nem corrigir escapes.
+    // (v179: acesso dona/Bruno 22/12/2026.)
     // v179 URGENTE: apos publicar as regras v177 coladas no console,
     // Bruno (brunoplimapa@gmail.com, segundo dono) caiu em
     // "Aguardando liberacao" — a leitura de meta/acesso foi negada.
@@ -70,7 +78,12 @@ service cloud.firestore {
       return exists(acessoPath());
     }
     function membros() {
-      return acessoDoc().data.get('membros', {});
+      let m = acessoDoc().data.get('membros', {});
+      return m is map ? m : {};
+    }
+    function tokenEmail() {
+      return request.auth == null ? ''
+        : request.auth.token.get('email', '');
     }
     function isGoogleUser() {
       return request.auth != null
@@ -80,13 +93,13 @@ service cloud.firestore {
     // no token da conta Google (nunca em campo editavel).
     function emailConhecido() {
       return isGoogleUser()
-        && (request.auth.token.email == 'polianneosouza@gmail.com'
-          || request.auth.token.email == 'brunoplimapa@gmail.com');
+        && (tokenEmail() == 'polianneosouza@gmail.com'
+          || tokenEmail() == 'brunoplimapa@gmail.com');
     }
     function isOwner() {
       return isGoogleUser() && acessoExiste()
-        && (acessoDoc().data.donoUid == request.auth.uid
-          || request.auth.token.email == 'polianneosouza@gmail.com');
+        && (tokenEmail() == 'polianneosouza@gmail.com'
+          || acessoDoc().data.get('donoUid', '') == request.auth.uid);
     }
     // Item 1: validade checada NA NUVEM. Membro sem campo "val" (ou val=0)
     // é sem prazo; com val (ms desde epoch) só acessa enquanto não venceu.
@@ -100,13 +113,13 @@ service cloud.firestore {
             && membros()[request.auth.uid].get('val', 0) > request.time.toMillis()));
     }
     function isMember() {
-      return isOwner() || membroValido()
-        || (emailConhecido() && acessoExiste());
+      return (emailConhecido() && acessoExiste())
+        || isOwner() || membroValido();
     }
     // v158: dona ou Bruno (segundo dono) pelo e-mail REAL da conta Google
     // (token), nunca pelo e-mail gravado no registro de membro.
     function isAdmin() {
-      return isOwner() || (emailConhecido() && acessoExiste());
+      return (emailConhecido() && acessoExiste()) || isOwner();
     }
 
     // ---------- validação de forma (item 2) ----------
@@ -172,14 +185,18 @@ service cloud.firestore {
     }
     // Item 5: só a dona troca a chave Pix do estúdio (cfg.pix/pixn no nucleo).
     // Membro continua lendo/usando a chave para cobrar o sinal.
+    function cfgMap(d) {
+      let c = d.get('cfg', {});
+      return c is map ? c : {};
+    }
     function pixIntacto(doc) {
       return doc != 'nucleo' || isOwner()
-        || (request.resource.data.get('cfg', {}).get('pix', '')
+        || (cfgMap(request.resource.data).get('pix', '')
               == (resource == null ? ''
-                  : resource.data.get('cfg', {}).get('pix', ''))
-            && request.resource.data.get('cfg', {}).get('pixn', '')
+                  : cfgMap(resource.data).get('pix', ''))
+            && cfgMap(request.resource.data).get('pixn', '')
               == (resource == null ? ''
-                  : resource.data.get('cfg', {}).get('pixn', '')));
+                  : cfgMap(resource.data).get('pixn', '')));
     }
 
     // v158: membro não escreve serviços/equipe e, no nucleo, só o carimbo
@@ -229,7 +246,8 @@ service cloud.firestore {
     match /meta/acesso {
       // Item 4: nomes/e-mails de dona/membros/pedidos não são mais legíveis
       // por qualquer conta Google — só dona e membro válido leem.
-      allow read: if isMember();
+      allow read: if isMember()
+        || (emailConhecido() && !acessoExiste()); // v180 bootstrap sem vazar dado
       // Primeiro login cria o documento como dono, já no formato exato e
       // sem membros/pedidos pré-preenchidos.
       allow create: if isGoogleUser() && !acessoExiste()
@@ -258,7 +276,7 @@ service cloud.firestore {
           && request.resource.data.get('pedidos', {}).size() <= 50)
         // Qualquer Google: só registra/atualiza o PRÓPRIO pedido, com
         // tipo e tamanho limitados (item 4) — sem ler o documento.
-        || (isGoogleUser()
+        || (isGoogleUser() && resource != null
           && request.resource.data.diff(resource.data)
                .affectedKeys().hasOnly(['pedidos'])
           && request.resource.data.get('pedidos', {})
@@ -344,7 +362,11 @@ service cloud.firestore {
     }
     function backupValido(doc) {
       let d = request.resource.data;
-      return soChaves(d, ['dia', 'tipo', 'rotulo', 'criadoEm',
+      return d.keys().hasAll(['dia', 'tipo', 'rotulo', 'criadoEm',
+                          'atualizadoEm', 'porUid', 'porEmail', 'versao',
+                          'clientes', 'agendamentos', 'tamanho',
+                          'semFotos', 'semLogs', 'data'])
+        && soChaves(d, ['dia', 'tipo', 'rotulo', 'criadoEm',
                           'atualizadoEm', 'porUid', 'porEmail', 'versao',
                           'clientes', 'agendamentos', 'tamanho',
                           'semFotos', 'semLogs', 'data'])
@@ -363,14 +385,14 @@ service cloud.firestore {
         && d.clientes is number && d.clientes >= 0 && d.clientes <= 10000
         && d.agendamentos is number && d.agendamentos >= 0
         && d.agendamentos <= 60000
-        && d.tamanho is number
-        && d.tamanho >= d.data.size()
-        && d.tamanho <= d.data.size() * 4 + 1024
         && d.semFotos == 1
         && (d.semLogs == 0 || d.semLogs == 1)
         && d.data is string
         && d.data.size() > 0
-        && d.data.size() <= 900000;
+        && d.data.size() <= 900000
+        && d.tamanho is number
+        && d.tamanho >= d.data.size()
+        && d.tamanho <= d.data.size() * 4 + 1024;
     }
     match /backups/{doc} {
       allow get, list: if isBackupAdmin();

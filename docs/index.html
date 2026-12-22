@@ -1090,7 +1090,7 @@ html[data-anonovo="1"] #app .fab{color:#334155}
 </style></head><body><div id="app"><div aria-hidden="true" style="position:fixed;inset:0;background:var(--bg)"></div></div><noscript><div style="position:fixed;inset:0;background:var(--bg);color:var(--tx);display:grid;place-items:center;padding:24px;text-align:center;font:15px/1.5 system-ui,sans-serif"><p>O Meu Estúdio precisa do JavaScript ligado para abrir.<br>Ligue o JavaScript neste navegador e recarregue a página.</p></div></noscript><div id="m" role="dialog" aria-modal="true" onclick="if(event.target==this)updOut()"></div><div id="t" role="status" aria-live="polite"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=179;
+const APP_V=180;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const IMG_OK=v=>typeof v=='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(v)&&v.length<=900000;
@@ -1822,11 +1822,19 @@ function cloudSec(id,sec){
   if(id=='clientes'&&Array.isArray(sec.cl)){
     out=Object.assign({},sec,{cl:sec.cl.map(c=>{if(c&&c.an&&c.an.sig){const x=Object.assign({},c);x.an=Object.assign({},c.an);delete x.an.sig;return x}return c})});
   }
-  if(id=='nucleo'&&out){ /* v177: porta final do payload — merge de dois aparelhos nao passa dos tetos das regras (nome 120, hr.ex 1000) */
+  if(id=='nucleo'&&out){ /* v177/v180: porta final do payload — merge/legado nao passa dos tetos nem das chaves das regras */
     out=Object.assign({},out);
+    Object.keys(out).forEach(k=>{if(!['name','user','icon','cat','cfg','hr','lb','color','glass','theme','natal'].includes(k))delete out[k]});
     if(typeof out.name=='string')out.name=out.name.slice(0,120);
+    if(typeof out.icon=='string')out.icon=out.icon.slice(0,16);
+    if(out.cat!=null&&typeof out.cat!='number')out.cat=+out.cat||0;
+    if(out.lb!=null&&typeof out.lb!='number'&&!/^\d{4}-\d{2}-\d{2}$/.test(String(out.lb)))delete out.lb;
+    if(_plain(out.cfg)){const c={};['ph','ad','ci','uf','st','tm','tp','av','msg','pg','pix','pixn','cn','tx','map','rm'].forEach(k=>{if(out.cfg[k]!==undefined)c[k]=out.cfg[k]});out.cfg=c}
+    if(_plain(out.user)){const u={};['n','e','w'].forEach(k=>{if(out.user[k]!==undefined)u[k]=out.user[k]});out.user=u}
+    if(_plain(out.hr)){const h={};['open','close','days','ex'].forEach(k=>{if(out.hr[k]!==undefined)h[k]=out.hr[k]});out.hr=h}
     if(out.hr&&Array.isArray(out.hr.ex)&&out.hr.ex.length>1000)out.hr=Object.assign({},out.hr,{ex:capHrEx(out.hr.ex)});
   }
+  if(id=='sistema'&&out){out=Object.assign({},out);Object.keys(out).forEach(k=>{if(!['bl','nt','aud'].includes(k))delete out[k]});if(_plain(out.nt)){const nt={};['on','lead','sys','list','clr','keep','asked','hint','iosAsked','clrIds'].forEach(k=>{if(out.nt[k]!==undefined)nt[k]=out.nt[k]});if(Array.isArray(nt.list))nt.list=nt.list.slice(0,100);if(Array.isArray(nt.clrIds))nt.clrIds=nt.clrIds.slice(0,200);out.nt=nt}if(Array.isArray(out.aud))out.aud=out.aud.slice(0,200)} /* v180: nt/aud legados nao negam a secao inteira */
   if(id=='servicos'){
     /* envio como MAPA nome->[preço,duração,categoria]: arrays aninhados
        ([nome,[p,d,c]]) são rejeitados pelo Firestore ("Nested arrays are
@@ -2179,7 +2187,7 @@ function cloudListen(){
       LASTSYNC[id]=rCanon;fbSaveSync();afterApply(id);
     });
     syncDot();
-  },()=>{if(CLOUD.role=='owner'||CLOUD.role=='member'){CLOUD.err='Sem conexão com a nuvem';syncDot()}})); /* v145: aguardando liberacao, a nuvem nega leitura — nao e erro de conexao */
+  },()=>{if(CLOUD.role=='owner'||CLOUD.role=='member'){CLOUD.err='Sem conexão com a nuvem';syncDot();if(!cloudListen._rt){cloudListen._rt=setTimeout(()=>{cloudListen._rt=null;if(CLOUD.on&&(CLOUD.role=='owner'||CLOUD.role=='member')){cloudListen();firstSync()}},15000)}}})); /* v145/v180: listener morto por negacao transitoria (publicacao de regras) reanexa sozinho */
   SYNC_UN.push(DB.collection('fotos').onSnapshot(sn=>{
     if(!CLOUD.on||(CLOUD.role!='owner'&&CLOUD.role!='member'))return;
     sn.docChanges().forEach(ch=>{
@@ -2380,17 +2388,19 @@ function firstSync(){
       captureSigs(remote.clientes);Object.keys(remote).forEach(id=>{if(id.indexOf('assinatura_')==0&&remote[id]&&remote[id].data)PHOTOS_R[id]=remote[id].data});
       const hasOf=()=>({nucleo:!!(S.name||(S.user||{}).n||(S.cl||[]).length||(S.ap||[]).length),clientes:(S.cl||[]).length>0,agenda:(S.ap||[]).length>0,financeiro:(S.pg||[]).length>0||(S.dp||[]).length>0,estoque:(S.pr||[]).length>0||(S.sm||[]).length>0,equipe:(S.eq||[]).length>0,campanhas:(S.cp||[]).length>0,servicos:!!LASTSYNC.servicos||canon(cloudSec('servicos',{svc:S.svc||[]}))!==canon(cloudSec('servicos',{svc:Object.entries(JSON.parse(DSV))})), /* v158 (A5): padrão intocado não é dado local */sistema:(S.bl||[]).length>0||(S.aud||[]).length>0||!!(S.nt&&(((S.nt.list||[]).length>0)||S.nt.clr>0))});
       const IDS=['nucleo','clientes','agenda','financeiro','estoque','equipe','campanhas','servicos','sistema'];
+      let firstErr=null; /* v180: uma secao negada nao aborta as outras; erro guarda a secao */
       for(const id of IDS){
         if(!alive())return false; /* v158 (M6): sessão trocou no meio do pull */
         const local=buildSections();
-        await pullSec(id,local[id],_contaNova?false:hasOf()[id]);
+        try{await pullSec(id,local[id],_contaNova?false:hasOf()[id])}catch(e){if(!alive())return false;if(!firstErr){firstErr=e;setErrSec(id,e)}}
       }
       const AY=new Set();(S.arq||[]).forEach(a=>{if(!_plain(a))return;const y=String(a.d||'').slice(0,4);if(/^20\d{2}$/.test(y))AY.add('arquivo_'+y)});Object.keys(remote).forEach(id=>{if(/^arquivo_20\d{2}$/.test(id))AY.add(id)});Object.keys(LASTSYNC||{}).forEach(id=>{if(/^arquivo_20\d{2}$/.test(id))AY.add(id)}); /* v168 */
       for(const id of AY){
         if(!alive())return false;
         const local=buildSections(),sec=local[id]||{arq:[]};
-        await pullSec(id,sec,_contaNova?false:(sec.arq||[]).length>0);
+        try{await pullSec(id,sec,_contaNova?false:(sec.arq||[]).length>0)}catch(e){if(!alive())return false;if(!firstErr){firstErr=e;setErrSec(id,e)}}
       }
+      if(firstErr)throw firstErr; /* v180: gate segue fechado, mas o resto ja baixou e a proxima tentativa so refaz o que falta */
       /* fotos por base (v158 A2/A3/M3): edição/exclusão local e download
          decidem igual às seções; faltante sem base (aparelho novo) baixa. */
       if(_contaNova)S.logo=null;
@@ -2406,7 +2416,7 @@ function firstSync(){
       _legacyPair=false; /* migração concluída: par atômico daqui em diante */
       _contaNova=false;try{if(CLOUD.user)localStorage.setItem('zv3conta',CLOUD.user.uid)}catch(e){}
       PULL_OK=true;PULL_FAIL_T=0;
-      if(CLOUD.err=='Falha ao sincronizar'){CLOUD.err='';CLOUD.errSec='';CLOUD.errMsg=''}
+      CLOUD.err='';CLOUD.errSec='';CLOUD.errMsg=''; /* v180: sucesso limpa tambem erro sticky do listener */
       CLOUD.lastSync=Date.now();
       fbSaveSync();
       /* eventos do listener enfileirados durante o pull, agora em ordem */
@@ -2423,7 +2433,7 @@ function firstSync(){
       return true;
     }catch(e){
       if(!alive())return false; /* sessão antiga não abre gate nem apaga o pull novo */
-      PULL_OK=false;PULL_FAIL_T=Date.now();CLOUD.err='Falha ao sincronizar';setErrSec('',e);CLOUD.pend=true;syncDot();
+      PULL_OK=false;PULL_FAIL_T=Date.now();CLOUD.err='Falha ao sincronizar';if(!CLOUD.errSec)setErrSec('',e);CLOUD.pend=true;syncDot(); /* v180 */
       return false;
     }finally{if(PULL_P===myP)PULL_P=null}
   })();PULL_P=myP;
@@ -2884,6 +2894,7 @@ function lookInit(){let v=null;try{v=JSON.parse(localStorage.getItem(LOOK_KEY)||
   else lookSave(); /* migração v66→v67: o visual atual deste aparelho vira o local dele */}
 /* Novidades por versão (aviso de atualização, 1 vez por versão, por aparelho) */
 const NOVIDADES={
+ 180:['Sincronização corrigida 🔄: a dona e o Bruno não caem mais em acesso vencido por engano, uma seção com problema não trava as outras, o aviso de falha some quando volta a sincronizar e dados antigos fora do padrão não bloqueiam mais o envio.'],
  179:['Acesso corrigido 🔑: a dona e o Bruno voltam a entrar e sincronizar normalmente — o app e as regras da nuvem agora reconhecem os dois também pelo e-mail da conta Google, sem depender só do registro de membros.'],
  178:['Faixa de atrasados mais limpa ⚠️: os botões Concluir, Falta e Remarcar saíram da faixa vermelha da Agenda — ela continua reduzindo e expandindo tocando no título, e tocando no nome você vai direto ao agendamento (ele abre expandido no dia certo), onde resolve com os botões do cartão.'],
  177:['Correções da verificação de 22/12 🔧: editar atendimento concluído trocando o profissional agora acerta a comissão pelo % do novo profissional; ocupação de período já encerrado não muda mais ao cadastrar profissional novo; produto excluído volta ao estoque ao editar o concluído; atendimento atrasado (inclusive “Em andamento” vencido) também aparece na Atenção e no contador; remarcar pela faixa não vem mais com hora já passada; espera de profissional inativa confirma com quem está ativa e realiza o serviço.','Tela inicial e Configurações ✨: saiu um texto de código que aparecia no Início; as abas Estúdio/Horários/Backup subiram para logo abaixo do título das Configurações (Backup fácil de achar, sem rolar); textos sobre a cor do app ficaram legíveis em todas as cores, sem mudar as tonalidades; nomes das clientes no calendário do mês aparecem mais inteiros; áreas de toque da linhinha do calendário e dos botões da faixa ficaram maiores sem crescer o visual.','Sincronização, backup e offline mais seguros ☁️🛡️: sem internet após uma atualização interrompida, o app abre pela versão guardada anterior; trocar de conta não mistura notificações da conta antiga; cópia de backup danificada avisa em vez de quebrar em silêncio; e os Logs do sistema ganharam registro protegido na nuvem — ninguém cria log em nome de outra pessoa.'],
@@ -4477,6 +4488,7 @@ function acessoValido(m){if(!m)return false;const v=+m.val||0;return !v||v>Date.
 let VAL_T=null,VAL_ARM='';
 function acessoCorta(){try{
   if(CLOUD.role!=='member'||!CLOUD.user)return false;
+  if(emailConhecido(CLOUD.user))return false; /* v180: dona/Bruno pelo e-mail nao vencem */
   const a=ACESSO_CACHE||{};if(a.donoUid&&a.donoUid===CLOUD.user.uid)return false;
   SESSION_GEN++;PULL_OK=false;PULL_P=null; /* v168: validade vencida fecha o gate e invalida push/pull em voo */
   CLOUD.role='waiting';CLOUD.waiting=true;CLOUD.waitLocal=false;
@@ -4486,6 +4498,7 @@ function acessoCorta(){try{
 }catch(e){return false}}
 function valCheck(){try{
   if(CLOUD.role!=='member'||!CLOUD.user)return false;
+  if(emailConhecido(CLOUD.user))return false; /* v180 */
   const a=ACESSO_CACHE;if(!a||!a.membros)return false;
   if(a.donoUid&&a.donoUid===CLOUD.user.uid)return false;
   const m=a.membros[CLOUD.user.uid];
@@ -4494,7 +4507,7 @@ function valCheck(){try{
 }catch(e){return false}}
 function valTimerArm(){try{
   const a=ACESSO_CACHE||{},m=(CLOUD.user&&a.membros)?a.membros[CLOUD.user.uid]:null;
-  const val=(CLOUD.role==='member'&&m)?(+m.val||0):0;
+  const val=(CLOUD.role==='member'&&m&&!emailConhecido(CLOUD.user))?(+m.val||0):0; /* v180 */
   const key=(CLOUD.user?CLOUD.user.uid:'')+'|'+val+'|'+CLOUD.role;
   if(key===VAL_ARM)return;VAL_ARM=key;
   if(VAL_T){clearTimeout(VAL_T);VAL_T=null}

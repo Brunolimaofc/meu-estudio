@@ -1,4 +1,5 @@
 /* Meu Estúdio — service worker.
+   v180: sync corrigido (flap validade, erro sticky, secao isolada); cache v180.
    v179: acesso dona/Bruno pelo e-mail (urgente aguardando); cache v179.
    v178: faixa de atrasados sem botoes (clique no nome vai ao
    registro); cache v178.
@@ -31,7 +32,7 @@
    segurança/estoque; navegação network-first com timeout e fallback
    offline (v69), checagem de versão ?check= a cada 45 s visível,
    skipWaiting + claim. */
-const APP_V=179;
+const APP_V=180;
 const CACHE = 'meu-estudio-v' + APP_V;
 const FONT_CACHE = 'meu-estudio-fontes-v2'; /* sobrevive às trocas de versão */
 const CORE = ['./index.html', /* v177 (B6): sem './' — o shell fica guardado 1x (index.html); navegar para '/' offline cai no mesmo shell */ './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './icon-maskable-512.png', './apresentacao.html']; /* v168: maskable e apresentacao tambem no precache (offline sem depender de visita anterior) */

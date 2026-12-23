@@ -1,4 +1,5 @@
 /* Meu Estúdio — service worker.
+   v186: correcoes da verificacao 23/12; cache v186.
    v185: editar forma de pagamento + remover sinal; cache v185.
    v184: fundo cobre tela inteira + toque para ver menor; cache v184.
    v183: padding do calendario igual em cima/baixo; cache v183.
@@ -37,7 +38,7 @@
    segurança/estoque; navegação network-first com timeout e fallback
    offline (v69), checagem de versão ?check= a cada 45 s visível,
    skipWaiting + claim. */
-const APP_V=185;
+const APP_V=186;
 const CACHE = 'meu-estudio-v' + APP_V;
 const FONT_CACHE = 'meu-estudio-fontes-v2'; /* sobrevive às trocas de versão */
 const CORE = ['./index.html', /* v177 (B6): sem './' — o shell fica guardado 1x (index.html); navegar para '/' offline cai no mesmo shell */ './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './icon-maskable-512.png', './apresentacao.html']; /* v168: maskable e apresentacao tambem no precache (offline sem depender de visita anterior) */

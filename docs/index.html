@@ -1088,7 +1088,7 @@ html[data-anonovo="1"] #app .fab{color:#334155}
 </style></head><body><div id="app"><div aria-hidden="true" style="position:fixed;inset:0;background:var(--bg)"></div></div><noscript><div style="position:fixed;inset:0;background:var(--bg);color:var(--tx);display:grid;place-items:center;padding:24px;text-align:center;font:15px/1.5 system-ui,sans-serif"><p>O Meu Estúdio precisa do JavaScript ligado para abrir.<br>Ligue o JavaScript neste navegador e recarregue a página.</p></div></noscript><div id="m" role="dialog" aria-modal="true" onclick="if(event.target==this)updOut()"></div><div id="t" role="status" aria-live="polite"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=186;
+const APP_V=187;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const IMG_OK=v=>typeof v=='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(v)&&v.length<=900000;
@@ -2897,7 +2897,8 @@ function lookInit(){let v=null;try{v=JSON.parse(localStorage.getItem(LOOK_KEY)||
   else lookSave(); /* migração v66→v67: o visual atual deste aparelho vira o local dele */}
 /* Novidades por versão (aviso de atualização, 1 vez por versão, por aparelho) */
 const NOVIDADES={
- 186:['Correções da verificação 🔧: remover sinal já estornado agora tira o estorno junto (sem valor negativo no caixa); estorno só muda a data; Logs ganharam selo “✓ confirmado” nos registros protegidos; topo com mais contraste do lado direito; nome longo no mês não corta mais; calendário abre o mês também pelo teclado.'],
+ 187:['Abertura nova 🌸: ao abrir o app, a tela inicial agora é roxa no tom da logo, só com a flor roxa original do estúdio — sem chapeuzinho e sem fundo branco. Para a abertura nova aparecer, pode ser preciso remover e reinstalar o atalho do app (os dados estão na nuvem, não perde nada).'],
+186:['Correções da verificação 🔧: remover sinal já estornado agora tira o estorno junto (sem valor negativo no caixa); estorno só muda a data; Logs ganharam selo “✓ confirmado” nos registros protegidos; topo com mais contraste do lado direito; nome longo no mês não corta mais; calendário abre o mês também pelo teclado.'],
  185:['Editar pagamento 💳: toque num pagamento ou sinal no detalhe do atendimento (ou nas Movimentações) para trocar a forma de pagamento e a data. Se lançou sinal errado, agora dá para remover o sinal ali mesmo, com confirmação.'],
  184:['Fundo sem faixa nos cantos 🎨: a cor de fundo agora cobre a tela inteira, sem aquela diferença de cor nas laterais. E o “toque para ver” da faixa de atrasados ficou menor.'],
  183:['Calendário equilibrado 📅: o espaço embaixo da tira de dias ficou igual ao de cima, sem aquela sobra onde ficava a barrinha.'],

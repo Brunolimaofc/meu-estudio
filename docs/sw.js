@@ -1,5 +1,6 @@
 /* Meu Estúdio — service worker.
-   v186: correcoes da verificacao 23/12; cache v186.
+   v187: abertura roxa, logo flor sem chapeu; cache v187.
+   v186: correcoes da verificacao 23/12; cache v187.
    v185: editar forma de pagamento + remover sinal; cache v185.
    v184: fundo cobre tela inteira + toque para ver menor; cache v184.
    v183: padding do calendario igual em cima/baixo; cache v183.

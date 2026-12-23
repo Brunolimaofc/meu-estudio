@@ -1,4 +1,5 @@
 /* Meu Estúdio — service worker.
+   v188: abertura branca, flor roxa destacada; cache v188.
    v187: abertura roxa, logo flor sem chapeu; cache v187.
    v186: correcoes da verificacao 23/12; cache v187.
    v185: editar forma de pagamento + remover sinal; cache v185.

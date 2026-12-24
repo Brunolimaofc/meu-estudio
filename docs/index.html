@@ -1088,7 +1088,7 @@ html[data-anonovo="1"] #app .fab{color:#334155}
 </style></head><body><div id="app"><div aria-hidden="true" style="position:fixed;inset:0;background:var(--bg)"></div></div><noscript><div style="position:fixed;inset:0;background:var(--bg);color:var(--tx);display:grid;place-items:center;padding:24px;text-align:center;font:15px/1.5 system-ui,sans-serif"><p>O Meu Estúdio precisa do JavaScript ligado para abrir.<br>Ligue o JavaScript neste navegador e recarregue a página.</p></div></noscript><div id="m" role="dialog" aria-modal="true" onclick="if(event.target==this)updOut()"></div><div id="t" role="status" aria-live="polite"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=195;
+const APP_V=196;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const IMG_OK=v=>typeof v=='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(v)&&v.length<=900000;
@@ -2035,11 +2035,32 @@ async function syncPushRun(){
   try{await syncSigs()}catch(e){}
   flushDiscard();
   if(!any)CLOUD.pend=false;
-  try{bkAfterSync()}catch(e){}try{cbkAfterSync()}catch(e){} /* v151: copia diaria na nuvem apos sincronizar */ /* v95 (média 4) */
+  try{bkAfterSync()}catch(e){}try{cbkAfterSync()}catch(e){}try{pubPrecos()}catch(e){} /* v196: espelho publico de procedimentos p/ o site */ /* v151: copia diaria na nuvem apos sincronizar */ /* v95 (média 4) */
   syncDot();
 }
 /* v30 item 17 — foto divergente resolve por atualizadoEm (a mais recente vence);
    sem leitura da nuvem, não envia às cegas. O vencedor fica em S.confl. */
+
+/* v196: espelho publico da aba de procedimentos (publico/precos) p/ o site.
+   Lista completa a cada sync da dona/Bruno: novo aparece, removido some,
+   preco/nome/categoria/duracao atualizam. So campos publicos. Falha em
+   silencio (ex.: regras ainda nao publicadas) e tenta de novo no proximo
+   sync; hash local evita escrita repetida sem mudanca. */
+let PUBP_T=0;
+async function pubPrecos(){
+  if(!fbOK()||!CLOUD.on||!PULL_OK||!isStudioAdmin())return;
+  if(Date.now()-PUBP_T<30000)return;PUBP_T=Date.now();
+  const lista=(S.svc||[]).map(normSvc).filter(Boolean).slice(0,200)
+    .map(x=>({nome:x[0].slice(0,120),preco:x[1][0],duracao:x[1][1],categoria:String(x[1][2]||'').slice(0,60)}));
+  const j=JSON.stringify(lista);
+  let antes='';try{antes=localStorage.getItem('zv3pubp')||''}catch(e){}
+  if(antes===j)return;
+  try{
+    await raceTO(DB.collection('publico').doc('precos')
+      .set({procedimentos:lista,atualizadoEm:Date.now()}),15000);
+    try{localStorage.setItem('zv3pubp',j)}catch(e){}
+  }catch(e){/* sem regras novas ainda: proximo sync tenta de novo */}
+}
 async function syncPhotos(force){
   if(!fbOK()||!CLOUD.on||(!force&&!PULL_OK))return; /* v157: foto só sai depois do pull */
   const gen=SESSION_GEN,want={};
@@ -2897,6 +2918,7 @@ function lookInit(){let v=null;try{v=JSON.parse(localStorage.getItem(LOOK_KEY)||
   else lookSave(); /* migração v66→v67: o visual atual deste aparelho vira o local dele */}
 /* Novidades por versão (aviso de atualização, 1 vez por versão, por aparelho) */
 const NOVIDADES={
+ 196:['Preços do site sincronizados 🌸: tudo que for adicionado, removido ou alterado na aba de procedimentos agora atualiza automaticamente no site do estúdio — procedimento novo aparece, removido some e preço novo vale na hora.'],
  195:['Apresentação sem atalho 🌸: a opção “Pular apresentação” saiu da tela inicial — agora a apresentação segue pelos botões dela até o fim (quem já tem conta continua entrando pelo “Já tenho conta”).'],
  194:['Mais rápido ⚡: abertura e atualização mais leves — conexão com a nuvem preparada desde o início e menos arquivos baixados a cada versão. Nada mudou nas telas nem nos dados.'],
  193:['Notificação com a flor do estúdio 🌸: ícone da notificação no tamanho certo para o Android mostrar a logo do estúdio no lugar do ícone do navegador.'],

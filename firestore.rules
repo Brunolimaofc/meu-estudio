@@ -2,7 +2,14 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Meu Estúdio — regras v180 (sync dona/Bruno 22/12/2026).
+    // Meu Estúdio — regras v196 (precos publicos do site 24/12/2026).
+    // v196: documento publico/precos com SOMENTE procedimentos
+    // (nome, preco, categoria, duracao) para o site do estudio ler
+    // sem login. Leitura publica so desse documento; escrita so
+    // dona/Bruno (isAdmin, mesmo criterio de servicos). Todo o
+    // resto continua travado como na v180. Publicar ESTE arquivo
+    // exato do repo, sem redigitar nem corrigir escapes.
+    // (v180: sync dona/Bruno 22/12/2026.)
     // v180 URGENTE: avaliacao endurecida sem ampliar acesso — dona/Bruno
     // reconhecidos pelo e-mail do token ANTES de donoUid/membros (campo
     // ausente/malformado nao erra a avaliacao), token sem claim email nao
@@ -448,6 +455,23 @@ service cloud.firestore {
       allow get, list: if isMember();
       allow create: if isMember() && logValido(doc);
       allow update, delete: if false;
+    }
+
+    // ---------- precos publicos do site (v196) ----------
+    // Espelho publico da aba de procedimentos: o app da dona/Bruno
+    // grava a lista completa (novo aparece, removido some, preco/
+    // nome/categoria/duracao atualizam) e o site le sem login.
+    // So nome/preco/categoria/duracao — nada de cliente, agenda,
+    // financeiro, Pix ou membros. Escrita: so dona/Bruno.
+    match /publico/precos {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if isAdmin()
+        && soChaves(request.resource.data, ['procedimentos', 'atualizadoEm'])
+        && request.resource.data.procedimentos is list
+        && request.resource.data.procedimentos.size() <= 200
+        && carimbo(request.resource.data);
+      allow delete: if isAdmin();
     }
 
     // Qualquer outra coleção/documento: negado (sem match = sem acesso).

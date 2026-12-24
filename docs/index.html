@@ -1088,7 +1088,7 @@ html[data-anonovo="1"] #app .fab{color:#334155}
 </style></head><body><div id="app"><div aria-hidden="true" style="position:fixed;inset:0;background:var(--bg)"></div></div><noscript><div style="position:fixed;inset:0;background:var(--bg);color:var(--tx);display:grid;place-items:center;padding:24px;text-align:center;font:15px/1.5 system-ui,sans-serif"><p>O Meu Estúdio precisa do JavaScript ligado para abrir.<br>Ligue o JavaScript neste navegador e recarregue a página.</p></div></noscript><div id="m" role="dialog" aria-modal="true" onclick="if(event.target==this)updOut()"></div><div id="t" role="status" aria-live="polite"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=198;
+const APP_V=199;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const IMG_OK=v=>typeof v=='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(v)&&v.length<=900000;
@@ -2918,6 +2918,7 @@ function lookInit(){let v=null;try{v=JSON.parse(localStorage.getItem(LOOK_KEY)||
   else lookSave(); /* migração v66→v67: o visual atual deste aparelho vira o local dele */}
 /* Novidades por versão (aviso de atualização, 1 vez por versão, por aparelho) */
 const NOVIDADES={
+ 199:['Link de agendamento no botão + 🔗🌸: pressione e segure o botão + da Agenda e toque em Link de agendamento para compartilhar o site do estúdio com as clientes — procedimentos, valores e WhatsApp, sem precisar ir nas Configurações.'],
  198:['Categoria do procedimento corrigida 🌸: ao adicionar ou editar um procedimento, a categoria agora é um seletor de verdade — toque e escolha Aplicação, Manutenção, Extras ou outra, inclusive criar uma nova. Antes o campo não abria as opções no celular.'],
  197:['Link de agendamento nas Configurações 🔗🌸: em Configurações › Estúdio › Link de agendamento fica o link do site do estúdio escrito para copiar, com botões para copiar, compartilhar e abrir o site — é esse link que você divulga para as clientes verem procedimentos e valores e chamarem no WhatsApp.'],
  196:['Preços do site sincronizados 🌸: tudo que for adicionado, removido ou alterado na aba de procedimentos agora atualiza automaticamente no site do estúdio — procedimento novo aparece, removido some e preço novo vale na hora.'],
@@ -4979,12 +4980,13 @@ let FABT=0,FABL=0,FABM=0;
 function fabDown(e){FABL=0;if(FABM)return;clearTimeout(FABT);FABT=setTimeout(fabLong,500)} /* v77: toque novo limpa a supressão do segurar anterior */
 function fabUp(){clearTimeout(FABT);if(FABL&&!FABM)FABL=0}
 function fabLong(){FABL=1;try{if(navigator.vibrate)navigator.vibrate(10)}catch(e){}fabShow()}
-function fabShow(){const a=document.getElementById('app'),f=document.querySelector('.fab');if(!a||!f)return;fabHide();const r=f.getBoundingClientRect(),ar=a.getBoundingClientRect(),d=document.createElement('div');d.id='fabm';d.innerHTML='<div class="fm-h">Opções</div><div class="fm-i" onclick="napWl()"><span class="fm-ic">\u{1F4CB}</span><div style="flex:1;min-width:0"><b>Lista de espera</b><small>Aguardando confirmação</small></div></div><div class="fm-d"></div><div class="fm-i" onclick="blkNew()"><span class="fm-ic am">\u{1F512}</span><div style="flex:1;min-width:0"><b>Bloqueio</b><small>Novo compromisso · fecha o horário</small></div></div>';d.style.right=Math.max(12,Math.round(ar.right-r.right))+'px';d.style.bottom=Math.max(12,Math.round(ar.bottom-r.top+8))+'px';a.appendChild(d);FABM=1;document.addEventListener('pointerdown',fabDoc,true)}
+function fabShow(){const a=document.getElementById('app'),f=document.querySelector('.fab');if(!a||!f)return;fabHide();const r=f.getBoundingClientRect(),ar=a.getBoundingClientRect(),d=document.createElement('div');d.id='fabm';d.innerHTML='<div class="fm-h">Opções</div><div class="fm-i" onclick="napWl()"><span class="fm-ic">\u{1F4CB}</span><div style="flex:1;min-width:0"><b>Lista de espera</b><small>Aguardando confirmação</small></div></div><div class="fm-d"></div><div class="fm-i" onclick="blkNew()"><span class="fm-ic am">\u{1F512}</span><div style="flex:1;min-width:0"><b>Bloqueio</b><small>Novo compromisso · fecha o horário</small></div></div><div class="fm-d"></div><div class="fm-i" onclick="fabLink()"><span class="fm-ic">\u{1F517}</span><div style="flex:1;min-width:0"><b>Link de agendamento</b><small>Compartilhar o site com as clientes</small></div></div>';d.style.right=Math.max(12,Math.round(ar.right-r.right))+'px';d.style.bottom=Math.max(12,Math.round(ar.bottom-r.top+8))+'px';a.appendChild(d);FABM=1;document.addEventListener('pointerdown',fabDoc,true)}
 function fabDoc(e){const b=document.getElementById('fabm');if(!b){FABM=0;document.removeEventListener('pointerdown',fabDoc,true);return}if(b.contains(e.target))return;const f=document.querySelector('.fab');if(f&&f.contains(e.target))return;fabHide()}
 function fabHide(){const b=document.getElementById('fabm');if(b)b.remove();FABM=0;document.removeEventListener('pointerdown',fabDoc,true)}
 function fabTap(){if(FABL){FABL=0;return}if(FABM){fabHide();return}nap()}
 function napWl(){fabHide();nap(0,'',1)}
 function blkNew(){fabHide();blkShow()}
+function fabLink(){fabHide();siteCompartilhar()} /* v199: link do site direto no menu do + */
 function nap(c,t,wl){if(!Object.keys(SV).length)return toast('Cadastre um serviço em Gestão › Serviços');if(!S.cl.length)return toast('Cadastre um cliente primeiro');if(c){const _cl=S.cl.find(x=>x.id==c);if(_cl&&_cl.off)return toast('Cliente inativa — ative a cliente antes de agendar')} /* v168 (M9) */NA={c:c||'',d:(!wl&&(t||S.tab=='ag'))?S.day:(S.day<ds(new Date())?ds(new Date()):S.day), /* v139: na Agenda (ou tocando numa faixa Livre) o formulário abre no dia escolhido, mesmo passado; lista de espera e outras telas continuam abrindo hoje */t:t||'',pr:(()=>{const at=(S.eq||[]).filter(e=>!e.off);return at.length==1?at[0].id:''})(),ct:0,it:[{n:'',p:'',m:''}],pd:[],wl:wl?1:0,rep:0,repW:2,repN:4,m:'',mm:0};if(c)csv();napR()}
 /* bloqueios: intervalo, folga e férias */
 function bi(d){return (S.bl||[]).filter(b=>b&&b.d&&b.d<=d&&d<=(b.d2||b.d)&&(b.all||(b.t1&&b.t2))).map(b=>b.all?[0,1440]:[tm(b.t1),tm(b.t2)])}

@@ -1,4 +1,5 @@
 /* Meu Estúdio — service worker.
+   v194: abertura/atualizacao mais leves (apresentacao fora do precache, baixa sob demanda e fica em cache); cache v194.
    v190: relatorio exportado roxo/lilas com logo real; cache v190.
    v189: correcoes verificacao 24/12, APP_V alinhado; cache v189.
    v188: abertura branca, flor roxa destacada; cache v188.
@@ -42,10 +43,10 @@
    segurança/estoque; navegação network-first com timeout e fallback
    offline (v69), checagem de versão ?check= a cada 45 s visível,
    skipWaiting + claim. */
-const APP_V=193;
+const APP_V=194;
 const CACHE = 'meu-estudio-v' + APP_V;
 const FONT_CACHE = 'meu-estudio-fontes-v2'; /* sobrevive às trocas de versão */
-const CORE = ['./index.html', /* v177 (B6): sem './' — o shell fica guardado 1x (index.html); navegar para '/' offline cai no mesmo shell */ './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './icon-maskable-512.png', './apresentacao.html']; /* v168: maskable e apresentacao tambem no precache (offline sem depender de visita anterior) */
+const CORE = ['./index.html', /* v177 (B6): sem './' — o shell fica guardado 1x (index.html); navegar para '/' offline cai no mesmo shell */ './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './icon-maskable-512.png']; /* v194: apresentacao fora do precache (66 KB a menos por atualizacao); ao abrir online ela entra no cache em tempo de execucao e continua offline depois */
 
 const CORE_PATHS = CORE.map(u => new URL(u, self.location.href).pathname);
 // v168: teto do cache em tempo de execucao — guarda os mais recentes e apaga

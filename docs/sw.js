@@ -1,4 +1,5 @@
 /* Meu Estúdio — service worker.
+   v204: aviso de atualizacao uma vez so (navegacao no-store, sem shell velho do cache HTTP); cache v204.
    v202: ajustes verificacao 26/12 (retry precos teto/backoff, campanha no site, menu + teclado, switch maior); cache v202.
    v201: flores roxas quase invisiveis no topo/hero; cache v201.
    v195: sem opcao Pular apresentacao no onboarding; cache v195.
@@ -46,7 +47,7 @@
    segurança/estoque; navegação network-first com timeout e fallback
    offline (v69), checagem de versão ?check= a cada 45 s visível,
    skipWaiting + claim. */
-const APP_V=203;
+const APP_V=204;
 const CACHE = 'meu-estudio-v' + APP_V;
 const FONT_CACHE = 'meu-estudio-fontes-v2'; /* sobrevive às trocas de versão */
 const CORE = ['./index.html', /* v177 (B6): sem './' — o shell fica guardado 1x (index.html); navegar para '/' offline cai no mesmo shell */ './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './icon-maskable-512.png']; /* v194: apresentacao fora do precache (66 KB a menos por atualizacao); ao abrir online ela entra no cache em tempo de execucao e continua offline depois */
@@ -108,7 +109,10 @@ async function matchOldCaches(reqOrUrl) {
 function fetchT(req, ms) {
   const c = new AbortController();
   const tm = setTimeout(() => c.abort(), ms);
-  return fetch(req, { signal: c.signal }).finally(() => clearTimeout(tm));
+  /* v204: navegacao sem cache HTTP — o Pages guarda o index por 10 min e o
+     atalho reabria o shell velho, fazendo o aviso de atualizacao repetir
+     mesmo ja atualizado. Online busca fresco; offline cai no cache do SW. */
+  return fetch(req, { signal: c.signal, cache: 'no-store' }).finally(() => clearTimeout(tm));
 }
 
 self.addEventListener('install', e => {

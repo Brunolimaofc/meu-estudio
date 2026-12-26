@@ -254,12 +254,13 @@ main h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(-
 .occmd{text-align:center;padding:8px 2px 2px}.occmd .ocic{width:76px;height:76px;margin:6px auto 16px;border-radius:50%;background:color-mix(in srgb,var(--pr) 16%,var(--cd));color:var(--prt);display:grid;place-items:center;border:2px solid color-mix(in srgb,var(--pr) 50%,transparent)}.occmd h3{font-size:25px;margin:0 0 10px;letter-spacing:-.02em}.occmd p{font-size:16.5px;line-height:1.5;margin:0 0 6px}.occmd .btn{margin-top:18px;padding:17px;font-size:16.5px}
 .nap-wa{display:flex;align-items:center;gap:12px;padding:14px}
 .nap-waic{width:38px;height:38px;border-radius:12px;background:var(--so);color:var(--prt);display:grid;place-items:center;flex:none}
-.nsw{position:relative;width:48px;height:28px;flex:none;cursor:pointer}
+.nsw{position:relative;width:56px;height:36px;flex:none;cursor:pointer} /* v202: alvo maior */
 .nsw input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.nsw i{position:absolute;inset:0;border-radius:99px;background:var(--bd);transition:background .2s}
+.nsw i{position:absolute;left:0;right:0;top:4px;height:28px;border-radius:99px;background:var(--bd);transition:background .2s}
 .nsw i::after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;top:3px;left:3px;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .nsw input:checked+i{background:var(--pr)}
-.nsw input:checked+i::after{transform:translateX(20px)}
+.nsw input:checked+i::after{transform:translateX(28px)}
+.nsw input:focus-visible+i{outline:2px solid var(--pr);outline-offset:2px} /* v202: foco de teclado visivel */
 .nbar{position:sticky;bottom:0;margin:18px -18px 0;padding:14px 18px calc(14px + env(safe-area-inset-bottom,0px));background:var(--cd);border-top:1px solid var(--bd);display:flex;align-items:center;gap:12px;z-index:2}
 .nbar .nt{flex:1;min-width:0}
 .nbar .nt small{display:block;font-size:11px;color:var(--mu)}
@@ -1096,7 +1097,7 @@ html[data-anonovo="1"] #app .fab{color:#334155}
 </style></head><body><div id="app"><div aria-hidden="true" style="position:fixed;inset:0;background:var(--bg)"></div></div><noscript><div style="position:fixed;inset:0;background:var(--bg);color:var(--tx);display:grid;place-items:center;padding:24px;text-align:center;font:15px/1.5 system-ui,sans-serif"><p>O Meu Estúdio precisa do JavaScript ligado para abrir.<br>Ligue o JavaScript neste navegador e recarregue a página.</p></div></noscript><div id="m" role="dialog" aria-modal="true" onclick="if(event.target==this)updOut()"></div><div id="t" role="status" aria-live="polite"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=201;
+const APP_V=202;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const IMG_OK=v=>typeof v=='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(v)&&v.length<=900000;
@@ -2054,22 +2055,26 @@ async function syncPushRun(){
    preco/nome/categoria/duracao atualizam. So campos publicos. Falha em
    silencio (ex.: regras ainda nao publicadas) e tenta de novo no proximo
    sync; hash local evita escrita repetida sem mudanca. */
-let PUBP_T=0,PUBP_RT=0;
-function pubRetry(ms){if(PUBP_RT)return;PUBP_RT=setTimeout(()=>{PUBP_RT=0;pubPrecos()},ms)} /* v200: retry automatico, preco nao fica velho no site */
+let PUBP_T=0,PUBP_RT=0,PUBP_F=0;
+function pubRetry(ms,force){if(PUBP_RT)return;if(!force&&PUBP_F>=8)return; /* v202: teto de tentativas — falha persistente nao tenta pra sempre nem gasta cota */PUBP_RT=setTimeout(()=>{PUBP_RT=0;pubPrecos()},ms)} /* v200: retry automatico, preco nao fica velho no site */
+function pubBackoff(){PUBP_F++;pubRetry(Math.min(300000,31000*Math.pow(2,Math.min(PUBP_F-1,4))))} /* v202: espera crescente 31s→62s→124s→248s→300s, teto 8 */
 async function pubPrecos(){
-  if(!fbOK()||!CLOUD.on||!PULL_OK||!isStudioAdmin())return;
-  const _el=Date.now()-PUBP_T;if(_el<30000){pubRetry(30500-_el);return} /* v200: nao descarta, agenda nova tentativa */
+  if(!isStudioAdmin())return; /* membro nao publica; sem loop de retry no aparelho dele */
+  if(!fbOK()||!CLOUD.on||!PULL_OK||navigator.onLine===false){pubBackoff();return} /* v202: desconectado/deslogado/sem pull reagenda em vez de descartar */
+  const _el=Date.now()-PUBP_T;if(_el<30000){pubRetry(30500-_el,1);return} /* v200: nao descarta, agenda nova tentativa */
+  const _hj=ds(new Date());
   const lista=(S.svc||[]).map(normSvc).filter(x=>x&&!x[1][4]).slice(0,200) /* v200: fora os marcados nao mostrar no site */
-    .map(x=>({nome:x[0].slice(0,120),preco:x[1][0],duracao:x[1][1],categoria:String(x[1][2]||'').slice(0,60)}));
+    .map(x=>{const o={nome:x[0].slice(0,120),preco:x[1][0],duracao:x[1][1],categoria:String(x[1][2]||'').slice(0,60)};const cp=(typeof promoFor=='function')?promoFor(x[0],_hj):null;if(cp&&isFinite(+cp.p)&&+cp.p>=0&&+cp.p!==x[1][0]){o.preco=Math.round(+cp.p*100)/100;o.precoNormal=x[1][0];if(/^\d{4}-\d{2}-\d{2}$/.test(cp.b||''))o.campanhaAte=cp.b}return o}); /* v202: campanha vigente vai ao site com preco normal p/ riscar */
   const j=JSON.stringify(lista);
   let antes='';try{antes=localStorage.getItem('zv3pubp')||''}catch(e){}
-  if(antes===j)return;
+  if(antes===j){PUBP_F=0;return}
   PUBP_T=Date.now();
   try{
     await raceTO(DB.collection('publico').doc('precos')
       .set({procedimentos:lista,atualizadoEm:Date.now()}),15000);
     try{localStorage.setItem('zv3pubp',j)}catch(e){}
-  }catch(e){pubRetry(31000) /* v200: falhou, tenta de novo sozinho */}
+    PUBP_F=0; /* v202: publicou, zera o contador de falhas */
+  }catch(e){pubBackoff() /* v202: falhou, tenta de novo com espera crescente e teto */}
 }
 async function syncPhotos(force){
   if(!fbOK()||!CLOUD.on||(!force&&!PULL_OK))return; /* v157: foto só sai depois do pull */
@@ -2928,6 +2933,7 @@ function lookInit(){let v=null;try{v=JSON.parse(localStorage.getItem(LOOK_KEY)||
   else lookSave(); /* migração v66→v67: o visual atual deste aparelho vira o local dele */}
 /* Novidades por versão (aviso de atualização, 1 vez por versão, por aparelho) */
 const NOVIDADES={
+ 202:['Ajustes finos 🔧: preço de campanha vigente agora aparece no site do estúdio (com o valor normal riscado), a publicação de preços tenta de novo com espera crescente e teto (sem gastar cota à toa) e reagenda se estiver sem internet, o menu do botão + pelo teclado não engole mais o Enter depois do Escape e o interruptor "Não mostrar no site" ficou maior e alterna tocando no texto.'],
  201:['Flores no topo 🌸: o topo do app ganhou um fundo de flores roxas bem delicado, quase invisível atrás do título — só uma textura suave, sem mudar cores nem atrapalhar a leitura.'],
  200:['Correções da verificação diária 🔧: preço editado no app agora sempre chega ao site (nova tentativa automática), texto do topo de Natal mais legível, opção "Não mostrar no site" em cada procedimento, categoria reaproveita a existente e relatório em PDF com lilás mais forte para imprimir.'],
  199:['Link de agendamento no botão + 🔗🌸: pressione e segure o botão + da Agenda e toque em Link de agendamento para compartilhar o site do estúdio com as clientes — procedimentos, valores e WhatsApp, sem precisar ir nas Configurações.'],
@@ -3647,7 +3653,7 @@ notify('ag',A.wl?'Lista de espera':'Novo agendamento',cn(a.c)+' · '+a.sv+' · '
 if(pulados.length){om(`<h3 style="margin-top:0">🔁 Série criada com pulos</h3><p>${criados.length} agendamento(s) criado(s) a cada ${passo/7} semana(s), sempre às ${A.t}.</p><p class="mu">Pulados por conflito ou dia fechado:<br>${pulados.map(x=>E(x)).join('<br>')}</p><p class="mu">Confira na Agenda e agende os pulados em outro horário, se quiser.</p><button class="btn" onclick="cm()">Entendi</button>`);return}
 toast(A.wl?'Adicionado à lista de espera':serie>1?'Série criada: '+criados.length+' agendamentos ✓':'Agendamento criado'+(_autoN?' · com '+_autoN:''));if(A.w&&!A.wl)setTimeout(()=>wam(a.id,1),350)}
 /* serviços com horas e minutos */
-function sve(i){const n=Object.keys(SV)[i],v=SV[n]||['',60];om(`<h3 style="margin-top:0">${n?'Editar':'Novo'} serviço</h3><label>Nome</label><input id="s1" value="${E(n||'')}"><label>Preço (R$)</label><input id="s2" type="number" step="0.01" value="${v[0]}"><label>Tempo de serviço</label><div class="row"><div style="flex:1"><label>Horas</label><input id="s3" type="number" min="0" value="${Math.floor(v[1]/60)}"></div><div style="flex:1"><label>Minutos</label><input id="s4" type="number" min="0" max="59" value="${v[1]%60}"></div></div><p class="mu" style="margin:4px 0 0">Somado automaticamente na duração total do agendamento.</p><label>Categoria</label>${(()=>{const cur=v[2]||catInf(n||'');const cats=[...new Set([...CATORD,...Object.keys(SV).map(x=>catSvc(x)),cur])];return `<select id="s5" onchange="const _n=document.getElementById('s5n');_n.style.display=this.value=='__nova__'?'':'none';if(this.value=='__nova__')_n.focus()">${cats.map(c=>`<option value="${E(c)}"${c==cur?' selected':''}>${E(c)}</option>`).join('')}<option value="__nova__">Nova categoria…</option></select><input id="s5n" maxlength="60" style="display:none;margin-top:8px" placeholder="Nome da nova categoria">`})()}<label>Retorno ideal (dias)</label><input id="s6" type="number" min="1" max="365" value="${v[3]||''}" placeholder="Padrão: ${prazoSvc(n||'')} dias"><p class="mu" style="margin:4px 0 0">Usado na fila "Na hora de retornar" da tela Atenção. Vazio usa o padrão do serviço.</p><div class="cd nap-wa" style="margin-top:12px"><span class="nap-waic">🌐</span><div style="flex:1;min-width:0"><b style="font-size:14px">Não mostrar no site</b><div class="mu">Para procedimento interno ou cortesia: continua no app, mas não aparece no site de agendamento.</div></div><label class="nsw"><input type="checkbox" id="s7" ${v[4]?'checked':''}><i></i></label></div><button class="btn" onclick="svo(${i})">Salvar</button>${n?`<button class="btn o" style="margin-top:8px;color:var(--rt)" onclick="svd(${i})">Excluir serviço</button>`:''}<button class="btn o" style="margin-top:8px" onclick="svs()">Voltar</button>`)}
+function sve(i){const n=Object.keys(SV)[i],v=SV[n]||['',60];om(`<h3 style="margin-top:0">${n?'Editar':'Novo'} serviço</h3><label>Nome</label><input id="s1" value="${E(n||'')}"><label>Preço (R$)</label><input id="s2" type="number" step="0.01" value="${v[0]}"><label>Tempo de serviço</label><div class="row"><div style="flex:1"><label>Horas</label><input id="s3" type="number" min="0" value="${Math.floor(v[1]/60)}"></div><div style="flex:1"><label>Minutos</label><input id="s4" type="number" min="0" max="59" value="${v[1]%60}"></div></div><p class="mu" style="margin:4px 0 0">Somado automaticamente na duração total do agendamento.</p><label>Categoria</label>${(()=>{const cur=v[2]||catInf(n||'');const cats=[...new Set([...CATORD,...Object.keys(SV).map(x=>catSvc(x)),cur])];return `<select id="s5" onchange="const _n=document.getElementById('s5n');_n.style.display=this.value=='__nova__'?'':'none';if(this.value=='__nova__')_n.focus()">${cats.map(c=>`<option value="${E(c)}"${c==cur?' selected':''}>${E(c)}</option>`).join('')}<option value="__nova__">Nova categoria…</option></select><input id="s5n" maxlength="60" style="display:none;margin-top:8px" placeholder="Nome da nova categoria">`})()}<label>Retorno ideal (dias)</label><input id="s6" type="number" min="1" max="365" value="${v[3]||''}" placeholder="Padrão: ${prazoSvc(n||'')} dias"><p class="mu" style="margin:4px 0 0">Usado na fila "Na hora de retornar" da tela Atenção. Vazio usa o padrão do serviço.</p><div class="cd nap-wa" style="margin-top:12px"><span class="nap-waic">🌐</span><label for="s7" style="flex:1;min-width:0;cursor:pointer;margin:0"><b style="font-size:14px">Não mostrar no site</b><div class="mu">Para procedimento interno ou cortesia: continua no app, mas não aparece no site de agendamento.</div></label><label class="nsw"><input type="checkbox" id="s7" ${v[4]?'checked':''}><i></i></label></div><button class="btn" onclick="svo(${i})">Salvar</button>${n?`<button class="btn o" style="margin-top:8px;color:var(--rt)" onclick="svd(${i})">Excluir serviço</button>`:''}<button class="btn o" style="margin-top:8px" onclick="svs()">Voltar</button>`)}
 function svo(i){const old=Object.keys(SV)[i],n=$('#s1').value.trim(),p=+$('#s2').value,m=(+$('#s3').value||0)*60+(+$('#s4').value||0);let cat=((($('#s5').value=='__nova__'?($('#s5n')||{}).value:$('#s5').value)||'').trim().slice(0,60)||'Geral');cat=[...CATORD,...Object.keys(SV).map(x=>catSvc(x))].find(c=>c.toLowerCase()===cat.toLowerCase())||cat; /* v200: reaproveita categoria existente ignorando caixa */if(!n||!(p>=0)||!(m>0))return toast('Informe nome, preço e tempo');if(!Number.isInteger(m)||m>720)return toast('O tempo do serviço deve ser em minutos inteiros, até 12 horas');if(n!=old&&SV[n])return toast('Já existe um serviço com esse nome');if(/[./#\[\]]/.test(n))return toast('O nome do serviço não pode conter . / # [ ]');const rz=Math.round(+($('#s6')||{}).value||0),oc=($('#s7')||{}).checked?1:0,e=Object.entries(SV).filter(x=>x[0]!=old),_v=[p,m,cat];if((rz>0&&rz<=365)||oc)_v.push(rz>0&&rz<=365?rz:0);if(oc)_v.push(1);e.splice(i>=0?i:e.length,0,[n,_v]);Object.keys(SV).forEach(x=>delete SV[x]);e.forEach(x=>SV[x[0]]=x[1]);if(old&&n!=old){allAp().forEach(a=>{if(a.sv==old)a.sv=n;(a.it||[]).forEach(x=>{if(x.n==old)x.n=n})});S.cl.forEach(c=>{if(c.sv==old)c.sv=n;if(c.svs)c.svs.forEach((s,i)=>{if(s==old)c.svs[i]=n})});(S.cp||[]).forEach(c=>{if(c.sv==old)c.sv=n});(S.eq||[]).forEach(e=>{if(e.sv)e.sv=e.sv.map(x=>x==old?n:x)})}S.svc=Object.entries(SV);cm();R();toast('Serviço salvo')}
 /* calendário: deslizar suave + segurar para período */
 function dsel(d){if(LPF){LPF=0;return}if(S.rg&&S.rg.o){const a=S.rg.a<=d?S.rg.a:d,b=S.rg.a<=d?d:S.rg.a;S.rg={a,b,o:0};S.day=a;S.cx=0}else{S.rg=null;S.day=d;S.cx=0}R()}
@@ -4992,9 +4998,9 @@ let FABT=0,FABL=0,FABM=0;
 function fabDown(e){FABL=0;if(FABM)return;clearTimeout(FABT);FABT=setTimeout(fabLong,500)} /* v77: toque novo limpa a supressão do segurar anterior */
 function fabUp(){clearTimeout(FABT);if(FABL&&!FABM)FABL=0}
 function fabLong(){FABL=1;try{if(navigator.vibrate)navigator.vibrate(10)}catch(e){}fabShow()}
-function fabKey(e){if(e.key=='Escape'&&FABM){e.preventDefault();fabHide();return}if((e.key=='ArrowDown'||e.key=='ArrowUp'||(e.altKey&&e.key=='Enter'))&&S.tab!='cl'){e.preventDefault();FABL=1;fabShow()}} /* v200: menu do + pelo teclado */
+function fabKey(e){if(e.key=='Escape'&&FABM){e.preventDefault();FABL=0;fabHide();return} /* v202: Escape limpa a supressao, Enter seguinte funciona */if((e.key=='ArrowDown'||e.key=='ArrowUp'||(e.altKey&&e.key=='Enter'))&&S.tab!='cl'){e.preventDefault();FABL=1;fabShow()}} /* v200: menu do + pelo teclado */
 function fabShow(){const a=document.getElementById('app'),f=document.querySelector('.fab');if(!a||!f)return;fabHide();const r=f.getBoundingClientRect(),ar=a.getBoundingClientRect(),d=document.createElement('div');d.id='fabm';d.setAttribute('role','menu');d.innerHTML='<div class="fm-h">Opções</div><div class="fm-i" onclick="napWl()"><span class="fm-ic">\u{1F4CB}</span><div style="flex:1;min-width:0"><b>Lista de espera</b><small>Aguardando confirmação</small></div></div><div class="fm-d"></div><div class="fm-i" onclick="blkNew()"><span class="fm-ic am">\u{1F512}</span><div style="flex:1;min-width:0"><b>Bloqueio</b><small>Novo compromisso · fecha o horário</small></div></div><div class="fm-d"></div><div class="fm-i" onclick="fabLink()"><span class="fm-ic">\u{1F517}</span><div style="flex:1;min-width:0"><b>Link de agendamento</b><small>Compartilhar o site com as clientes</small></div></div>';d.style.right=Math.max(12,Math.round(ar.right-r.right))+'px';d.style.bottom=Math.max(12,Math.round(ar.bottom-r.top+8))+'px';a.appendChild(d);FABM=1;document.addEventListener('pointerdown',fabDoc,true);document.addEventListener('keydown',fabEsc,true);const _fb=document.querySelector('.fab');if(_fb)_fb.setAttribute('aria-expanded','true')}
-function fabEsc(e){if(e.key=='Escape'&&FABM){e.preventDefault();fabHide()}} /* v200: Escape fecha o menu do + */
+function fabEsc(e){if(e.key=='Escape'&&FABM){e.preventDefault();FABL=0;fabHide();const _f=document.querySelector('.fab');if(_f)_f.focus()}} /* v202: Escape devolve o foco ao + e nao engole o Enter */ /* v200: Escape fecha o menu do + */
 function fabDoc(e){const b=document.getElementById('fabm');if(!b){FABM=0;document.removeEventListener('pointerdown',fabDoc,true);return}if(b.contains(e.target))return;const f=document.querySelector('.fab');if(f&&f.contains(e.target))return;fabHide()}
 function fabHide(){const b=document.getElementById('fabm');if(b)b.remove();FABM=0;document.removeEventListener('pointerdown',fabDoc,true);document.removeEventListener('keydown',fabEsc,true);const _fb=document.querySelector('.fab');if(_fb)_fb.setAttribute('aria-expanded','false')}
 function fabTap(){if(FABL){FABL=0;return}if(FABM){fabHide();return}nap()}

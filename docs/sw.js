@@ -1,4 +1,5 @@
 /* Meu Estúdio — service worker.
+   v202: ajustes verificacao 26/12 (retry precos teto/backoff, campanha no site, menu + teclado, switch maior); cache v202.
    v201: flores roxas quase invisiveis no topo/hero; cache v201.
    v195: sem opcao Pular apresentacao no onboarding; cache v195.
    v194: abertura/atualizacao mais leves (apresentacao fora do precache, baixa sob demanda e fica em cache); cache v194.
@@ -45,7 +46,7 @@
    segurança/estoque; navegação network-first com timeout e fallback
    offline (v69), checagem de versão ?check= a cada 45 s visível,
    skipWaiting + claim. */
-const APP_V=201;
+const APP_V=202;
 const CACHE = 'meu-estudio-v' + APP_V;
 const FONT_CACHE = 'meu-estudio-fontes-v2'; /* sobrevive às trocas de versão */
 const CORE = ['./index.html', /* v177 (B6): sem './' — o shell fica guardado 1x (index.html); navegar para '/' offline cai no mesmo shell */ './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './icon-maskable-512.png']; /* v194: apresentacao fora do precache (66 KB a menos por atualizacao); ao abrir online ela entra no cache em tempo de execucao e continua offline depois */

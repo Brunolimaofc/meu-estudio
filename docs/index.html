@@ -64,8 +64,8 @@ input,select{width:100%;padding:13px 14px;border-radius:14px;border:1px solid va
 .colhero{height:92px;border-radius:18px;margin-top:12px;display:flex;flex-direction:column;justify-content:center;padding:0 18px;color:#fff}
 .colhero b{font-size:19px;text-shadow:0 1px 4px rgba(0,0,0,.35)}
 .colhero span{font-size:13px;opacity:.95;text-shadow:0 1px 3px rgba(0,0,0,.3)}
-input.colrange{-webkit-appearance:none;appearance:none;width:100%;height:34px;border-radius:999px;margin:16px 0 0;padding:0;border:0;background:linear-gradient(90deg,#f43f5e,#f97316,#f5b301,#4cbb17,#0f7b6c,#3b82f6,#7c3aed,#ec5f9d);box-shadow:inset 0 2px 6px rgba(0,0,0,.35);cursor:pointer}
-input.colrange::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:44px;height:44px;border-radius:50%;background:var(--colthumb,#a78bfa);border:4px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:grab}
+input.colrange{-webkit-appearance:none;appearance:none;width:100%;height:34px;border-radius:999px;margin:16px 0 0;padding:0;border:0;background:linear-gradient(90deg,#f43f5e,#f97316,#f5b301,#4cbb17,#0f7b6c,#3b82f6,#7c3aed,#ec5f9d)!important;box-shadow:inset 0 2px 6px rgba(0,0,0,.35);cursor:pointer}input.colrange::-webkit-slider-runnable-track{height:34px;border-radius:999px;background:linear-gradient(90deg,#f43f5e,#f97316,#f5b301,#4cbb17,#0f7b6c,#3b82f6,#7c3aed,#ec5f9d)}input.colrange::-moz-range-track{height:34px;border-radius:999px;background:linear-gradient(90deg,#f43f5e,#f97316,#f5b301,#4cbb17,#0f7b6c,#3b82f6,#7c3aed,#ec5f9d)}
+input.colrange::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:44px;height:44px;margin-top:-5px;border-radius:50%;background:var(--colthumb,#a78bfa);border:4px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:grab}
 input.colrange::-moz-range-thumb{width:36px;height:36px;border-radius:50%;background:var(--colthumb,#a78bfa);border:4px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:grab}
 .colpills{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .colpills .pill{flex:1 1 21%;text-align:center}
@@ -76,7 +76,7 @@ input.colrange::-moz-range-thumb{width:36px;height:36px;border-radius:50%;backgr
 .ck{display:flex;gap:10px;align-items:center;margin:8px 0}.ck input{width:20px;margin:0;accent-color:var(--pr)}
 .sel{border:1px solid var(--pr)!important;background:var(--so)!important}
 .ru{width:44px;height:44px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--so);font-size:24px}
-input:not([type=checkbox]):not([type=radio]),select{color:var(--tx)!important;-webkit-text-fill-color:var(--tx);background-color:var(--cd)!important;caret-color:var(--pr);opacity:1}
+input:not([type=checkbox]):not([type=radio]):not([type=range]),select{color:var(--tx)!important;-webkit-text-fill-color:var(--tx);background-color:var(--cd)!important;caret-color:var(--pr);opacity:1}
 input::placeholder{color:var(--mu);-webkit-text-fill-color:var(--mu);opacity:1}
 input:-webkit-autofill{-webkit-text-fill-color:var(--tx);-webkit-box-shadow:0 0 0 40px var(--cd) inset}
 .bell{position:relative;width:40px;height:40px;border-radius:50%;border:1px solid var(--bd);display:grid;place-items:center;color:var(--tx);cursor:pointer;flex:none}.bell i{position:absolute;top:-3px;right:-3px;min-width:17px;height:17px;border-radius:9px;background:var(--pr);color:var(--on);font:600 10px/17px sans-serif;text-align:center;font-style:normal;padding:0 4px}.bell i:empty{display:none}
@@ -1007,7 +1007,7 @@ main{overflow-anchor:none}
 :root[data-theme="dark"] .cd,:root[data-theme="dark"] .ap,:root[data-theme="dark"] .hero,:root[data-theme="dark"] .ge-mcard,:root[data-theme="dark"] .ge-kpi,:root[data-theme="dark"] .ge-team,:root[data-theme="dark"] .clrow,:root[data-theme="dark"] .dstrip{box-shadow:0 12px 30px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12)}
 :root[data-theme="dark"] main h2,:root[data-theme="dark"] main h3,:root[data-theme="dark"] .sh h2,:root[data-theme="dark"] .nsec,:root[data-theme="dark"] .per,:root[data-theme="dark"] .ge-sec,:root[data-theme="dark"] .dttl{color:var(--tt)!important}
 :root[data-theme="dark"] .top h1,:root[data-theme="dark"] .top .pt{color:#fff!important}
-:root[data-theme="dark"] input:not([type=checkbox]):not([type=radio]):not([type=color]),:root[data-theme="dark"] select,:root[data-theme="dark"] textarea{background:var(--inp)!important;border-color:var(--inb)!important;color:#fff!important;-webkit-text-fill-color:#fff}
+:root[data-theme="dark"] input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),:root[data-theme="dark"] select,:root[data-theme="dark"] textarea{background:var(--inp)!important;border-color:var(--inb)!important;color:#fff!important;-webkit-text-fill-color:#fff}
 :root[data-theme="dark"] .sh{background:var(--shb)}
 :root[data-theme="dark"] .dinp{background:var(--dinp);border-color:var(--inb)}
 /* v149 — Agenda: a area de arrastar p/ trocar o dia ocupa todo o campo
@@ -1118,7 +1118,7 @@ html[data-anonovo="1"] #app .fab{color:#334155}
 </style></head><body><div id="app"><div aria-hidden="true" style="position:fixed;inset:0;background:var(--bg)"></div></div><noscript><div style="position:fixed;inset:0;background:var(--bg);color:var(--tx);display:grid;place-items:center;padding:24px;text-align:center;font:15px/1.5 system-ui,sans-serif"><p>O Meu Estúdio precisa do JavaScript ligado para abrir.<br>Ligue o JavaScript neste navegador e recarregue a página.</p></div></noscript><div id="m" role="dialog" aria-modal="true" onclick="if(event.target==this)updOut()"></div><div id="t" role="status" aria-live="polite"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=207;
+const APP_V=208;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const IMG_OK=v=>typeof v=='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(v)&&v.length<=900000;
@@ -2963,6 +2963,7 @@ function lookInit(){let v=null;try{v=JSON.parse(localStorage.getItem(LOOK_KEY)||
   else lookSave(); /* migração v66→v67: o visual atual deste aparelho vira o local dele */}
 /* Novidades por versão (aviso de atualização, 1 vez por versão, por aparelho) */
 const NOVIDADES={
+ 208:['Barra de cores corrigida 🎨: no tema escuro, a barra degradê da escolha de cor aparecia escura, sem as cores — agora o degradê aparece pra arrastar e escolher o tom.'],
  207:['Configurações mais seguras 🛡️: a opção "Zerar dados do app" foi removida das Configurações — sem risco de apagar clientes, agenda e financeiro por engano. Backup, restauração e todo o resto continuam iguais.','Escolha de cores nova 🎨: em Configurações › Estúdio, a cor do app agora tem prévia ao vivo do topo e uma barra degradê pra arrastar e escolher qualquer tom, com as 8 cores de sempre como atalhos e a cor exata no seletor. A cor continua salva só neste aparelho.','Fundo padrão de flores 🌸: todos os aparelhos agora nascem com o fundo de flores roxas bem opaco, igual ao do Bruno — véu forte sobre a foto, leitura perfeita. Quem já trocou o fundo mantém o seu, e a opção de trocar continua em Configurações › Estúdio; remover o fundo personalizado volta ao padrão de flores.'],
  206:['Configurações organizadas por aba 🌸: agora cada aba mostra só o que é dela — Estúdio com dados do estúdio, aparência, cor, fundo, notificações, segurança e acessos; Horários só com os horários de funcionamento e bloqueios; Backup só com o backup. Nada saiu do app, só ficou no lugar certo.'],
  205:['Ajustes da verificação 🔧: com o olhinho da Gestão ligado, o gráfico de faturamento dos últimos 6 meses também oculta os valores; a publicação de preços para o site só conta falha quando tenta de verdade; o menu do botão + pelo teclado ganhou foco e setas e não engole mais o Enter ao fechar clicando fora; campanha com preço maior que o normal não mostra mais valor riscado estranho no site; e a abertura do app ficou mais leve, sem baixar o app inteiro toda vez.'],

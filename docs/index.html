@@ -1118,7 +1118,7 @@ html[data-anonovo="1"] #app .fab{color:#334155}
 </style></head><body><div id="app"><div aria-hidden="true" style="position:fixed;inset:0;background:var(--bg)"></div></div><noscript><div style="position:fixed;inset:0;background:var(--bg);color:var(--tx);display:grid;place-items:center;padding:24px;text-align:center;font:15px/1.5 system-ui,sans-serif"><p>O Meu Estúdio precisa do JavaScript ligado para abrir.<br>Ligue o JavaScript neste navegador e recarregue a página.</p></div></noscript><div id="m" role="dialog" aria-modal="true" onclick="if(event.target==this)updOut()"></div><div id="t" role="status" aria-live="polite"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=208;
+const APP_V=209;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const IMG_OK=v=>typeof v=='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(v)&&v.length<=900000;
@@ -2963,6 +2963,7 @@ function lookInit(){let v=null;try{v=JSON.parse(localStorage.getItem(LOOK_KEY)||
   else lookSave(); /* migração v66→v67: o visual atual deste aparelho vira o local dele */}
 /* Novidades por versão (aviso de atualização, 1 vez por versão, por aparelho) */
 const NOVIDADES={
+ 209:['Horários livres por período 🕐: na Agenda, a faixa "Livre" agora é separada em Manhã, Tarde e Noite — um dia vazio não aparece mais inteiro sob o título Manhã; cada período mostra a sua faixa livre, cortada no limite do período (12h e 18h). Tocar na faixa continua agendando no início dela.'],
  208:['Barra de cores corrigida 🎨: no tema escuro, a barra degradê da escolha de cor aparecia escura, sem as cores — agora o degradê aparece pra arrastar e escolher o tom.'],
  207:['Configurações mais seguras 🛡️: a opção "Zerar dados do app" foi removida das Configurações — sem risco de apagar clientes, agenda e financeiro por engano. Backup, restauração e todo o resto continuam iguais.','Escolha de cores nova 🎨: em Configurações › Estúdio, a cor do app agora tem prévia ao vivo do topo e uma barra degradê pra arrastar e escolher qualquer tom, com as 8 cores de sempre como atalhos e a cor exata no seletor. A cor continua salva só neste aparelho.','Fundo padrão de flores 🌸: todos os aparelhos agora nascem com o fundo de flores roxas bem opaco, igual ao do Bruno — véu forte sobre a foto, leitura perfeita. Quem já trocou o fundo mantém o seu, e a opção de trocar continua em Configurações › Estúdio; remover o fundo personalizado volta ao padrão de flores.'],
  206:['Configurações organizadas por aba 🌸: agora cada aba mostra só o que é dela — Estúdio com dados do estúdio, aparência, cor, fundo, notificações, segurança e acessos; Horários só com os horários de funcionamento e bloqueios; Backup só com o backup. Nada saiu do app, só ficou no lugar certo.'],
@@ -5151,7 +5152,7 @@ for(let b=Math.floor(lo/30)*30;b<hi;b+=30){const ap=by[b]||[];
 if(ap.length){flush();items.push({b,ap})}
 else{const wi=W.findIndex(x=>b+30>x[0]&&b<x[1]),w=W[wi];let seg=null;
 if(w){const st=Math.max(b,w[0]),en=Math.min(b+30,w[1]);if(en-st>=15)seg=[st,en]}
-if(seg){if(fr&&fr.wi===wi&&seg[0]<=fr.en)fr.en=Math.max(fr.en,seg[1]);else{flush();fr={st:seg[0],en:seg[1],wi}}} /* v168 (M4): faixas de profissionais diferentes não viram uma faixa só */
+if(seg){const _per=m=>m<720?0:m<1080?1:2; /* v209: faixa Livre cortada no limite do periodo (12h/18h), igual aos agendamentos */if(fr&&fr.wi===wi&&seg[0]<=fr.en&&_per(seg[0])===_per(fr.st))fr.en=Math.max(fr.en,seg[1]);else{flush();fr={st:seg[0],en:seg[1],wi}}} /* v168 (M4): faixas de profissionais diferentes não viram uma faixa só */
 else flush()}}
 flush();
 if(nowM>=lo&&nowM<=hi)items.push({b:nowM,now:1});

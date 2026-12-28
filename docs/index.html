@@ -69,10 +69,24 @@ input.colrange::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;wid
 input.colrange::-moz-range-thumb{width:36px;height:36px;border-radius:50%;background:var(--colthumb,#a78bfa);border:4px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:grab}
 .colpills{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .colpills .pill{flex:1 1 21%;text-align:center}
-.colcustom{position:relative;display:flex;align-items:center;gap:12px;margin-top:14px;background:var(--so);border-radius:16px;padding:12px 14px;font-weight:700;cursor:pointer}
+.colcustom{position:relative;display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;background:var(--so);border:0;border-radius:16px;padding:12px 14px;font:inherit;font-weight:700;color:var(--tx);text-align:left;cursor:pointer}
 .colcustom i{width:38px;height:38px;flex:none;border-radius:12px;background:conic-gradient(#f43f5e,#f5b301,#4cbb17,#3b82f6,#7c3aed,#f43f5e)}
 .colcustom span{margin-left:auto;color:var(--prt);font-size:18px}
-.colcustom input{position:absolute;left:14px;top:50%;width:1px;height:1px;opacity:0;pointer-events:none;margin:0;padding:0;border:0}.ic{background:var(--cd);border:1px solid var(--bd)!important;font-size:20px;border-radius:12px!important}
+/* v210: seletor de cor proprio do app (sem o seletor nativo do Android) */
+.colx h3{margin:0}.colx .mu{margin:4px 0 14px}
+.colxprev{position:relative;overflow:hidden;height:86px;border-radius:18px;display:flex;flex-direction:column;justify-content:center;padding:0 18px;color:#fff;background:var(--colx,#a78bfa);box-shadow:inset 0 1px 0 #ffffff55,0 8px 22px #0003}
+.colxprev::before{content:"";position:absolute;inset:0;background-image:var(--flores);background-size:cover;background-position:center;opacity:.16}
+.colxprev b,.colxprev span{position:relative;text-shadow:0 1px 4px rgba(0,0,0,.4)}.colxprev b{font-size:19px}.colxprev span{font-size:13px;opacity:.96}
+.colxarea{position:relative;height:218px;margin-top:14px;border-radius:18px;cursor:crosshair;touch-action:none;box-shadow:inset 0 0 0 1px #0002,inset 0 2px 10px #0003;outline:none}
+.colxarea:focus-visible{box-shadow:0 0 0 4px color-mix(in srgb,var(--pr) 28%,transparent),inset 0 0 0 1px #0002}
+.colxthumb{position:absolute;width:30px;height:30px;border-radius:50%;border:4px solid #fff;background:var(--colx,#a78bfa);box-shadow:0 3px 12px #0007;transform:translate(-50%,-50%);pointer-events:none}
+.colx .colrange{margin-top:14px}
+.colxrow{display:flex;align-items:center;gap:10px;margin-top:14px}
+.colxsw{width:52px;height:52px;flex:none;border-radius:15px;background:var(--colx,#a78bfa);box-shadow:inset 0 0 0 1px #0002,0 5px 14px #0003}
+.colxhex{flex:1;min-width:0}.colxhex label{display:block;margin-bottom:3px}.colxhex input{margin:0;text-transform:uppercase;font-weight:700;letter-spacing:.04em}
+.colxname{font-size:13px;color:var(--mu);white-space:nowrap}
+.colxbtns{display:flex;gap:10px;margin-top:16px}.colxbtns .btn{flex:1;margin:0}
+@media(max-width:380px){.colxarea{height:190px}.colxname{display:none}}.ic{background:var(--cd);border:1px solid var(--bd)!important;font-size:20px;border-radius:12px!important}
 .ck{display:flex;gap:10px;align-items:center;margin:8px 0}.ck input{width:20px;margin:0;accent-color:var(--pr)}
 .sel{border:1px solid var(--pr)!important;background:var(--so)!important}
 .ru{width:44px;height:44px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--so);font-size:24px}
@@ -86,7 +100,7 @@ html.tr,html.tr *{transition:background-color .4s ease,color .4s ease,border-col
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}::view-transition-new(root){z-index:2}
 @media(prefers-reduced-motion:reduce){#nb,nav a,.g2 .cd,.btn,.ac{transition:none}}
 html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}main{-webkit-overflow-scrolling:touch}
-input,select{font-size:16px}input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-height:48px}input[type=color]{-webkit-appearance:none;appearance:none}
+input,select{font-size:16px}input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-height:48px}
 .ap{border-left:4px solid var(--sc);background:var(--cd);background:color-mix(in srgb,var(--sc) 7%,var(--cd))}.tag.tg{background:var(--so);background:color-mix(in srgb,var(--sc) 10%,transparent);color:var(--sc)}
 :root{--c-ag:#1e40af;--c-co:#166534;--c-pe:#78350f;--c-an:#5b21b6;--c-cc:#475569;--c-ca:#7f1d1d;--c-fa:#9f1239}
 :root[data-theme="dark"]{--c-ag:#93c5fd;--c-co:#86efac;--c-pe:#fcd34d;--c-an:#c4b5fd;--c-cc:#cbd5e1;--c-ca:#fca5a5;--c-fa:#fda4af}
@@ -1007,7 +1021,7 @@ main{overflow-anchor:none}
 :root[data-theme="dark"] .cd,:root[data-theme="dark"] .ap,:root[data-theme="dark"] .hero,:root[data-theme="dark"] .ge-mcard,:root[data-theme="dark"] .ge-kpi,:root[data-theme="dark"] .ge-team,:root[data-theme="dark"] .clrow,:root[data-theme="dark"] .dstrip{box-shadow:0 12px 30px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12)}
 :root[data-theme="dark"] main h2,:root[data-theme="dark"] main h3,:root[data-theme="dark"] .sh h2,:root[data-theme="dark"] .nsec,:root[data-theme="dark"] .per,:root[data-theme="dark"] .ge-sec,:root[data-theme="dark"] .dttl{color:var(--tt)!important}
 :root[data-theme="dark"] .top h1,:root[data-theme="dark"] .top .pt{color:#fff!important}
-:root[data-theme="dark"] input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),:root[data-theme="dark"] select,:root[data-theme="dark"] textarea{background:var(--inp)!important;border-color:var(--inb)!important;color:#fff!important;-webkit-text-fill-color:#fff}
+:root[data-theme="dark"] input:not([type=checkbox]):not([type=radio]):not([type=range]),:root[data-theme="dark"] select,:root[data-theme="dark"] textarea{background:var(--inp)!important;border-color:var(--inb)!important;color:#fff!important;-webkit-text-fill-color:#fff}
 :root[data-theme="dark"] .sh{background:var(--shb)}
 :root[data-theme="dark"] .dinp{background:var(--dinp);border-color:var(--inb)}
 /* v149 — Agenda: a area de arrastar p/ trocar o dia ocupa todo o campo
@@ -1118,7 +1132,7 @@ html[data-anonovo="1"] #app .fab{color:#334155}
 </style></head><body><div id="app"><div aria-hidden="true" style="position:fixed;inset:0;background:var(--bg)"></div></div><noscript><div style="position:fixed;inset:0;background:var(--bg);color:var(--tx);display:grid;place-items:center;padding:24px;text-align:center;font:15px/1.5 system-ui,sans-serif"><p>O Meu Estúdio precisa do JavaScript ligado para abrir.<br>Ligue o JavaScript neste navegador e recarregue a página.</p></div></noscript><div id="m" role="dialog" aria-modal="true" onclick="if(event.target==this)updOut()"></div><div id="t" role="status" aria-live="polite"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=209;
+const APP_V=210;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const IMG_OK=v=>typeof v=='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(v)&&v.length<=900000;
@@ -2885,9 +2899,23 @@ function colNome(c){return COLN[String(c).toLowerCase()]||'Cor personalizada'}
 function colHeroNome(c){return String(c).toLowerCase()=='#a78bfa'?'Lilás do estúdio':colNome(c)}
 function colHSL(c){const a=[1,3,5].map(i=>parseInt(String(c).slice(i,i+2),16)/255),mx=Math.max(...a),mn=Math.min(...a),d=mx-mn;let h=0;if(d){if(mx==a[0])h=((a[1]-a[2])/d)%6;else if(mx==a[1])h=(a[2]-a[0])/d+2;else h=(a[0]-a[1])/d+4;h*=60;if(h<0)h+=360}const l=(mx+mn)/2,s2=d?d/(1-Math.abs(2*l-1)):0;return[h,s2,l]}
 function hslHex(h,s2,l){const f=n=>{const k=(n+h/30)%12,a=s2*Math.min(l,1-l);return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};return'#'+f(0)+f(8)+f(4)}
-function colDrag(el){const cur=colHSL(S.color),s2=Math.max(.45,Math.min(.85,cur[1]||.72)),l=Math.max(.45,Math.min(.68,cur[2]));S.color=hslHex(+el.value,s2,l);lookSave();CL();el.style.setProperty('--colthumb',S.color);const hero=document.getElementById('colhero');if(hero){hero.style.background=colHeroBg(S.color);hero.querySelector('b').textContent=colHeroNome(S.color)}document.querySelectorAll('.colpills .pill').forEach(x=>{const on=x.dataset.c==S.color;x.classList.toggle('on',on);x.style.background=on?x.dataset.c:'';x.style.color=on?onCol(x.dataset.c):'';x.style.borderColor=on?x.dataset.c:''});const ci=document.getElementById('colcustomin');if(ci)ci.value=S.color}
+function colDrag(el){const cur=colHSL(S.color),s2=Math.max(.45,Math.min(.85,cur[1]||.72)),l=Math.max(.45,Math.min(.68,cur[2]));S.color=hslHex(+el.value,s2,l);lookSave();CL();el.style.setProperty('--colthumb',S.color);const hero=document.getElementById('colhero');if(hero){hero.style.background=colHeroBg(S.color);hero.querySelector('b').textContent=colHeroNome(S.color)}document.querySelectorAll('.colpills .pill').forEach(x=>{const on=x.dataset.c==S.color;x.classList.toggle('on',on);x.style.background=on?x.dataset.c:'';x.style.color=on?onCol(x.dataset.c):'';x.style.borderColor=on?x.dataset.c:''})}
 function colHeroBg(c){return 'linear-gradient(120deg,color-mix(in srgb,'+c+' 72%,#000),'+c+' 55%,color-mix(in srgb,'+c+' 55%,#fff))'}
-function colPick(){const c=S.color;return `<b>Cor do app</b><p class="mu" style="margin:4px 0 0">Arraste pra escolher qualquer tom</p><div class="colhero" id="colhero" style="background:${colHeroBg(c)}"><b>${colHeroNome(c)}</b><span>Prévia ao vivo do topo do app</span></div><input class="colrange" type="range" min="0" max="360" step="1" value="${Math.round(colHSL(c)[0])}" style="--colthumb:${c}" aria-label="Arraste pra escolher a cor do app" oninput="colDrag(this)"><div class="colpills">${COL.map(k=>`<span class="pill ${c==k?'on':''}" data-c="${k}" ${c==k?`style="background:${k};color:${onCol(k)};border-color:${k}"`:''} onclick="setCol('${k}')">${COLN[k]}</span>`).join('')}</div><label class="colcustom"><i></i>Cor exata (seletor)<span>›</span><input id="colcustomin" type="color" value="${c}" aria-label="Cor exata (seletor)" onchange="setCol(this.value)"></label><div style="height:14px"></div>`}
+function colPick(){const c=S.color;return `<b>Cor do app</b><p class="mu" style="margin:4px 0 0">Arraste pra escolher qualquer tom</p><div class="colhero" id="colhero" style="background:${colHeroBg(c)}"><b>${colHeroNome(c)}</b><span>Prévia ao vivo do topo do app</span></div><input class="colrange" type="range" min="0" max="360" step="1" value="${Math.round(colHSL(c)[0])}" style="--colthumb:${c}" aria-label="Arraste pra escolher a cor do app" oninput="colDrag(this)"><div class="colpills">${COL.map(k=>`<span class="pill ${c==k?'on':''}" data-c="${k}" ${c==k?`style="background:${k};color:${onCol(k)};border-color:${k}"`:''} onclick="setCol('${k}')">${COLN[k]}</span>`).join('')}</div><button type="button" class="colcustom" onclick="colExactOpen()" aria-haspopup="dialog"><i></i>Cor exata (seletor)<span>›</span></button><div style="height:14px"></div>`}
+/* v210: seletor de cor exata proprio, no padrao visual do app.
+   Area = saturacao (→) x brilho (↑), barra = tom. So aplica ao confirmar;
+   cancelar nao muda a cor atual. Nenhum input color nativo. */
+let COLX={h:258,s:.36,v:.98,hex:'#a78bfa'};
+function colHSV(c){const a=[1,3,5].map(i=>parseInt(String(c).slice(i,i+2),16)/255),mx=Math.max(...a),mn=Math.min(...a),d=mx-mn;let h=0;if(d){if(mx==a[0])h=((a[1]-a[2])/d)%6;else if(mx==a[1])h=(a[2]-a[0])/d+2;else h=(a[0]-a[1])/d+4;h*=60;if(h<0)h+=360}return[h,mx?d/mx:0,mx]}
+function hsvHex(h,s,v){const f=n=>{const k=(n+h/60)%6;return Math.round(255*v*(1-s*Math.max(0,Math.min(k,4-k,1)))).toString(16).padStart(2,'0')};return'#'+f(5)+f(3)+f(1)}
+function colxPaint(keepHex){const c=COLX.hex,area=$('#colxarea');if(!area)return;const root=area.closest('.colx');if(root)root.style.setProperty('--colx',c);area.style.background='linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl('+Math.round(COLX.h)+',100%,50%))';const th=$('#colxthumb');th.style.left=(COLX.s*100)+'%';th.style.top=((1-COLX.v)*100)+'%';area.setAttribute('aria-valuetext',c.toUpperCase());const hue=$('#colxhue');hue.value=Math.round(COLX.h);hue.style.setProperty('--colthumb',hsvHex(COLX.h,Math.max(.55,COLX.s),Math.max(.65,COLX.v)));const prev=$('#colxprev');prev.querySelector('b').textContent=colHeroNome(c);prev.querySelector('span').textContent='Prévia do topo do app · '+c.toUpperCase();const nm=$('#colxname');if(nm)nm.textContent=colNome(c);if(!keepHex)$('#colxhex').value=c.toUpperCase();const ok=$('#colxok');ok.style.background=c;ok.style.color=onCol(c)}
+function colxSet(h,s,v,keepHex){COLX.h=((h%360)+360)%360;COLX.s=Math.max(0,Math.min(1,s));COLX.v=Math.max(0,Math.min(1,v));COLX.hex=hsvHex(COLX.h,COLX.s,COLX.v);colxPaint(keepHex)}
+function colxAreaEv(e){const r=e.currentTarget.getBoundingClientRect();colxSet(COLX.h,(e.clientX-r.left)/r.width,1-(e.clientY-r.top)/r.height)}
+function colxHue(el){colxSet(+el.value,COLX.s,COLX.v)}
+function colxHex(el){let v=el.value.trim();if(v&&v[0]!='#')v='#'+v;if(/^#[0-9a-fA-F]{6}$/.test(v)){const a=colHSV(v);colxSet(a[0],a[1],a[2],1)}}
+function colxHexBlur(el){el.value=COLX.hex.toUpperCase()}
+function colxOk(){const c=COLX.hex;cm();setCol(c)}
+function colExactOpen(){const a=colHSV(S.color);COLX={h:a[0],s:a[1],v:a[2],hex:String(S.color).toLowerCase()};om(`<div class="colx" role="dialog" aria-label="Selecionar cor exata"><h3>Cor exata</h3><p class="mu">Arraste na área pra ajustar a intensidade e o brilho, e na barra pra trocar o tom.</p><div class="colxprev" id="colxprev"><b></b><span></span></div><div class="colxarea" id="colxarea" tabindex="0" role="slider" aria-label="Saturação e brilho da cor"><i class="colxthumb" id="colxthumb"></i></div><input class="colrange" id="colxhue" type="range" min="0" max="360" step="1" aria-label="Tom da cor" oninput="colxHue(this)"><div class="colxrow"><span class="colxsw" aria-hidden="true"></span><div class="colxhex"><label for="colxhex">Código da cor</label><input id="colxhex" maxlength="7" autocomplete="off" spellcheck="false" oninput="colxHex(this)" onblur="colxHexBlur(this)"></div><span class="colxname" id="colxname"></span></div><div class="colxbtns"><button type="button" class="btn o" onclick="cm()">Cancelar</button><button type="button" class="btn" id="colxok" onclick="colxOk()">Usar esta cor</button></div></div>`);colxPaint();const area=$('#colxarea');let drag=false;area.addEventListener('pointerdown',e=>{drag=true;try{area.setPointerCapture(e.pointerId)}catch(_){}colxAreaEv(e)});area.addEventListener('pointermove',e=>{if(drag)colxAreaEv(e)});['pointerup','pointercancel'].forEach(ev=>area.addEventListener(ev,()=>drag=false));area.addEventListener('keydown',e=>{const st=e.shiftKey?.1:.03;if(e.key=='ArrowRight')colxSet(COLX.h,COLX.s+st,COLX.v);else if(e.key=='ArrowLeft')colxSet(COLX.h,COLX.s-st,COLX.v);else if(e.key=='ArrowUp')colxSet(COLX.h,COLX.s,COLX.v+st);else if(e.key=='ArrowDown')colxSet(COLX.h,COLX.s,COLX.v-st);else return;e.preventDefault()})}
 function setGlass(on){S.glass=on?1:0;lookSave();R();toast(on?'Menu em vidro ativado':'Menu em vidro desativado')}
 /* Papel de parede (por aparelho, localStorage, não sincroniza) */
 const WP_KEY='zv3bg.v1';
@@ -2963,6 +2991,7 @@ function lookInit(){let v=null;try{v=JSON.parse(localStorage.getItem(LOOK_KEY)||
   else lookSave(); /* migração v66→v67: o visual atual deste aparelho vira o local dele */}
 /* Novidades por versão (aviso de atualização, 1 vez por versão, por aparelho) */
 const NOVIDADES={
+ 210:['Seletor de cor do app 🎨: a "Cor exata" agora abre um seletor próprio do Meu Estúdio, bonito e no padrão do app — área pra arrastar a intensidade e o brilho, barra de tom, prévia ao vivo e código da cor. Nada daquele seletor feio do Android. A barra degradê e os atalhos de cor continuam iguais.'],
  209:['Horários livres por período 🕐: na Agenda, a faixa "Livre" agora é separada em Manhã, Tarde e Noite — um dia vazio não aparece mais inteiro sob o título Manhã; cada período mostra a sua faixa livre, cortada no limite do período (12h e 18h). Tocar na faixa continua agendando no início dela.'],
  208:['Barra de cores corrigida 🎨: no tema escuro, a barra degradê da escolha de cor aparecia escura, sem as cores — agora o degradê aparece pra arrastar e escolher o tom.'],
  207:['Configurações mais seguras 🛡️: a opção "Zerar dados do app" foi removida das Configurações — sem risco de apagar clientes, agenda e financeiro por engano. Backup, restauração e todo o resto continuam iguais.','Escolha de cores nova 🎨: em Configurações › Estúdio, a cor do app agora tem prévia ao vivo do topo e uma barra degradê pra arrastar e escolher qualquer tom, com as 8 cores de sempre como atalhos e a cor exata no seletor. A cor continua salva só neste aparelho.','Fundo padrão de flores 🌸: todos os aparelhos agora nascem com o fundo de flores roxas bem opaco, igual ao do Bruno — véu forte sobre a foto, leitura perfeita. Quem já trocou o fundo mantém o seu, e a opção de trocar continua em Configurações › Estúdio; remover o fundo personalizado volta ao padrão de flores.'],

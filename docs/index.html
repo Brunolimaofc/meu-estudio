@@ -1159,7 +1159,7 @@ nav a{font-size:11.5px;padding:10px 4px}
 </style></head><body><div id="app"><div aria-hidden="true" style="position:fixed;inset:0;background:var(--bg)"></div></div><noscript><div style="position:fixed;inset:0;background:var(--bg);color:var(--tx);display:grid;place-items:center;padding:24px;text-align:center;font:15px/1.5 system-ui,sans-serif"><p>O Meu Estúdio precisa do JavaScript ligado para abrir.<br>Ligue o JavaScript neste navegador e recarregue a página.</p></div></noscript><div id="m" role="dialog" aria-modal="true" onclick="if(event.target==this)updOut()"></div><div id="t" role="status" aria-live="polite"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=219;
+const APP_V=220;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const IMG_OK=v=>typeof v=='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(v)&&v.length<=900000;
@@ -3025,6 +3025,7 @@ function lookInit(){let v=null;try{v=JSON.parse(localStorage.getItem(LOOK_KEY)||
   else lookSave(); /* migração v66→v67: o visual atual deste aparelho vira o local dele */}
 /* Novidades por versão (aviso de atualização, 1 vez por versão, por aparelho) */
 const NOVIDADES={
+ 220:['Foto de fundo branco 📅: a foto de Dias disponíveis agora é de fundo branco/creme com as flores bem apagadinhas, título roxo e pílulas claras — e o selo com a foto, o nome e o @poliannenails no topo ficou menor e mais discreto.'],
  219:['Selo no topo da foto 📅: na foto de Dias disponíveis, agora entra no lugar da logo o selo com a foto da Poliane, o nome e o @poliannenails — sem fundo quadrado e sem repetir o nome embaixo.'],
  218:['Logo sem quadrado na foto 📅: na foto de Dias disponíveis, a logo do estúdio agora entra transparente sobre o fundo florido, sem o fundo quadrado atrás dela.'],
  217:['Dias disponíveis do seu jeito 📅: na foto dos dias com vaga, agora dá para personalizar — toque nos dias para incluir ou tirar da foto, inclusive um dia que o app não marcou. Os dias com vaga já vêm selecionados, e "Só com vaga" volta ao automático. Também dá para escolher o período de tal data a tal data, além dos atalhos de 7, 14 ou 30 dias.'],
@@ -5145,34 +5146,34 @@ const DD_SELO='data:image/webp;base64,UklGRs5fAABXRUJQVlA4WAoAAAAQAAAAbwMA8wAAQU
 async function ddFonts(){try{if(!document.querySelector('#ddfont')){await Promise.race([new Promise(ok=>{const l=document.createElement('link');l.id='ddfont';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&family=Manrope:wght@600;800&display=swap';l.onload=ok;l.onerror=ok;document.head.appendChild(l)}),new Promise(r=>setTimeout(r,1500))])}await Promise.race([Promise.all([document.fonts.load('600 100px Fraunces'),document.fonts.load('italic 500 52px Fraunces'),document.fonts.load('800 40px Manrope')]),new Promise(r=>setTimeout(r,1500))])}catch(e){}}
 async function ddCv(days){await ddFonts();const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;const x=cv.getContext('2d'),n=days.length,b=n<=3?0:n<=5?1:n<=8?2:3;
 let fl=null;try{const m=getComputedStyle(document.documentElement).getPropertyValue('--flores').match(/data:image\/[^)"']+/);if(m)fl=await ddImg(m[0])}catch(e){}
-x.fillStyle='#3b0764';x.fillRect(0,0,1080,1920);
-if(fl){const sc=Math.max(1080/fl.width,1920/fl.height)*1.04,w=fl.width*sc,h=fl.height*sc;try{x.filter='blur(3px) saturate(.55) brightness(.82)'}catch(e){}x.drawImage(fl,(1080-w)/2,(1920-h)/2,w,h);try{x.filter='none'}catch(e){}}
-const veil=x.createLinearGradient(0,0,0,1920);veil.addColorStop(0,'rgba(46,16,101,.92)');veil.addColorStop(.34,'rgba(76,29,149,.87)');veil.addColorStop(.62,'rgba(59,7,100,.89)');veil.addColorStop(1,'rgba(46,16,101,.95)');x.fillStyle=veil;x.fillRect(0,0,1080,1920);
-x.strokeStyle='rgba(212,175,55,.55)';x.lineWidth=2;x.beginPath();if(x.roundRect)x.roundRect(44,44,992,1832,36);else x.rect(44,44,992,1832);x.stroke();
-const logoW=[850,810,750,690][b],logoBoxH=[236,225,208,192][b],top=[130,110,95,90][b];
+x.fillStyle='#fffdf8';x.fillRect(0,0,1080,1920); /* v220: fundo branco p/ teste, previa-branco aprovada */
+if(fl){const sc=Math.max(1080/fl.width,1920/fl.height)*1.04,w=fl.width*sc,h=fl.height*sc;try{x.filter='blur(3px) saturate(.45) brightness(1.12)'}catch(e){}x.drawImage(fl,(1080-w)/2,(1920-h)/2,w,h);try{x.filter='none'}catch(e){}}
+const veil=x.createLinearGradient(0,0,0,1920);veil.addColorStop(0,'rgba(255,253,248,.93)');veil.addColorStop(.34,'rgba(250,245,255,.89)');veil.addColorStop(.62,'rgba(255,251,245,.90)');veil.addColorStop(1,'rgba(255,253,248,.95)');x.fillStyle=veil;x.fillRect(0,0,1080,1920);
+x.strokeStyle='rgba(184,134,11,.5)';x.lineWidth=2;x.beginPath();if(x.roundRect)x.roundRect(44,44,992,1832,36);else x.rect(44,44,992,1832);x.stroke();
+const logoW=[630,600,560,520][b],logoBoxH=[175,166,155,144][b],top=[150,130,110,100][b]; /* v220: selo menor a pedido do Bruno */
 const lg=await ddImg(DD_SELO); /* v219: selo no lugar da logo, transparente fora da capsula */
-if(lg){const sc=Math.min(logoW/lg.width,logoBoxH/lg.height),w=lg.width*sc,h=lg.height*sc;x.save();x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=34;x.shadowOffsetY=10;x.drawImage(lg,(1080-w)/2,top+(logoBoxH-h)/2,w,h);x.restore()}
+if(lg){const sc=Math.min(logoW/lg.width,logoBoxH/lg.height),w=lg.width*sc,h=lg.height*sc;x.save();x.shadowColor='rgba(124,58,237,.18)';x.shadowBlur=22;x.shadowOffsetY=8;x.drawImage(lg,(1080-w)/2,top+(logoBoxH-h)/2,w,h);x.restore()}
 let y=top+logoBoxH+[54,44,34,30][b];
 x.save();const rg=x.createLinearGradient(260,0,820,0);rg.addColorStop(0,'rgba(212,175,55,0)');rg.addColorStop(.5,'#d4af37');rg.addColorStop(1,'rgba(212,175,55,0)');x.fillStyle=rg;x.fillRect(260,y-1,560,2);x.translate(540,y);x.rotate(Math.PI/4);x.fillStyle='#d4af37';x.fillRect(-7,-7,14,14);x.restore();
 y+=[46,38,28,26][b];
-x.textAlign='center';x.textBaseline='alphabetic';x.fillStyle='#fff';x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=34;x.shadowOffsetY=6;
+x.textAlign='center';x.textBaseline='alphabetic';x.fillStyle='#4c1d95';x.shadowColor='rgba(124,58,237,.15)';x.shadowBlur=18;x.shadowOffsetY=4;
 const tF=[118,108,92,84][b];x.font='600 '+tF+'px Fraunces,Georgia,serif';
 if(b<3){y+=tF;x.fillText('Vagas',540,y);y+=tF*1.04;x.fillText('disponíveis',540,y)}else{y+=tF;x.fillText('Vagas disponíveis',540,y)}
 x.shadowBlur=0;x.shadowOffsetY=0;
 y+=[26,24,20,18][b]+[37,35,32,30][b];
-x.font='600 '+[37,35,32,30][b]+'px Manrope,"Public Sans",sans-serif';x.fillStyle='#e9d5ff';try{x.letterSpacing='11px'}catch(e){}x.fillText('NOS DIAS',546,y);try{x.letterSpacing='0px'}catch(e){}
+x.font='600 '+[37,35,32,30][b]+'px Manrope,"Public Sans",sans-serif';x.fillStyle='#7c3aed';try{x.letterSpacing='11px'}catch(e){}x.fillText('NOS DIAS',546,y);try{x.letterSpacing='0px'}catch(e){}
 const daysTop=y+[70,54,40,36][b],ctaY=1690,avail=ctaY-70-daysTop,cols=b<3?1:2,rows=Math.ceil(n/cols),gap=n<=2?30:[22,22,18,12][b];
 let pillH=Math.min([172,124,110,84][b],(avail-gap*(rows-1))/rows);pillH=Math.max(56,pillH);
 const _totH=rows*pillH+(rows-1)*gap,_off=b==3?Math.max(0,(avail-_totH)/2*.7):0;const pillW=cols==1?(n<=2?640:700):430,dateF=Math.round(pillH*(b==0?.60:b==1?.58:b==2?.54:.62)),dowF=Math.max(20,Math.round(dateF*.36));
 days.forEach((d,i)=>{const col=cols==1?0:i%2,row=cols==1?i:Math.floor(i/2),px=cols==1?(1080-pillW)/2:95+col*(pillW+40),py=daysTop+_off+row*(pillH+gap);
 x.beginPath();if(x.roundRect)x.roundRect(px,py,pillW,pillH,pillH/2);else x.rect(px,py,pillW,pillH);
-x.fillStyle='rgba(255,255,255,.14)';x.shadowColor='rgba(0,0,0,.32)';x.shadowBlur=44;x.shadowOffsetY=18;x.fill();x.shadowBlur=0;x.shadowOffsetY=0;
-x.strokeStyle='rgba(212,175,55,.75)';x.lineWidth=2;x.stroke();
+x.fillStyle='rgba(255,255,255,.78)';x.shadowColor='rgba(124,58,237,.14)';x.shadowBlur=38;x.shadowOffsetY=16;x.fill();x.shadowBlur=0;x.shadowOffsetY=0;
+x.strokeStyle='rgba(184,134,11,.65)';x.lineWidth=2;x.stroke();
 x.font='600 '+dowF+'px Manrope,"Public Sans",sans-serif';try{x.letterSpacing='5px'}catch(e){}const dw=x.measureText(d.w.toUpperCase()).width;
 x.font='600 '+dateF+'px Fraunces,Georgia,serif';try{x.letterSpacing='0px'}catch(e){}const fw=x.measureText(d.f).width,tot=dw+26+fw,sx=px+(pillW-tot)/2,base=py+pillH/2+dateF*.36;
-x.textAlign='left';x.font='600 '+dowF+'px Manrope,"Public Sans",sans-serif';try{x.letterSpacing='5px'}catch(e){}x.fillStyle='#fde68a';x.fillText(d.w.toUpperCase(),sx,base-dateF*.08);
-try{x.letterSpacing='0px'}catch(e){}x.font='600 '+dateF+'px Fraunces,Georgia,serif';x.fillStyle='#fff';x.fillText(d.f,sx+dw+26,base);x.textAlign='center'});
-x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=24;x.shadowOffsetY=4;x.font='italic 500 56px Fraunces,Georgia,serif';x.fillStyle='#fde68a';x.fillText('Agende seu horário',540,1770); /* v219: rodape so com a chamada; nome/@ ja estao no selo */
+x.textAlign='left';x.font='600 '+dowF+'px Manrope,"Public Sans",sans-serif';try{x.letterSpacing='5px'}catch(e){}x.fillStyle='#a16207';x.fillText(d.w.toUpperCase(),sx,base-dateF*.08);
+try{x.letterSpacing='0px'}catch(e){}x.font='600 '+dateF+'px Fraunces,Georgia,serif';x.fillStyle='#4c1d95';x.fillText(d.f,sx+dw+26,base);x.textAlign='center'});
+x.shadowColor='rgba(124,58,237,.15)';x.shadowBlur=16;x.shadowOffsetY=3;x.font='italic 500 56px Fraunces,Georgia,serif';x.fillStyle='#a16207';x.fillText('Agende seu horário',540,1770); /* v219: rodape so com a chamada; nome/@ ja estao no selo */
 return cv}
 function ddShow(per){fabHide();if(per){DD.per=per;DD.de='';DD.ate=''}else if(!DD.de)DD.per=DD.per||14;DD.all=DD.de?ddAllRange(DD.de,DD.ate):ddAll(DD.per);DD.days=DD.all.filter(x=>x.vaga);DD.cv=null;ddRender()}
 function ddRange(){const de=($('#ddDe')||{}).value||'',ate=($('#ddAte')||{}).value||'';if(!de||!ate){toast('Escolha a data inicial e a final');return ddRender(1)}if(de>ate){toast('A data inicial deve ser antes da final');return ddRender(1)}const n=Math.round((new Date(ate+'T12:00')-new Date(de+'T12:00'))/864e5)+1;if(n>62){toast('Período muito longo: no máximo 62 dias');return ddRender(1)}DD.de=de;DD.ate=ate;DD.per=0;DD.all=ddAllRange(de,ate);DD.days=DD.all.filter(x=>x.vaga);DD.cv=null;ddRender(1)}

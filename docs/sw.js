@@ -1,4 +1,5 @@
 /* Meu Estúdio — service worker.
+   v215: ajustes verificacao 29/12 (primeiros passos arquivo/passo1, letra barra, novidades sem contradicao, retry offline, selo exemplo); cache v215.
    v214: engrenagem fora do topo, botoes Agenda so icone menores sem nome; cache v214.
    v213: usabilidade novos usuarios (primeiros passos, botoes nos becos, selo exemplo, engrenagem, rotulos Agenda, dicas, alvos toque, backup simples); cache v213.
    v212: ajustes verificacao 28/12 (Voltar na subpagina Cor, campanha maior no site, retry offline com teto, foco teclado/contraste previa); cache v212.
@@ -52,7 +53,7 @@
    segurança/estoque; navegação network-first com timeout e fallback
    offline (v69), checagem de versão ?check= a cada 45 s visível,
    skipWaiting + claim. */
-const APP_V=214;
+const APP_V=215;
 const CACHE = 'meu-estudio-v' + APP_V;
 const FONT_CACHE = 'meu-estudio-fontes-v2'; /* sobrevive às trocas de versão */
 const CORE = ['./index.html', /* v177 (B6): sem './' — o shell fica guardado 1x (index.html); navegar para '/' offline cai no mesmo shell */ './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './icon-maskable-512.png']; /* v194: apresentacao fora do precache (66 KB a menos por atualizacao); ao abrir online ela entra no cache em tempo de execucao e continua offline depois */

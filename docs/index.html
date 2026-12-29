@@ -882,7 +882,7 @@ html[data-anonovo="1"] .nowln{background:linear-gradient(90deg,#94a3b8,#e2e8f0)}
    tablet/PC intactos. Barra em cima acompanha o mesmo tamanho. */
 @media (max-width:767px),(max-width:1023px) and (max-height:599px){
 #app[data-np=bottom] nav.lg{height:56px;right:calc(80px + env(safe-area-inset-right,0px));padding:6px;border-radius:28px}
-#app[data-np=bottom] nav.lg a{padding:3px 1px;border-radius:22px;font-size:10px;gap:1px;line-height:1.15}
+#app[data-np=bottom] nav.lg a{padding:3px 1px;border-radius:22px;font-size:11.5px; /* v215: letra maior da v213 valendo na barra de vidro */gap:1px;line-height:1.15}
 #app[data-np=bottom] nav.lg a span svg{width:20px;height:20px}
 #app[data-np=bottom] nav.lg .lgbola,#app[data-np=bottom] nav.lg .lgtrail{border-radius:22px}
 #app[data-np=bottom] nav.lg .lgbola::after{top:4px;height:12px}
@@ -890,7 +890,7 @@ html[data-anonovo="1"] .nowln{background:linear-gradient(90deg,#94a3b8,#e2e8f0)}
 #app[data-np=bottom] .fab::after{top:6px;height:14px}
 #app[data-np=bottom] main{padding-bottom:calc(66px + var(--nbb))}
 #app[data-np=top] nav.lg{height:56px;right:calc(80px + env(safe-area-inset-right,0px));padding:6px;border-radius:28px}
-#app[data-np=top] nav.lg a{padding:3px 1px;border-radius:22px;font-size:10px;gap:1px;line-height:1.15}
+#app[data-np=top] nav.lg a{padding:3px 1px;border-radius:22px;font-size:11.5px;gap:1px;line-height:1.15}
 #app[data-np=top] nav.lg a span svg{width:20px;height:20px}
 #app[data-np=top] nav.lg .lgbola,#app[data-np=top] nav.lg .lgtrail{border-radius:22px}
 #app[data-np=top] main{padding-top:82px}
@@ -1159,7 +1159,7 @@ nav a{font-size:11.5px;padding:10px 4px}
 </style></head><body><div id="app"><div aria-hidden="true" style="position:fixed;inset:0;background:var(--bg)"></div></div><noscript><div style="position:fixed;inset:0;background:var(--bg);color:var(--tx);display:grid;place-items:center;padding:24px;text-align:center;font:15px/1.5 system-ui,sans-serif"><p>O Meu Estúdio precisa do JavaScript ligado para abrir.<br>Ligue o JavaScript neste navegador e recarregue a página.</p></div></noscript><div id="m" role="dialog" aria-modal="true" onclick="if(event.target==this)updOut()"></div><div id="t" role="status" aria-live="polite"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=214;
+const APP_V=215;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const IMG_OK=v=>typeof v=='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(v)&&v.length<=900000;
@@ -2129,7 +2129,7 @@ async function pubPrecos(){
   const j=JSON.stringify(lista);
   let antes='';try{antes=localStorage.getItem('zv3pubp')||''}catch(e){}
   if(antes===j){PUBP_F=0;PUBP_O=0;return} /* v205: nada a publicar nao agenda retry nem offline */
-  if(!fbOK()||!CLOUD.on||!PULL_OK||navigator.onLine===false){if(PUBP_O<8){PUBP_O++;pubRetry(Math.min(300000,31000*Math.pow(2,Math.min(PUBP_O-1,4))))}return} /* v212: offline espera crescente 31s→300s com teto de 8 (antes reagendava a cada 31s pra sempre); ao reconectar, o sync chama pubPrecos e publica */
+  if(!fbOK()||!CLOUD.on||!PULL_OK||navigator.onLine===false){if(PUBP_O<8&&!PUBP_RT){PUBP_O++;pubRetry(Math.min(300000,31000*Math.pow(2,Math.min(PUBP_O-1,4))))}return} /* v212: offline espera crescente 31s→300s com teto de 8 (antes reagendava a cada 31s pra sempre); ao reconectar, o sync chama pubPrecos e publica */
   const _el=Date.now()-PUBP_T;if(_el<30000){pubRetry(30500-_el,1);return} /* v200: nao descarta, agenda nova tentativa */
   PUBP_T=Date.now();PUBP_O=0; /* v212: voltou a tentar de verdade, zera a espera offline */
   try{
@@ -3025,8 +3025,9 @@ function lookInit(){let v=null;try{v=JSON.parse(localStorage.getItem(LOOK_KEY)||
   else lookSave(); /* migração v66→v67: o visual atual deste aparelho vira o local dele */}
 /* Novidades por versão (aviso de atualização, 1 vez por versão, por aparelho) */
 const NOVIDADES={
+ 215:['Ajustes finos 🔧: o cartão "Primeiros passos" não volta para quem já tem agendamento no arquivo e marca o passo dos serviços na hora, a letra da barra de baixo ficou maior de verdade e o texto das novidades não se contradiz mais para quem pula versão.'],
  214:['Topo mais limpo 🌸: a engrenagem de Configurações saiu do topo (continua em Gestão › Configurações) e os botões de horários livres e filtros da Agenda voltaram a ser só ícone, menores e sem nome. Todo o resto continua igual.'],
- 213:['Mais fácil para quem está chegando 🌸: cartão "Primeiros passos" na primeira abertura (conferir serviços e preços, horário de funcionamento, cadastrar cliente e fazer o primeiro agendamento — some quando concluir ou dispensar, e quem já usa não vê), aviso para cadastrar cliente agora tem botão que leva direto ao cadastro, serviços que vieram prontos de exemplo ganharam selo "exemplo" para revisar preço, engrenagem de Configurações visível no topo, botões da Agenda com nome (Livres/Filtros), dicas de primeira vez, áreas de toque maiores e Backup explicado em linguagem simples.'],
+ 213:['Mais fácil para quem está chegando 🌸: cartão "Primeiros passos" na primeira abertura (conferir serviços e preços, horário de funcionamento, cadastrar cliente e fazer o primeiro agendamento — some quando concluir ou dispensar, e quem já usa não vê), aviso para cadastrar cliente agora tem botão que leva direto ao cadastro, serviços que vieram prontos de exemplo ganharam selo "exemplo" para revisar preço, dicas de primeira vez, áreas de toque maiores e Backup explicado em linguagem simples.'],
  212:['Ajustes finos 🔧: o botão Voltar do aparelho agora respeita a tela Cor do app (volta para as Configurações, sem sair direto), campanha vigente aparece no site sempre com o preço da campanha — igual ao cobrado no agendamento, com o valor normal riscado só quando a campanha é menor —, a publicação de preços sem internet espera cada vez mais e para no teto (sem gastar bateria à toa) e o foco do teclado volta ao lugar certo ao trocar de cor/aba, com a prévia de cor legível também nas cores claras.'],
  211:['Cor do app em aba própria 🎨: em Configurações › Estúdio › Aparência, agora fica só a linha "Cor do app" com a cor atual — toque nela para abrir a tela de cores, com prévia ao vivo, barra degradê, os 8 atalhos e a cor exata. Clima, fundo e todo o resto das Configurações continuam como estavam.'],
  210:['Seletor de cor do app 🎨: a "Cor exata" agora abre um seletor próprio do Meu Estúdio, bonito e no padrão do app — área pra arrastar a intensidade e o brilho, barra de tom, prévia ao vivo e código da cor. Nada daquele seletor feio do Android. A barra degradê e os atalhos de cor continuam iguais.'],
@@ -3549,13 +3550,13 @@ return`<div class="ob">${B}${D}${L}<h1>Ative as notificações</h1><p class="c">
 async function acc(){const v=i=>$('#u'+i).value.trim();if(!v(1)||!v(2))return toast('Informe seu nome e o do estúdio');if(v(5).length<6)return toast('A senha precisa de 6+ caracteres');if(v(5)!=v(6))return toast('As senhas não conferem');if(!$('#u7').checked)return toast('Aceite os termos para continuar');S.user={n:v(1),e:v(3),w:v(4),h:await H2(v(5))};S.name=v(2).slice(0,120);S.ob=2; /* v177 */R()}
 /* v213: primeiros passos (so quem esta comecando; quem ja tem cliente+agendamento nao ve) */
 const EXSV=JSON.parse(DSV);
-function isExSvc(n,v){const d=EXSV[n];return !!(d&&v&&+v[0]===+d[0]&&+v[1]===+d[1])}
-function ppGet(){try{return JSON.parse(localStorage.getItem('zv3pp')||'{}')}catch(e){return{}}}
+function isExSvc(n,v){const d=EXSV[n];return !!(d&&v&&+v[0]===+d[0]&&+v[1]===+d[1]&&String(v[2]||'')===String(d[2]||''))} /* v215: categoria trocada perde o selo exemplo */
+function ppGet(){try{const o=JSON.parse(localStorage.getItem('zv3pp')||'{}');return o&&typeof o=='object'&&!Array.isArray(o)?o:{}}catch(e){return{}}} /* v215: valor corrompido (ex.: "null") nao quebra o render */
 function ppSet(o){try{localStorage.setItem('zv3pp',JSON.stringify(Object.assign(ppGet(),o)))}catch(e){}}
-function ppSteps(){const f=ppGet();return[{k:'svc',done:!!f.svc,t:'Confira seus serviços e preços',d:'Os que vieram prontos são de exemplo — ajuste nome, preço e duração.'},{k:'hr',done:!!f.hr,t:'Confira seu horário de funcionamento',d:'Hoje está '+(S.hr?S.hr.open+'–'+S.hr.close:'08:00–19:00')+'. Ajuste dias e horários do seu estúdio.'},{k:'cl',done:(S.cl||[]).length>0,t:'Cadastre uma cliente',d:'Só o nome já basta; WhatsApp é opcional.'},{k:'ap',done:(S.ap||[]).length>0,t:'Faça um agendamento',d:'Toque numa faixa livre da Agenda ou no botão +.'}]}
-function ppShow(){if(S.ob<5)return false;if(ppGet().off)return false;if((S.cl||[]).length&&(S.ap||[]).length)return false;return true}
+function ppSteps(){const f=ppGet();return[{k:'svc',done:!!f.svc,t:'Confira seus serviços e preços',d:'Os que vieram prontos são de exemplo — ajuste nome, preço e duração.'},{k:'hr',done:!!f.hr,t:'Confira seu horário de funcionamento',d:'Hoje está '+(S.hr?S.hr.open+'–'+S.hr.close:'08:00–19:00')+'. Ajuste dias e horários do seu estúdio.'},{k:'cl',done:(S.cl||[]).length>0,t:'Cadastre uma cliente',d:'Só o nome já basta; WhatsApp é opcional.'},{k:'ap',done:(S.ap||[]).length>0||(S.arq||[]).length>0,t:'Faça um agendamento',d:'Toque numa faixa livre da Agenda ou no botão +.'}]}
+function ppShow(){if(S.ob<5)return false;if(ppGet().off)return false;if((S.cl||[]).length&&((S.ap||[]).length||(S.arq||[]).length))return false; /* v215: agendamento arquivado tambem e "ja usa" */return true}
 function ppCard(){if(!ppShow())return'';const st=ppSteps(),n=st.filter(x=>x.done).length;if(n===st.length){ppSet({off:1});return''}return `<div class="cd ppcard"><div class="row" style="align-items:flex-start"><div style="flex:1"><b style="font-size:17px">🌸 Primeiros passos</b><div class="mu">${n} de ${st.length} feitos — toque num item para ir direto à tela.</div></div><button type="button" class="ppx" aria-label="Dispensar primeiros passos" onclick="ppSet({off:1});R()">✕</button></div>${st.map((x,i)=>`<button type="button" class="pprow${x.done?' done':''}" onclick="ppGo('${x.k}')"><span class="ppok">✓</span><span style="flex:1"><b>${i+1}. ${x.t}</b><span class="mu" style="display:block">${x.d}</span></span><span aria-hidden="true">›</span></button>`).join('')}</div>`}
-function ppGo(k){if(k=='svc'){ppSet({svc:1});svs()}else if(k=='hr'){ppSet({hr:1});S.cfgTab='Horários';go('cf')}else if(k=='cl'){go('cl');ncl()}else if((S.cl||[]).length)nap();else{go('cl');ncl()}}
+function ppGo(k){if(k=='svc'){ppSet({svc:1});R();svs()} /* v215: cartao atras do modal ja marca o passo 1 ao fechar */else if(k=='hr'){ppSet({hr:1});S.cfgTab='Horários';go('cf')}else if(k=='cl'){go('cl');ncl()}else if((S.cl||[]).length)nap();else{go('cl');ncl()}}
 function ppDica(){if(!ppShow()||ppGet().dica)return'';return `<div class="cd dicard"><div style="flex:1"><b>💡 Dicas rápidas</b><div class="mu" style="margin-top:3px">Segure o botão <b>+</b> para mais opções (lista de espera, bloqueio e link de agendamento) · arraste a tira de dias para baixo para ver o mês · toque na bolinha colorida ao lado do sino para ver a sincronização.</div></div><button type="button" class="ppx" aria-label="Dispensar dicas" onclick="ppSet({dica:1});R()">✕</button></div>`}
 function INI(){const t=today(),cf=t.filter(a=>/Confirmado|andamento/.test(a.st)).length,cnt={};t.filter(a=>!/Cancelado|Falta|Pendente/.test(a.st)).forEach(a=>ITS(a).forEach(i=>cnt[i.n]=(cnt[i.n]||0)+1)); /* v168 (B8) */
 const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,3),pe=S.ap.filter(a=>a.st=='Pendente'&&a.d>=TD).sort((a,b)=>(a.d+a.t)<(b.d+b.t)?-1:1),peShow=pe.slice(0,5);

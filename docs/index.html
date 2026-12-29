@@ -1159,7 +1159,7 @@ nav a{font-size:11.5px;padding:10px 4px}
 </style></head><body><div id="app"><div aria-hidden="true" style="position:fixed;inset:0;background:var(--bg)"></div></div><noscript><div style="position:fixed;inset:0;background:var(--bg);color:var(--tx);display:grid;place-items:center;padding:24px;text-align:center;font:15px/1.5 system-ui,sans-serif"><p>O Meu Estúdio precisa do JavaScript ligado para abrir.<br>Ligue o JavaScript neste navegador e recarregue a página.</p></div></noscript><div id="m" role="dialog" aria-modal="true" onclick="if(event.target==this)updOut()"></div><div id="t" role="status" aria-live="polite"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=217;
+const APP_V=218;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const IMG_OK=v=>typeof v=='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(v)&&v.length<=900000;
@@ -3025,6 +3025,7 @@ function lookInit(){let v=null;try{v=JSON.parse(localStorage.getItem(LOOK_KEY)||
   else lookSave(); /* migração v66→v67: o visual atual deste aparelho vira o local dele */}
 /* Novidades por versão (aviso de atualização, 1 vez por versão, por aparelho) */
 const NOVIDADES={
+ 218:['Logo sem quadrado na foto 📅: na foto de Dias disponíveis, a logo do estúdio agora entra transparente sobre o fundo florido, sem o fundo quadrado atrás dela.'],
  217:['Dias disponíveis do seu jeito 📅: na foto dos dias com vaga, agora dá para personalizar — toque nos dias para incluir ou tirar da foto, inclusive um dia que o app não marcou. Os dias com vaga já vêm selecionados, e "Só com vaga" volta ao automático. Também dá para escolher o período de tal data a tal data, além dos atalhos de 7, 14 ou 30 dias.'],
  216:['Dias disponíveis 📅: segure o botão + e toque em "Dias disponíveis" para gerar uma foto bonita, no visual do estúdio e com a logo, só com os dias que têm vaga — sem horários — pronta para compartilhar no status do WhatsApp. Dá para escolher os próximos 7, 14 ou 30 dias e o app monta a foto sozinho a partir da agenda.'],
  215:['Ajustes finos 🔧: o cartão "Primeiros passos" não volta para quem já tem agendamento no arquivo e marca o passo dos serviços na hora, a letra da barra de baixo ficou maior de verdade e o texto das novidades não se contradiz mais para quem pula versão.'],
@@ -5139,6 +5140,37 @@ function ddAll(n){const now=new Date(),nowM=now.getHours()*60+now.getMinutes(),o
 function ddDays(n){return ddAll(n).filter(x=>x.vaga)}
 function ddAllRange(de,ate){const now=new Date(),td=ds(now),nowM=now.getHours()*60+now.getMinutes(),out=[];let dt=new Date(de+'T12:00');const fim=new Date(ate+'T12:00');while(dt<=fim){const d=ds(dt);out.push({d,w:DD_WD[dt.getDay()],f:pad(dt.getDate())+'/'+pad(dt.getMonth()+1),vaga:d>=td&&FW(d).some(r=>r[1]-Math.max(r[0],d==td?nowM:0)>=60)});dt=add(dt,1)}return out}
 function ddImg(src){return new Promise(ok=>{if(!src)return ok(null);const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=src})}
+let DD_LG=null; /* v218: logo processada (cache por origem) */
+async function ddLogo(){const src=S.logo||DD_LOGO;if(DD_LG&&DD_LG.src===src)return DD_LG.cv;const im=await ddImg(src);if(!im)return null;
+ /* v218: a logo enviada (S.logo) costuma ter fundo branco/quadrado opaco; desenhada
+    direto, virava um quadrado sobre o fundo florido. Aqui o fundo e removido a
+    partir das bordas (pela cor uniforme dos cantos, com suavizacao na borda do
+    desenho) e as margens vazias sao aparadas. Logo ja transparente passa intacta.
+    Se a remocao nao for confiavel, usa a logo PS transparente embutida. */
+ try{const sc=Math.min(1,640/Math.max(im.width,im.height)),W=Math.max(1,Math.round(im.width*sc)),H=Math.max(1,Math.round(im.height*sc));
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,W,H);
+ const id=x.getImageData(0,0,W,H),px=id.data,at=(i,j)=>(j*W+i)*4;
+ const corners=[[2,2],[W-3,2],[2,H-3],[W-3,H-3]].map(([i,j])=>at(Math.max(0,i),Math.max(0,j)));
+ const transp=corners.filter(o=>px[o+3]<16).length;
+ if(transp<3){ /* fundo opaco: cor de referencia = media dos cantos opacos */
+  const op=corners.filter(o=>px[o+3]>=16);const bg=[0,1,2].map(k=>op.reduce((a,o)=>a+px[o+k],0)/op.length);
+  const spread=Math.max(...op.map(o=>Math.hypot(px[o]-bg[0],px[o+1]-bg[1],px[o+2]-bg[2])));
+  let removed=0;
+  if(spread<=48){ /* fundo uniforme: tira a cor do fundo de toda a logo, inclusive
+     areas fechadas (ex.: branco dentro do circulo), com suavizacao na transicao */
+   for(let o=0;o<px.length;o+=4){if(px[o+3]<16)continue;const d=Math.hypot(px[o]-bg[0],px[o+1]-bg[1],px[o+2]-bg[2]);
+    const f=d<=20?0:d>=72?1:(d-20)/52;if(f<1){removed++;if(f>.05)for(let k=0;k<3;k++)px[o+k]=Math.max(0,Math.min(255,Math.round((px[o+k]-bg[k]*(1-f))/f)));px[o+3]=Math.round(px[o+3]*f)}}}
+  if(removed<W*H*.04){ /* fundo nao uniforme: nao arrisca, usa a transparente embutida */
+   if(src!==DD_LOGO){const alt=await ddImg(DD_LOGO);if(alt){DD_LG={src,cv:alt};return alt}} }
+  else x.putImageData(id,0,0)}
+ /* apara margens transparentes p/ a logo ocupar bem a area */
+ const id2=x.getImageData(0,0,W,H).data;let x0=W,y0=H,x1=-1,y1=-1;
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(id2[(j*W+i)*4+3]>12){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}
+ if(x1<0)return im;
+ const pad2=4;x0=Math.max(0,x0-pad2);y0=Math.max(0,y0-pad2);x1=Math.min(W-1,x1+pad2);y1=Math.min(H-1,y1+pad2);
+ if(x0==0&&y0==0&&x1==W-1&&y1==H-1){DD_LG={src,cv};return cv}
+ const out=document.createElement('canvas');out.width=x1-x0+1;out.height=y1-y0+1;out.getContext('2d').drawImage(cv,x0,y0,out.width,out.height,0,0,out.width,out.height);
+ DD_LG={src,cv:out};return out}catch(e){return im}}
 async function ddFonts(){try{if(!document.querySelector('#ddfont')){await Promise.race([new Promise(ok=>{const l=document.createElement('link');l.id='ddfont';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&family=Manrope:wght@600;800&display=swap';l.onload=ok;l.onerror=ok;document.head.appendChild(l)}),new Promise(r=>setTimeout(r,1500))])}await Promise.race([Promise.all([document.fonts.load('600 100px Fraunces'),document.fonts.load('italic 500 52px Fraunces'),document.fonts.load('800 40px Manrope')]),new Promise(r=>setTimeout(r,1500))])}catch(e){}}
 async function ddCv(days){await ddFonts();const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;const x=cv.getContext('2d'),n=days.length,b=n<=3?0:n<=5?1:n<=8?2:3;
 let fl=null;try{const m=getComputedStyle(document.documentElement).getPropertyValue('--flores').match(/data:image\/[^)"']+/);if(m)fl=await ddImg(m[0])}catch(e){}
@@ -5147,7 +5179,7 @@ if(fl){const sc=Math.max(1080/fl.width,1920/fl.height)*1.04,w=fl.width*sc,h=fl.h
 const veil=x.createLinearGradient(0,0,0,1920);veil.addColorStop(0,'rgba(46,16,101,.92)');veil.addColorStop(.34,'rgba(76,29,149,.87)');veil.addColorStop(.62,'rgba(59,7,100,.89)');veil.addColorStop(1,'rgba(46,16,101,.95)');x.fillStyle=veil;x.fillRect(0,0,1080,1920);
 x.strokeStyle='rgba(212,175,55,.55)';x.lineWidth=2;x.beginPath();if(x.roundRect)x.roundRect(44,44,992,1832,36);else x.rect(44,44,992,1832);x.stroke();
 const logoW=[520,460,400,340][b],logoBoxH=[442,391,340,289][b],top=[110,84,70,70][b];
-const lg=await ddImg(S.logo||DD_LOGO);
+const lg=await ddLogo(); /* v218: logo transparente, sem fundo quadrado */
 if(lg){const sc=Math.min(logoW/lg.width,logoBoxH/lg.height),w=lg.width*sc,h=lg.height*sc;x.save();x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=34;x.shadowOffsetY=10;x.drawImage(lg,(1080-w)/2,top+(logoBoxH-h)/2,w,h);x.restore()}
 let y=top+logoBoxH+[54,44,34,30][b];
 x.save();const rg=x.createLinearGradient(260,0,820,0);rg.addColorStop(0,'rgba(212,175,55,0)');rg.addColorStop(.5,'#d4af37');rg.addColorStop(1,'rgba(212,175,55,0)');x.fillStyle=rg;x.fillRect(260,y-1,560,2);x.translate(540,y);x.rotate(Math.PI/4);x.fillStyle='#d4af37';x.fillRect(-7,-7,14,14);x.restore();

@@ -1,4 +1,7 @@
 /* Meu Estúdio — service worker.
+   v226: correcoes verificacao 01/01 (teclado chips Dias, rodape modal mais baixo, refiltrar dia passado ao compartilhar); cache v226.
+   v225: brilhos Ano Novo aleatorios atras dos cards; cache v225.
+   v224: liga/desliga temas comemorativos + brilhos Ano Novo; cache v224.
    v223: correcoes verificacao 30-31/12 (foto Dias disponiveis cabe ate 62 dias, JPEG, cache amarrado, rodape fixo, saudacao Ano Novo); cache v223.
    v222: foto Dias disponiveis mais composta, dias maiores/mais abaixo e nome completo do dia da semana; cache v222.
    v220: foto Dias disponiveis fundo branco + selo menor no topo; cache v220.
@@ -60,7 +63,7 @@
    segurança/estoque; navegação network-first com timeout e fallback
    offline (v69), checagem de versão ?check= a cada 45 s visível,
    skipWaiting + claim. */
-const APP_V=225;
+const APP_V=226;
 const CACHE = 'meu-estudio-v' + APP_V;
 const FONT_CACHE = 'meu-estudio-fontes-v2'; /* sobrevive às trocas de versão */
 const CORE = ['./index.html', /* v177 (B6): sem './' — o shell fica guardado 1x (index.html); navegar para '/' offline cai no mesmo shell */ './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './icon-maskable-512.png']; /* v194: apresentacao fora do precache (66 KB a menos por atualizacao); ao abrir online ela entra no cache em tempo de execucao e continua offline depois */

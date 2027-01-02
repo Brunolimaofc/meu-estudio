@@ -1,4 +1,5 @@
 /* Meu Estúdio — service worker.
+   v234: icones PNG transparentes (Android ignorava SVG e usava PNG branco na abertura); cache v234.
    v233: abertura sem quadrado (icone SVG transparente da logo original); cache v233.
    v232: 100 avatares femininos + troca manual de avatar (avt); cache v232.
    v229: foto invalida na nuvem nao trava sync (local valida sobrescreve) + IMG_OK igual as regras + retry transitorio + codigo do erro no aviso; cache v229.
@@ -68,10 +69,10 @@
    segurança/estoque; navegação network-first com timeout e fallback
    offline (v69), checagem de versão ?check= a cada 45 s visível,
    skipWaiting + claim. */
-const APP_V=233;
+const APP_V=234;
 const CACHE = 'meu-estudio-v' + APP_V;
 const FONT_CACHE = 'meu-estudio-fontes-v2'; /* sobrevive às trocas de versão */
-const CORE = ['./index.html', /* v177 (B6): sem './' — o shell fica guardado 1x (index.html); navegar para '/' offline cai no mesmo shell */ './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-180.png', './icon-maskable-512.png']; /* v194: apresentacao fora do precache (66 KB a menos por atualizacao); ao abrir online ela entra no cache em tempo de execucao e continua offline depois */
+const CORE = ['./index.html', /* v177 (B6): sem './' — o shell fica guardado 1x (index.html); navegar para '/' offline cai no mesmo shell */ './manifest.webmanifest', './icon.svg?v=234', './icon-192.png?v=234', './icon-512.png?v=234', './icon-180.png?v=234', './icon-maskable-512.png?v=234']; /* v194: apresentacao fora do precache (66 KB a menos por atualizacao); ao abrir online ela entra no cache em tempo de execucao e continua offline depois */
 
 const CORE_PATHS = CORE.map(u => new URL(u, self.location.href).pathname);
 // v168: teto do cache em tempo de execucao — guarda os mais recentes e apaga

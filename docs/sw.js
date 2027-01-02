@@ -1,5 +1,5 @@
 /* Meu Estúdio — service worker.
-   v231: avatares da folha do Bruno (5 masc / 4 fem), escolha estavel por cliente; cache v231.
+   v232: 100 avatares femininos + troca manual de avatar (avt); cache v232.
    v229: foto invalida na nuvem nao trava sync (local valida sobrescreve) + IMG_OK igual as regras + retry transitorio + codigo do erro no aviso; cache v229.
    v228: foto da cliente otimizada (teto leve) + auto-correcao de foto pesada + erro de foto nao gruda; cache v228.
    v227: coroa VIP dourada no circulo da foto (Agenda/Clientes/card); cache v227.
@@ -67,7 +67,7 @@
    segurança/estoque; navegação network-first com timeout e fallback
    offline (v69), checagem de versão ?check= a cada 45 s visível,
    skipWaiting + claim. */
-const APP_V=231;
+const APP_V=232;
 const CACHE = 'meu-estudio-v' + APP_V;
 const FONT_CACHE = 'meu-estudio-fontes-v2'; /* sobrevive às trocas de versão */
 const CORE = ['./index.html', /* v177 (B6): sem './' — o shell fica guardado 1x (index.html); navegar para '/' offline cai no mesmo shell */ './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './icon-maskable-512.png']; /* v194: apresentacao fora do precache (66 KB a menos por atualizacao); ao abrir online ela entra no cache em tempo de execucao e continua offline depois */

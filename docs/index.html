@@ -1158,10 +1158,13 @@ nav a{font-size:11.5px;padding:10px 4px}
 </style></head><body><div id="app"><div aria-hidden="true" style="position:fixed;inset:0;background:var(--bg)"></div></div><noscript><div style="position:fixed;inset:0;background:var(--bg);color:var(--tx);display:grid;place-items:center;padding:24px;text-align:center;font:15px/1.5 system-ui,sans-serif"><p>O Meu Estúdio precisa do JavaScript ligado para abrir.<br>Ligue o JavaScript neste navegador e recarregue a página.</p></div></noscript><div id="m" role="dialog" aria-modal="true" onclick="if(event.target==this)updOut()"></div><div id="t" role="status" aria-live="polite"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=227;
+const APP_V=228;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const IMG_OK=v=>typeof v=='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(v)&&v.length<=900000;
+const FOTO_MAX=120000; /* v228: foto da cliente leve (~90 KB) — bem abaixo do teto de 900 mil das regras/1 MiB do doc */
+function fotoCanvas(im){const W=im.width||im.naturalWidth,H=im.height||im.naturalHeight;if(!W||!H)throw new Error('imagem-vazia');let z=256,ult='';while(z>=128){const cv=document.createElement('canvas'),m=Math.min(W,H);cv.width=cv.height=z;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,z,z);x.drawImage(im,(W-m)/2,(H-m)/2,m,m,0,0,z,z);for(const q of [.82,.68,.52,.38]){ult=cv.toDataURL('image/jpeg',q);if(ult.length<=FOTO_MAX)return ult}z=Math.round(z*.75)}return ult} /* v228: recorte quadrado 256px, qualidade desce ate caber no teto leve */
+function fotoOtimizar(src){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{try{ok(fotoCanvas(im))}catch(e){no(e)}};im.onerror=no;im.src=src})}
 const _hmOk=v=>/^([01]\d|2[0-3]):[0-5]\d$/.test(v||'');
 const AUD_MAX=200;
 /* v168 (sync): registro malformado vindo da nuvem/backup nao quebra tela
@@ -2140,17 +2143,29 @@ async function pubPrecos(){
 }
 async function syncPhotos(force){
   if(!fbOK()||!CLOUD.on||(!force&&!PULL_OK))return; /* v157: foto só sai depois do pull */
-  const gen=SESSION_GEN,want={};
+  const gen=SESSION_GEN;
+  /* v228: foto antiga pesada/fora do formato nao trava mais a sincronizacao
+     para sempre — otimiza no aparelho (256px, teto leve) e segue o envio. */
+  let curou=0;
+  for(const c of (S.cl||[]).filter(_plain)){
+    if(gen!==SESSION_GEN)return;
+    if(c.pic&&typeof c.pic=='string'&&c.pic.indexOf('data:image/')==0&&(!IMG_OK(c.pic)||c.pic.length>FOTO_MAX)){
+      try{const nova=await fotoOtimizar(c.pic);if(nova&&IMG_OK(nova)&&nova!==c.pic){c.pic=nova;curou=1}}catch(e){/* mantem: o erro nomeado abaixo explica */}
+    }
+  }
+  if(curou){fbSaveSync();if(S.tab=='cl')try{R()}catch(e){}}
+  const want={};
   (S.cl||[]).filter(_plain).forEach(c=>{if(c.pic)want['cliente_'+c.id]=c.pic;else if(PHOTOS['cliente_'+c.id]!==undefined)want['cliente_'+c.id]=''}); /* v158 (A3): remover foto propaga */
   if(S.logo)want['logo']=S.logo;else if(PHOTOS['logo']!==undefined)want['logo']='';
+  let falhou=0;
   for(const id in want){
     if(gen!==SESSION_GEN)return;
-    if(id=='logo'&&!isStudioAdmin()){if(phHash(PHOTOS[id])!==H(want[id]||''))CLOUD.err='Logo só pode ser trocado/removido pela dona ou pelo Bruno';continue}
-    if(want[id]&&!IMG_OK(want[id])){CLOUD.err='Foto em formato não aceito ficou só neste aparelho';continue} /* v158 (M2) */
+    if(id=='logo'&&!isStudioAdmin()){if(phHash(PHOTOS[id])!==H(want[id]||'')){CLOUD.err='Logo só pode ser trocado/removido pela dona ou pelo Bruno';falhou=1}continue}
+    if(want[id]&&!IMG_OK(want[id])){CLOUD.err='Foto de '+fotoNome(id)+' em formato não aceito — ficou só neste aparelho; troque a foto no cadastro dela';falhou=1;continue} /* v228: erro diz de quem e o que fazer */
     if(phHash(PHOTOS[id])===H(want[id]||''))continue;
     let res=null;
     try{res=await mediaTx(id,want[id],DB.collection('fotos').doc(id),gen)}
-    catch(e){res=null;if(gen===SESSION_GEN){CLOUD.err=id=='logo'?'Logo só pode ser trocado/removido pela dona ou pelo Bruno':'Falha ao sincronizar foto';syncDot()}} /* base mantida: erro não é mascarado */
+    catch(e){res=null;if(gen===SESSION_GEN){falhou=1;CLOUD.err=id=='logo'?'Logo só pode ser trocado/removido pela dona ou pelo Bruno':'Falha ao sincronizar foto de '+fotoNome(id);setErrSec(id,e);syncDot()}} /* base mantida: erro não é mascarado */
     if(res)mediaApply(id,want[id],res);
   }
   /* órfãs: cliente excluído apaga a foto; assinatura_* NUNCA entra aqui (A2) */
@@ -2160,6 +2175,9 @@ async function syncPhotos(force){
       try{await raceTO(DB.collection('fotos').doc(id).delete(),15000);delete PHOTOS[id];delete MEDIA_TS[id];delete PHOTOS_R[id]}catch(e){} /* v168 timeout */
     }
   }
+  /* v228: sucesso limpa erro de foto antigo (antes a bolinha ficava vermelha
+     mesmo depois de sincronizar, ate outra edicao de secao limpar). */
+  if(!falhou&&/^(Falha ao sincronizar foto|Foto de |Foto em formato)/.test(CLOUD.err||'')){CLOUD.err='';CLOUD.errSec='';CLOUD.errMsg='';syncDot()}
   fbSaveSync();
 }
 function applySection(id,d,auth){ /* v157: auth=resultado autoritativo do pull/push, sem re-mesclar com interpretacao de exclusao */
@@ -3035,6 +3053,7 @@ function lookInit(){let v=null;try{v=JSON.parse(localStorage.getItem(LOOK_KEY)||
 let _crnN=0;function crnHtml(){const g='gld'+(++_crnN);return `<span class="crn" aria-hidden="true"><svg viewBox="0 0 48 36" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".45" stop-color="#e3b34e"/><stop offset=".75" stop-color="#b9822a"/><stop offset="1" stop-color="#f6d47c"/></linearGradient></defs><path d="M5 25 L3 9 L15 17 L24 4 L33 17 L45 9 L43 25 Q24 30 5 25 Z" fill="url(#${g})" stroke="rgba(96,64,4,.45)" stroke-width="1.1" stroke-linejoin="round"/><path d="M6 27.5 Q24 32.5 42 27.5 L41.4 30.5 Q24 35.5 6.6 30.5 Z" fill="url(#${g})" stroke="rgba(96,64,4,.45)" stroke-width="1"/><path d="M24 .6 l1 2.2 2.4.3 -1.8 1.7 .5 2.4 -2.1-1.2 -2.1 1.2 .5-2.4 -1.8-1.7 2.4-.3Z" fill="#f6d47c"/><path d="M3 3.4 l.8 1.8 2 .3 -1.5 1.4 .4 2 -1.7-1 -1.7 1 .4-2 -1.5-1.4 2-.3Z" fill="#f6d47c"/><path d="M45 3.4 l.8 1.8 2 .3 -1.5 1.4 .4 2 -1.7-1 -1.7 1 .4-2 -1.5-1.4 2-.3Z" fill="#f6d47c"/></svg></span>`} /* v227 */
 function avwHtml(c,cls){return `<span class="avw ${cls||''}${c.vip?' vip':''}"><span class="av">${c.pic?`<img alt="" loading="lazy" decoding="async" src="${E(c.pic)}">`:E((c.n||'?').split(' ').map(x=>x[0]).slice(0,2).join(''))}</span>${c.vip?crnHtml():''}</span>`} /* v227: circulo foto/iniciais da cliente + coroa VIP */
 const NOVIDADES={
+ 228:['Foto da cliente leve e sincronizando 📷: ao escolher a foto, ela é otimizada na hora (bem leve, sem pesar no cadastro nem na nuvem). Se alguma foto antiga estiver pesada e travando a sincronização, o app otimiza sozinho e envia — sem precisar trocar a foto.'],
  227:['Cliente VIP com coroa dourada 👑: a coroa agora fica no círculo da foto da cliente, com anel dourado — e aparece na Agenda, do lado do nome, sem precisar abrir o card.'],
  226:['Dias disponíveis mais prático 📅: os botões Compartilhar e Baixar foto agora ficam lado a lado, com o rodapé mais baixo para a prévia aparecer sem rolar. E no teclado, Enter/Espaço num dia alterna uma vez só.'],
  225:['Brilhos do Ano Novo ✨: agora cada brilho nasce, brilha e some, e o próximo aparece em outra posição, sempre aleatória — nada de brilhar sempre no mesmo lugar. E eles ficam só atrás, no fundo: os cartões e as informações passam por cima, sem brilho por cima do texto.'],
@@ -4946,7 +4965,7 @@ if(fin){const _itsD=itsNaData(ITS(a),d),n=Object.assign({},a,pkNew(),{d,t,st:'Ag
 let _autoN='';if(_r&&_r.pr&&_r.pr!=a.pr){a.pr=_r.pr;_autoN=((S.eq||[]).find(e=>e.id==_r.pr)||{}).n||'';lg(a,'Profissional atribuído automaticamente: '+_autoN)}else if(_sameSlot){const _as=assignSoft(a);if(_as)_autoN=_as.n}
 lg(a,'Remarcado de '+f2(a.d)+' '+a.t+' para '+f2(d)+' '+t);a.d=d;a.t=t;if(!a.ct&&ITS(a).some(x=>x.cp)){a.it=itsNaData(ITS(a),d);a.p=a.it.reduce((s2,x)=>s2+(+x.p||0),0)+(a.pd||[]).reduce((s2,x)=>s2+(+x.v||0),0)}a.np=0;a.nl=0;a.nf=0;a.wa=0;a.waO=0; /* v84 (M4): lembrete da data antiga não vale para a nova */S.day=d;notify('ag','Agendamento remarcado',cn(a.c)+' · '+f2(d)+' às '+t,'ag'+a.id);cm();R();if(finPast)return st(a.id,'Concluído');toast('Remarcado'+(_autoN?' · com '+_autoN:''))}
 function atv(id){const c=S.cl.find(x=>x.id==id);if(!c)return;if(!c.off){const fut=S.ap.filter(a=>a.c==id&&a.d>=TD&&!/Cancelado|Falta|Concluído/.test(a.st)).length,dev=allAp().filter(a=>a.c==id&&a.st=='Concluído'&&bal(a)>0).reduce((s,a)=>s+bal(a),0);if((fut||dev>0)&&!confirm(c.n+' tem '+(fut?fut+' agendamento(s) futuro(s)':'')+(fut&&dev>0?' e ':'')+(dev>0?money(dev)+' a receber':'')+'. Inativar mesmo assim? Os compromissos continuam nas filas de confirmar/cobrar; só novos agendamentos ficam bloqueados.'))return}c.off=!c.off;R();toast(c.off?'Cliente inativado':'Cliente ativado')} /* v168 (M9) */
-function pickPic(){const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=()=>{const fl=f.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const cv=document.createElement('canvas'),z=256,m=Math.min(im.width,im.height);cv.width=cv.height=z;cv.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);NP.pic=cv.toDataURL('image/jpeg',.85);const e=$('#npv');if(e)e.innerHTML='<img src="'+NP.pic+'">'};im.onerror=()=>toast('Imagem inválida');im.src=r.result};r.readAsDataURL(fl)};f.click()}
+function pickPic(){const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=async()=>{const fl=f.files[0];if(!fl)return;try{let im=null;try{im=await createImageBitmap(fl,{imageOrientation:'from-image'})}catch(e){im=await new Promise((ok,no)=>{const u=URL.createObjectURL(fl),g=new Image();g.onload=()=>{URL.revokeObjectURL(u);ok(g)};g.onerror=e2=>{URL.revokeObjectURL(u);no(e2)};g.src=u})}NP.pic=fotoCanvas(im);if(im.close)im.close();const e=$('#npv');if(e)e.innerHTML='<img src="'+NP.pic+'">'}catch(e){toast('Não consegui usar essa foto — tente outra imagem')}};f.click()} /* v228: otimiza ao escolher (256px, teto leve), sem carregar a foto original inteira em memoria */
 function pull(){if(S.tab!='cl')return;const m=$('main');if(!m)return;let y0=null;m.ontouchstart=e=>{y0=m.scrollTop<=0?e.touches[0].clientY:null};m.ontouchmove=e=>{if(y0==null)return;if(e.touches[0].clientY-y0>70&&!S.imp){y0=null;S.imp=1;R()}};m.ontouchend=()=>{y0=null}}
 function DNUT(st){const E2=Object.entries(st).sort((a,b)=>b[1]-a[1]),t=E2.reduce((s,x)=>s+x[1],0);if(!t)return'<div class="mu" style="margin-top:6px">Sem agendamentos no mês.</div>';const op=[1,.78,.58,.42,.3,.2,.14],r0=42,L=2*Math.PI*r0;let o=0;return`<div class="row" style="gap:16px;margin-top:8px"><svg viewBox="0 0 120 120" width="120" height="120"><circle cx="60" cy="60" r="${r0}" fill="none" stroke="var(--bd)" stroke-width="16"/>${E2.map((x,i)=>{const l=x[1]/t*L,g=`<circle cx="60" cy="60" r="${r0}" fill="none" stroke="var(--pr)" stroke-opacity="${op[i]||.12}" stroke-width="16" stroke-dasharray="${l} ${L-l}" stroke-dashoffset="${-o}" transform="rotate(-90 60 60)"/>`;o+=l;return g}).join('')}<text x="60" y="66" text-anchor="middle" font-size="20" font-weight="700" fill="var(--tx)">${t}</text></svg><div style="flex:1">${E2.map((x,i)=>`<div class="row" style="padding:3px 0"><span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--pr);opacity:${op[i]||.12};margin-right:8px"></i>${E(x[0])}</span><b>${x[1]}</b></div>`).join('')}</div></div>`}
 /* ===== lote 2: opções, horários livres, pickers, pagamentos, parcelas, comprovante ===== */
